@@ -360,6 +360,7 @@
     <details class="more" id="fineFold"><summary>Fine-tune the sound (optional)</summary>
       <div class="row" id="waveRow" style="margin-bottom:14px">
         <div><label class="lbl">Wave shape</label>
+          <div class="seg" id="engine" style="margin-bottom:6px"><button data-v="va" class="on">Analog</button><button data-v="super">Super</button><button data-v="fm">FM bell</button><button data-v="ep">E-piano</button><button data-v="organ">Organ</button><button data-v="pluck">Pluck</button></div>
           <div class="seg" id="wave"><button data-v="sine">Smooth</button><button data-v="triangle">Soft</button><button data-v="sawtooth" class="on">Bright</button><button data-v="square">Buzzy</button></div></div>
         <div><label class="lbl">Keep this sound</label>
           <div style="display:flex;gap:6px"><input type="text" id="presetName" maxlength="24" placeholder="Name this sound" style="width:150px">
@@ -398,13 +399,43 @@ const KEYS = ['a','s','d','f','g','h','j'];
 const COLORS = ['#a78bfa','#f472b6','#34d399','#fbbf24','#38bdf8'];
 const DRUM_NAMES = ['Kick','Snare','Hat','Open','Clap','Tom','Rim'];
 const DRUM_ICONS = ['1','2','3','4','5','6','7'];
-const PRESETS = {
-  'Warm Pad':   {wave:'sawtooth',cutoff:1400,res:1.5,attack:.5,release:1.6,reverb:.5,delay:.2},
-  'Soft Keys':  {wave:'triangle',cutoff:3500,res:.7,attack:.01,release:.9,reverb:.3,delay:.1},
-  'Pluck':      {wave:'sawtooth',cutoff:3000,res:4,attack:.003,release:.25,reverb:.2,delay:.3},
-  'Glass':      {wave:'sine',cutoff:9000,res:.5,attack:.02,release:1.8,reverb:.6,delay:.3},
-  'Buzz Lead':  {wave:'square',cutoff:2600,res:6,attack:.01,release:.3,reverb:.15,delay:.25},
-};
+const ENGINE_DEF = { engine:'va', decay:.3, sustain:1, fmr:2, fmi:2 };
+const PRESET_LIST = [   // [category, name, sound]
+  ['Keys','Soft Keys',     {wave:'triangle',cutoff:3500,res:.7,attack:.01,release:.9,reverb:.3,delay:.1}],
+  ['Keys','Electric Piano',{engine:'ep',wave:'sine',cutoff:6000,res:.5,attack:.005,release:.8,reverb:.25,delay:.12,decay:1.6,sustain:.35,fmr:1,fmi:1.8}],
+  ['Keys','Tine Piano',    {engine:'ep',wave:'sine',cutoff:8000,res:.5,attack:.003,release:.9,reverb:.3,delay:.15,decay:1.2,sustain:.3,fmr:14,fmi:1.2}],
+  ['Keys','Wurly',         {engine:'ep',wave:'triangle',cutoff:3800,res:1,attack:.005,release:.5,reverb:.2,delay:.1,decay:.9,sustain:.45,fmr:1,fmi:3.2}],
+  ['Keys','Clav',          {engine:'pluck',wave:'square',cutoff:2200,res:5,attack:.002,release:.15,reverb:.12,delay:.1,decay:.35,sustain:.15}],
+  ['Keys','Organ',         {engine:'organ',wave:'sine',cutoff:7000,res:.5,attack:.01,release:.12,reverb:.25,delay:.05}],
+  ['Keys','Church Organ',  {engine:'organ',wave:'sine',cutoff:9000,res:.5,attack:.12,release:1.2,reverb:.8,delay:0}],
+  ['Keys','Toy Piano',     {engine:'fm',wave:'sine',cutoff:9000,res:.5,attack:.002,release:.6,reverb:.3,delay:.2,decay:.7,sustain:0,fmr:3.5,fmi:2.5}],
+  ['Pads','Warm Pad',      {wave:'sawtooth',cutoff:1400,res:1.5,attack:.5,release:1.6,reverb:.5,delay:.2}],
+  ['Pads','Super Pad',     {engine:'super',wave:'sawtooth',cutoff:2200,res:1,attack:.6,release:2.2,reverb:.6,delay:.2}],
+  ['Pads','String Machine',{engine:'super',wave:'sawtooth',cutoff:3000,res:.8,attack:.25,release:1.2,reverb:.5,delay:.1}],
+  ['Pads','Dark Pad',      {wave:'sawtooth',cutoff:600,res:3,attack:.9,release:2.5,reverb:.7,delay:.25}],
+  ['Pads','Choir',         {wave:'triangle',cutoff:1800,res:2,attack:.7,release:2,reverb:.85,delay:.15}],
+  ['Pads','Shimmer',       {engine:'fm',wave:'sine',cutoff:10000,res:.5,attack:.8,release:3,reverb:.9,delay:.35,decay:2,sustain:.8,fmr:2,fmi:.8}],
+  ['Pads','Brass',         {wave:'sawtooth',cutoff:2000,res:2,attack:.08,release:.4,reverb:.3,delay:.05}],
+  ['Pads','Glass',         {wave:'sine',cutoff:9000,res:.5,attack:.02,release:1.8,reverb:.6,delay:.3}],
+  ['Plucks & bells','Pluck',      {wave:'sawtooth',cutoff:3000,res:4,attack:.003,release:.25,reverb:.2,delay:.3}],
+  ['Plucks & bells','Synth Pluck',{engine:'pluck',wave:'sawtooth',cutoff:1800,res:3,attack:.002,release:.3,reverb:.25,delay:.3,decay:.4,sustain:0}],
+  ['Plucks & bells','Harp',       {engine:'pluck',wave:'triangle',cutoff:2500,res:1,attack:.002,release:1.2,reverb:.55,delay:.15,decay:1.4,sustain:0}],
+  ['Plucks & bells','Marimba',    {engine:'fm',wave:'sine',cutoff:7000,res:.5,attack:.002,release:.3,reverb:.25,delay:.05,decay:.35,sustain:0,fmr:4,fmi:1.5}],
+  ['Plucks & bells','Bell',       {engine:'fm',wave:'sine',cutoff:12000,res:.5,attack:.002,release:2.5,reverb:.5,delay:.2,decay:2.4,sustain:0,fmr:3.5,fmi:4}],
+  ['Plucks & bells','Music Box',  {engine:'fm',wave:'sine',cutoff:12000,res:.5,attack:.002,release:1.4,reverb:.45,delay:.25,decay:1.2,sustain:0,fmr:7,fmi:1.4}],
+  ['Plucks & bells','Kalimba',    {engine:'fm',wave:'sine',cutoff:6000,res:.5,attack:.002,release:.6,reverb:.35,delay:.2,decay:.6,sustain:0,fmr:5.4,fmi:1.2}],
+  ['Plucks & bells','Steel Drum', {engine:'fm',wave:'sine',cutoff:8000,res:.5,attack:.003,release:.5,reverb:.3,delay:.2,decay:.55,sustain:0,fmr:2,fmi:2.4}],
+  ['Leads','Buzz Lead',    {wave:'square',cutoff:2600,res:6,attack:.01,release:.3,reverb:.15,delay:.25}],
+  ['Leads','Super Lead',   {engine:'super',wave:'sawtooth',cutoff:5000,res:2,attack:.01,release:.35,reverb:.25,delay:.3}],
+  ['Leads','Saw Lead',     {wave:'sawtooth',cutoff:4500,res:3,attack:.01,release:.3,reverb:.2,delay:.3}],
+  ['Leads','Soft Lead',    {wave:'triangle',cutoff:5000,res:1,attack:.03,release:.4,reverb:.3,delay:.2}],
+  ['Leads','Flute',        {wave:'sine',cutoff:4000,res:.8,attack:.08,release:.35,reverb:.4,delay:.15}],
+  ['Leads','Chip Lead',    {wave:'square',cutoff:12000,res:.5,attack:.003,release:.12,reverb:.1,delay:.15}],
+  ['Leads','FM Lead',      {engine:'fm',wave:'sine',cutoff:8000,res:.5,attack:.01,release:.3,reverb:.2,delay:.25,decay:.5,sustain:.7,fmr:1,fmi:3}],
+  ['Leads','Retro Stab',   {engine:'super',wave:'sawtooth',cutoff:3500,res:2,attack:.003,release:.2,reverb:.3,delay:.25,decay:.25,sustain:.2}],
+];
+const PRESETS = {}, PRESET_CAT = {};
+PRESET_LIST.forEach(([c,n,p])=>{ PRESETS[n]={...ENGINE_DEF,...p}; PRESET_CAT[n]=c; });
 const DEFAULTS = [
   {preset:'Warm Pad', style:'pad',   oct:0},
   {preset:'Pluck',    style:'arp',   oct:0},
@@ -421,7 +452,7 @@ const KNOBS = [   // per track
   ['delay','Echo',0,.7,.01,v=>Math.round(v*100)+'%'],
   ['vol','Track volume',0,1,.01,v=>Math.round(v*100)+'%'],
 ];
-const SOUND_KEYS = ['wave','cutoff','res','attack','release','reverb','delay','vol'];
+const SOUND_KEYS = ['engine','wave','cutoff','res','attack','release','reverb','delay','decay','sustain','fmr','fmi','vol'];
 const TRK_KEYS = ['name','mute','ctype','style','pattern','oct',...SOUND_KEYS];
 
 /* ================= state ================= */
@@ -431,7 +462,7 @@ function mkTrack(i){
   const t = Object.assign({ id:i, name:'Track '+(i+1), color:COLORS[i], kind:'synth', mute:false, events:[],
     ctype:'triad', style:d.style, pattern:'up', oct:d.oct, vol:.8,
     rec:false, recEndTb:null, open:new Set(), arp:{timer:null,step:0}, n:null }, PRESETS[d.preset]);
-  if(i===4) Object.assign(t,{ kind:'drums', name:'Drums', cutoff:12000, res:.1, reverb:.12, delay:0, vol:.8 });
+  if(i===4) Object.assign(t,{ ...ENGINE_DEF, kind:'drums', name:'Drums', cutoff:12000, res:.1, reverb:.12, delay:0, vol:.8 });
   return t;
 }
 const TRACKS = [0,1,2,3,4].map(mkTrack);
@@ -486,25 +517,39 @@ function applyTrack(t){
   n.vs.gain.setTargetAtTime(t.reverb*.9,now,.05);
 }
 // o = {c,bus,at} schedules a fixed-length note on another context (offline export); otherwise plays live
-function voice(t, midi, dur, o){
+const ENGINE_LVL={va:1,super:.55,fm:1.5,ep:1.35,organ:.42,pluck:1.05};
+function voice(t, midi, dur, o){   // engines: va (analog), super (detuned stack), fm, ep (electric piano), organ, pluck
   if(!o&&window.pulse) pulse(t,midi);
-  const c=o?o.c:ctx, bus=o?o.bus:t.n.bus, now=o?o.at:c.currentTime, f=440*Math.pow(2,(midi-69)/12);
-  const g=c.createGain(), a=c.createOscillator(), b=c.createOscillator();
-  a.type=b.type=t.wave; a.frequency.value=b.frequency.value=f; a.detune.value=-6; b.detune.value=8;
-  a.connect(g); b.connect(g); g.connect(bus);
-  g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(.22,now+t.attack);
-  a.start(now); b.start(now);
-  if(o){ const end=Math.max(now+t.attack,now+dur);
-    g.gain.setValueAtTime(.22,end); g.gain.linearRampToValueAtTime(0,end+t.release);
-    a.stop(end+t.release+.05); b.stop(end+t.release+.05); return null; }
+  const c=o?o.c:ctx, bus=o?o.bus:t.n.bus, now=o?o.at:c.currentTime, f=440*Math.pow(2,(midi-69)/12), E=t.engine||'va';
+  const g=c.createGain(), oscs=[], osc=(type,freq,det=0)=>{ const x=c.createOscillator(); x.type=type; x.frequency.value=freq; x.detune.value=det; oscs.push(x); return x; };
+  let out=g;
+  if(E==='super'){ [-24,-12,-4,4,12,24].forEach(d=>osc('sawtooth',f,d).connect(g)); }
+  else if(E==='organ'){ [[1,1],[2,.8],[3,.55],[4,.4],[6,.25],[8,.18]].forEach(([h,a])=>{ if(f*h>16000) return; const gg=c.createGain(); gg.gain.value=a; osc('sine',f*h,h===1?0:3).connect(gg); gg.connect(g); }); }
+  else if(E==='fm'||E==='ep'){
+    const car=osc('sine',f), mod=osc('sine',f*(t.fmr||2)), mg=c.createGain(), I=f*(t.fmi||2), dk=Math.max(.05,t.decay||.3);
+    mg.gain.setValueAtTime(I,now); mg.gain.setTargetAtTime(I*(E==='ep'?.08:.25),now+.005,dk*(E==='ep'?.35:.6));
+    mod.connect(mg); mg.connect(car.frequency); car.connect(g);
+    if(E==='ep'){ const b2=osc('sine',f,7), bg=c.createGain(); bg.gain.value=.35; b2.connect(bg); bg.connect(g); }
+  } else if(E==='pluck'){
+    const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=Math.min(8,(t.res||1)*.6); const top=Math.min(14000,(t.cutoff||2000)*4), dk=Math.max(.05,t.decay||.3);
+    lp.frequency.setValueAtTime(top,now); lp.frequency.setTargetAtTime(Math.max(120,(t.cutoff||2000)*.5),now+.002,dk*.45);
+    osc(t.wave==='sine'?'triangle':t.wave,f,-4).connect(lp); osc(t.wave==='sine'?'triangle':t.wave,f,5).connect(lp); lp.connect(g);
+  } else { osc(t.wave,f,-6).connect(g); osc(t.wave,f,8).connect(g); }
+  out.connect(bus);
+  const pk=.22*(ENGINE_LVL[E]||1), sus=Math.max(0,Math.min(1,t.sustain==null?1:t.sustain)), dk=Math.max(.05,t.decay||.3), atk=Math.max(.002,t.attack);
+  g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(pk,now+atk);
+  if(sus<1) g.gain.setTargetAtTime(pk*sus+1e-4,now+atk,dk/3);
+  oscs.forEach(x=>x.start(now));
+  if(o){ const end=Math.max(now+atk,now+dur);
+    g.gain.cancelScheduledValues(end); g.gain.setTargetAtTime(0,end,t.release/4);
+    oscs.forEach(x=>x.stop(end+t.release*1.5+.05)); return null; }
   let done=false;
   const v={ stop(){ if(done) return; done=true; const x=c.currentTime, r=t.release;
-    g.gain.cancelScheduledValues(x); g.gain.setValueAtTime(g.gain.value,x);
-    g.gain.linearRampToValueAtTime(0,x+r); a.stop(x+r+.05); b.stop(x+r+.05); } };
+    g.gain.cancelScheduledValues(x); g.gain.setValueAtTime(g.gain.value,x); g.gain.setTargetAtTime(0,x,r/4);
+    oscs.forEach(o2=>o2.stop(x+r*1.5+.05)); } };
   if(dur) setTimeout(()=>v.stop(), dur*1000);
   return v;
 }
-function noiseBuf(c){ if(!c._nb){ const len=c.sampleRate, b=c.createBuffer(1,len,c.sampleRate), d=b.getChannelData(0); for(let k=0;k<len;k++) d[k]=Math.random()*2-1; c._nb=b; } return c._nb; }
 function drumHit(t,deg,o){   // synthesized drum kit; o = {c,bus,at} for offline export
   if(!o&&window.pulse) pulse(t,deg,true);
   const c=o?o.c:ctx, bus=o?o.bus:t.n.bus, at=o?o.at:c.currentTime;
@@ -806,6 +851,7 @@ seg('style',v=>{ restyle(T(),()=>{ T().style=v; }); $('arpWrap').style.display=v
 seg('pattern',v=>{ T().pattern=v; });
 seg('oct',v=>restyle(T(),()=>{ T().oct=+v; }));
 seg('wave',v=>{ T().wave=v; $('preset').value=''; presetBtns(); });
+seg('engine',v=>{ Object.assign(T(),{engine:v}); if(v!=='va'&&v!=='super'){ const d={fm:{decay:1,sustain:0,fmr:3.5,fmi:2.5},ep:{decay:1.4,sustain:.35,fmr:1,fmi:2},pluck:{decay:.4,sustain:0},organ:{sustain:1}}[v]; Object.assign(T(),d); } else Object.assign(T(),{sustain:1}); $('preset').value=''; presetBtns(); });
 const presetSel=$('preset');
 function getPreset(v){ if(v.startsWith('u:')){ const p=userPresets().find(x=>x.name===v.slice(2)); return p&&p.sound; } return PRESETS[v]; }
 function presetBtns(){ $('bDelPreset').style.display=presetSel.value.startsWith('u:')?'':'none'; }
@@ -825,7 +871,7 @@ function syncControls(){
   const t=T();
   document.documentElement.style.setProperty('--tc',t.color);
   $('ename').textContent=t.name;
-  ['ctype','style','pattern','oct','wave'].forEach(k=>setSeg(k,t[k]));
+  ['ctype','style','pattern','oct','wave','engine'].forEach(k=>setSeg(k,t[k]||'va'));
   const dr=t.kind==='drums';
   $('chordCtl').style.display=dr?'none':''; $('presetRow').style.display=dr?'none':''; $('waveRow').style.display=dr?'none':''; $('drumHint').hidden=!dr;
   ['res','attack','release'].forEach(k=>{ if(knobWrap[k]) knobWrap[k].style.display=dr?'none':''; });
@@ -914,10 +960,10 @@ function roleOf(t){ return t.kind==='drums'?'drums':t.ctype==='root'?(t.oct<0?'b
 /* ---- styles: each one is a small recipe (tempo, mood, chord progressions, sounds, rhythms) ---- */
 const DEF_G={
   moods:['major','minor'], tempos:[84,92,100,108,116,124], bars:[2,4], progs:null,
-  pad: {p:['Warm Pad','Glass','Soft Keys'], c:['triad','triad','7th','9th'], m:['hold','hold','rehit','stab'], s:'pad', v:.7},
-  arp: {p:['Pluck','Soft Keys','Glass'], c:['triad','7th'], pat:['up','updown','random','down'], m:['full','gate','half','gate'], o:[0,1], v:.6},
+  pad: {p:['Warm Pad','Glass','Soft Keys','Super Pad','Electric Piano','String Machine','Wurly','Choir'], c:['triad','triad','7th','9th'], m:['hold','hold','rehit','stab'], s:'pad', v:.7},
+  arp: {p:['Pluck','Soft Keys','Glass','Synth Pluck','Marimba','Music Box','Kalimba','Harp','Bell'], c:['triad','7th'], pat:['up','updown','random','down'], m:['full','gate','half','gate'], o:[0,1], v:.6},
   bass:{w:['sawtooth','square','triangle'], cut:[500,700,900], m:['long','pulse','push'], v:.95},
-  mel: {p:['Soft Keys','Glass','Buzz Lead','Pluck'], d:[.45,.65,.85], o:1, v:.6},
+  mel: {p:['Soft Keys','Glass','Buzz Lead','Pluck','Super Lead','Flute','FM Lead','Steel Drum','Chip Lead','Soft Lead'], d:[.45,.65,.85], o:1, v:.6},
   drums:{kick:['x...x...x...x...','x.......x.x.....','x..x....x.x.....'], snare:['....x.......x...'], sd:1, hat:['x.x.x.x.x.x.x.x.','x.x.xox.x.x.xox.'], v:.75, r:.12, fill:.3},
 };
 const DRUM_RECIPES={
@@ -929,6 +975,12 @@ const DRUM_RECIPES={
   dance:  {kick:['x...x...x...x...'], snare:['....x.......x...'], sd:4, hat:['..x...x...x...x.','..o...o...o...o.'], v:.85, fill:.4},
   ballad: {kick:['x.......x.......'], snare:['....x.......x...'], sd:6, hat:['................'], v:.5, r:.25, fill:.15},
   sunrise:{kick:['x...x...x...x...','x.....x.x.......'], snare:['....x.......x...'], sd:1, hat:['x.x.x.x.x.x.x.x.'], v:.7},
+  neosoul:{kick:['x......x..x.....','x.....x...x..x..'], snare:['....x.......x...'], sd:5, hat:['x.x.x.x.x.x.x.x.','x.xxx.x.x.xxx.x.'], v:.65, r:.18},
+  synthwave:{kick:['x...x...x...x...'], snare:['....x.......x...'], sd:1, hat:['x.x.x.x.x.x.x.x.'], v:.8, r:.25, fill:.3},
+  arcade:{kick:['x...x...x...x...','x.x...x.x.x...x.'], snare:['....x.......x...'], sd:1, hat:['xxxxxxxxxxxxxxxx'], v:.75, fill:.5},
+  lullaby:{kick:['x...............'], snare:['................'], sd:6, hat:['................'], v:.35, r:.4, fill:0},
+  tropical:{kick:['x...x...x...x...'], snare:['...x..x....x..x.'], sd:7, hat:['..x...x...x...x.'], v:.75},
+  gospel:{kick:['x.......x.......','x.....x.x.......'], snare:['....x.......x...'], sd:4, hat:['x.x.x.x.x.x.x.x.'], v:.6, r:.3},
 };
 const GENRES={
   chill:{ label:'Lo-fi chill', desc:'Mellow jazzy chords, slow and cosy', moods:['major','minor'], tempos:[70,76,82], bars:[2,4],
@@ -961,7 +1013,31 @@ const GENRES={
     progs:{major:[[0,4,5,3],[3,4,0,5],[0,3,4,3],[0,5,3,4],[0,2,3,4]]},
     pad:{p:['Warm Pad','Soft Keys'],c:['triad','9th'],m:['hold','rehit'],v:.7}, arp:{p:['Glass','Pluck'],c:['triad'],pat:['updown','up'],m:['gate','full'],o:[1],v:.5},
     bass:{w:['triangle','sawtooth'],cut:[600,800],m:['long','pulse']}, mel:{p:['Glass','Soft Keys'],d:[.65],v:.6} },
+  neosoul:{ label:'Neo soul', desc:'Smooth electric piano and lazy grooves', moods:['major','minor'], tempos:[78,84,90], bars:[2,4],
+    progs:{major:[[1,4,0,5],[3,2,1,4],[0,5,1,4]], minor:[[0,3,6,2],[0,5,3,4],[3,6,2,5]]},
+    pad:{p:['Electric Piano','Wurly','Tine Piano'],c:['7th','9th'],m:['rehit','hold']}, arp:{p:['Tine Piano','Electric Piano'],c:['9th','7th'],pat:['updown','random'],m:['gate','half'],o:[0],v:.4},
+    bass:{w:['triangle','sine'],cut:[500,700],m:['push','long'],v:.95}, mel:{p:['Soft Lead','Flute','Electric Piano'],d:[.45,.65],v:.5} },
+  synthwave:{ label:'Synthwave', desc:'Neon 80s night drive', moods:['minor','major'], tempos:[96,104,110], bars:[2,4],
+    progs:{minor:[[0,5,2,6],[0,6,5,4],[0,3,5,6]], major:[[0,4,5,3],[5,3,0,4]]},
+    pad:{p:['Super Pad','String Machine'],c:['triad','sus'],m:['hold']}, arp:{p:['Synth Pluck','Retro Stab'],c:['triad'],pat:['up','updown'],m:['full'],o:[0,1],v:.5},
+    bass:{w:['sawtooth'],cut:[600,800],m:['pulse'],v:1}, mel:{p:['Super Lead','Saw Lead'],d:[.65,.85],v:.5} },
+  arcade:{ label:'Arcade', desc:'8-bit game music, fast and bleepy', moods:['major','minor'], tempos:[132,140,150], bars:[2],
+    pad:{p:['Chip Lead'],c:['triad'],m:['stab','rehit'],v:.4}, arp:{p:['Chip Lead'],c:['triad'],pat:['up','updown'],m:['half','full'],o:[1],v:.4},
+    bass:{w:['square'],cut:[1200,2000],m:['pulse','push'],v:.8}, mel:{p:['Chip Lead'],d:[.85],v:.5} },
+  lullaby:{ label:'Music box', desc:'Tiny, twinkly and sleepy', moods:['major'], tempos:[64,70,76], bars:[4],
+    progs:{major:[[0,3,4,0],[0,5,3,4],[0,3,0,4]]},
+    pad:{p:['Harp','Glass'],c:['triad'],s:'strum',m:['hold'],v:.5,x:{reverb:.7}}, arp:{p:['Music Box','Kalimba'],c:['triad'],pat:['up','updown'],m:['full'],o:[1],v:.5},
+    bass:{w:['sine'],cut:[400],m:['long'],v:.6}, mel:{p:['Music Box','Bell'],d:[.45],v:.55} },
+  tropical:{ label:'Tropical', desc:'Sunny steel drums and marimba', moods:['major'], tempos:[100,108,116], bars:[2,4],
+    progs:{major:[[0,4,5,3],[3,4,0,0],[0,3,4,3]]},
+    pad:{p:['Marimba','Steel Drum'],c:['triad'],m:['stab','rehit'],v:.55}, arp:{p:['Marimba','Kalimba'],c:['triad'],pat:['updown','random'],m:['gate'],o:[0,1],v:.5},
+    bass:{w:['triangle'],cut:[600],m:['push'],v:.9}, mel:{p:['Steel Drum','Flute'],d:[.65,.85],v:.6} },
+  gospel:{ label:'Church organ', desc:'Big, warm organ chords and soul', moods:['major','minor'], tempos:[70,80,90], bars:[4],
+    progs:{major:[[0,3,0,4],[3,4,2,5],[0,5,3,4]], minor:[[0,3,4,0],[5,6,0,0]]},
+    pad:{p:['Organ','Church Organ'],c:['triad','7th'],m:['hold','rehit']}, arp:{p:['Electric Piano'],c:['7th'],pat:['up'],m:['gate'],o:[0],v:.35},
+    bass:{w:['sine','triangle'],cut:[500],m:['long'],v:.9}, mel:{p:['Choir','Flute'],d:[.45],v:.5} },
 };
+const SEED_GENRES=['chill','epic','dreamy','pop','dark','dance','ballad','sunrise'];   // frozen: name songs must never change
 function specOf(key){
   const g=GENRES[key]||{}, o={ key:GENRES[key]?key:null, label:g.label||'', moods:g.moods||DEF_G.moods, tempos:g.tempos||DEF_G.tempos, bars:g.bars||DEF_G.bars, progs:g.progs||null };
   ['pad','arp','bass','mel'].forEach(r=>{ o[r]={...DEF_G[r],...(g[r]||{})}; });
@@ -971,7 +1047,7 @@ function specOf(key){
 const ROLES=[
   { name:'Pads',     key:'pad',  gen:genPads,   pick:s=>({...PRESETS[rnd(s.p)], ctype:rnd(s.c), style:s.s, oct:0, vol:s.v, ...(s.x||{})}) },
   { name:'Arpeggio', key:'arp',  gen:genArp,    pick:s=>({...PRESETS[rnd(s.p)], ctype:rnd(s.c), style:'arp', pattern:rnd(s.pat), oct:rnd(s.o), vol:s.v, ...(s.x||{})}) },
-  { name:'Bass',     key:'bass', gen:genBass,   pick:s=>({wave:rnd(s.w), cutoff:rnd(s.cut), res:1.5, attack:.01, release:.35, reverb:.08, delay:0, ctype:'root', style:'pad', oct:-1, vol:s.v, ...(s.x||{})}) },
+  { name:'Bass',     key:'bass', gen:genBass,   pick:s=>({...ENGINE_DEF, wave:rnd(s.w), cutoff:rnd(s.cut), res:1.5, attack:.01, release:.35, reverb:.08, delay:0, ctype:'root', style:'pad', oct:-1, vol:s.v, ...(s.x||{})}) },
   { name:'Melody',   key:'mel',  gen:genMelody, pick:s=>({...PRESETS[rnd(s.p)], ctype:'root', style:'pad', oct:s.o, vol:s.v, ...(s.x||{})}) },
   { name:'Drums',    key:'drums',gen:genDrums,  pick:s=>({cutoff:12000, res:.1, reverb:s.r, delay:0, vol:s.v}) },
 ];
@@ -1003,7 +1079,7 @@ function makeSeedSong(raw){
   let h=2166136261; for(const ch of name.toLowerCase()){ h^=ch.codePointAt(0); h=Math.imul(h,16777619); }
   let a=h>>>0; const prng=()=>{ a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
   try{ ensure(); }catch(_){}
-  const keys=Object.keys(GENRES), real=Math.random; Math.random=prng; lastProgKey='';
+  const keys=SEED_GENRES, real=Math.random; Math.random=prng; lastProgKey='';
   try{ makeSong(keys[Math.floor(prng()*keys.length)]); } finally{ Math.random=real; }
   seedName=name; const btn=$('seedShare'); if(btn) btn.disabled=false;
   flash(name+'’s sound: '+(songSpec&&songSpec.label?songSpec.label+', ':'')+KEY_NAMES[G.root]+' '+(G.scale==='major'?'happy':'sad')+' at '+G.tempo+' bpm. Same name, same song, every time.');
@@ -1161,8 +1237,8 @@ function fixOpen(t){   // close notes left open by an autosave taken mid-recordi
   for(const d in bal) while(bal[d]-->0) t.events.push({beat:n-.01,type:'up',deg:+d,cycle:-1});
   t.events.sort((a,b)=>a.beat-b.beat);
 }
-const ENUM = { wave:['sine','triangle','sawtooth','square'], ctype:['triad','7th','9th','sus','root'], style:['pad','strum','arp'], pattern:['up','down','updown','random'] };
-const NUM  = { cutoff:[200,12000], res:[.1,16], attack:[.003,2], release:[.05,4], reverb:[0,1], delay:[0,.7], vol:[0,1], oct:[-1,1] };
+const ENUM = { engine:['va','super','fm','ep','organ','pluck'], wave:['sine','triangle','sawtooth','square'], ctype:['triad','7th','9th','sus','root'], style:['pad','strum','arp'], pattern:['up','down','updown','random'] };
+const NUM  = { decay:[.05,4], sustain:[0,1], fmr:[.5,14], fmi:[0,12], cutoff:[200,12000], res:[.1,16], attack:[.003,2], release:[.05,4], reverb:[0,1], delay:[0,.7], vol:[0,1], oct:[-1,1] };
 const clampN = (v,[a,b],d)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,v)):d;
 function sanitize(s){   // never trust saved data or files: rebuild a clean snapshot from known fields only
   if(!s||typeof s!=='object'||!Array.isArray(s.tracks)) return null;
@@ -1200,8 +1276,8 @@ const songMsg=m=>{ $('songStat').textContent=m; };
 /* ---- my sound presets ---- */
 function cleanSound(o){
   if(!o||typeof o!=='object') return null; const d=PRESETS['Warm Pad'], s={};
-  s.wave=ENUM.wave.includes(o.wave)?o.wave:d.wave;
-  for(const k of ['cutoff','res','attack','release','reverb','delay']) s[k]=clampN(o[k],NUM[k],d[k]);
+  s.wave=ENUM.wave.includes(o.wave)?o.wave:d.wave; s.engine=ENUM.engine.includes(o.engine)?o.engine:'va';
+  for(const k of ['cutoff','res','attack','release','reverb','delay','decay','sustain','fmr','fmi']) s[k]=clampN(o[k],NUM[k],ENGINE_DEF[k]!=null&&o.engine!==undefined?ENGINE_DEF[k]:(d[k]!=null?d[k]:ENGINE_DEF[k]));
   return s;
 }
 function cleanPresetList(a){   // [{name,sound}] -> validated list (array, so odd names can't touch prototypes)
@@ -1214,7 +1290,7 @@ function writeUserPresets(l){ try{ localStorage.setItem('chordsynth.presets',JSO
 const presetMsg=m=>{ $('presetStat').textContent=m; };
 function renderPresetSelect(sel=''){
   presetSel.innerHTML=''; presetSel.add(new Option('Pick a preset…',''));
-  Object.keys(PRESETS).forEach(k=>presetSel.add(new Option(k,k)));
+  const cats={}; PRESET_LIST.forEach(([c,n])=>{ if(!cats[c]){ cats[c]=document.createElement('optgroup'); cats[c].label=c; presetSel.appendChild(cats[c]); } cats[c].appendChild(new Option(n,n)); });
   userPresets().forEach(p=>presetSel.add(new Option('★ '+p.name,'u:'+p.name)));
   presetSel.value=sel; presetBtns();
 }

@@ -256,7 +256,7 @@
         <div><label class="lbl">Loop length</label>
           <div class="seg" id="bars"><button data-v="1">1 bar</button><button data-v="2" class="on">2 bars</button><button data-v="4">4 bars</button><button data-v="8">8 bars</button></div>
           <div class="hint" id="lockNote" style="display:none;margin-top:4px">Locked while loops exist. Press “Clear all” to change.</div></div>
-        <div><label class="lbl">Click</label><label><input type="checkbox" id="metro" checked> Metronome</label></div>
+        <div><label class="lbl">Click</label><label><input type="checkbox" id="metro"> Metronome</label></div>
       </div>
       <div class="row" style="margin-top:12px">
         <div><label class="lbl">Save as audio</label>
@@ -373,7 +373,7 @@ const SOUND_KEYS = ['wave','cutoff','res','attack','release','reverb','delay','v
 const TRK_KEYS = ['name','mute','ctype','style','pattern','oct',...SOUND_KEYS];
 
 /* ================= state ================= */
-const G = { root:0, scale:'major', tempo:110, vol:.7, bars:2, metro:true };
+const G = { root:0, scale:'major', tempo:110, vol:.7, bars:2, metro:false };
 function mkTrack(i){
   const d = DEFAULTS[i];
   const t = Object.assign({ id:i, name:'Track '+(i+1), color:COLORS[i], kind:'synth', mute:false, events:[],
@@ -737,7 +737,7 @@ twoClick('bClearAll','Clear all',()=>{ stopAll(); songProg=null; songSpec=null; 
 twoClick('bNew','New song',()=>{ stashCurrent(); stopAll(); resetSong(); renderSongs(); $('songName').value=''; });
 function resetSong(){
   songProg=null; songSpec=null; songEnergy=1;
-  Object.assign(G,{root:0,scale:'major',tempo:110,vol:.7,bars:2,metro:true});
+  Object.assign(G,{root:0,scale:'major',tempo:110,vol:.7,bars:2,metro:false});
   TRACKS.forEach((t,i)=>{ const f=mkTrack(i); Object.keys(f).forEach(k=>{ if(k!=='n'&&k!=='arp') t[k]=f[k]; }); applyTrack(t); });
   SEL=0; applyGlobal(); syncSong(); syncControls(); updateUI(); markGenre(); commit('new song'); try{ localStorage.removeItem('chordsynth.v2'); }catch(e){}
 }
@@ -1088,7 +1088,7 @@ function sanitize(s){   // never trust saved data or files: rebuild a clean snap
   if(!s||typeof s!=='object'||!Array.isArray(s.tracks)) return null;
   const g=s.G&&typeof s.G==='object'?s.G:{};
   const G2={ root:Math.round(clampN(g.root,[0,11],0)), scale:['major','minor'].includes(g.scale)?g.scale:'major',
-    tempo:Math.round(clampN(g.tempo,[50,200],110)), vol:clampN(g.vol,[0,1],.7), bars:[1,2,4,8].includes(g.bars)?g.bars:2, metro:g.metro!==false };
+    tempo:Math.round(clampN(g.tempo,[50,200],110)), vol:clampN(g.vol,[0,1],.7), bars:[1,2,4,8].includes(g.bars)?g.bars:2, metro:g.metro===true };
   const n=G2.bars*4;
   const tracks=TRACKS.map((_,i)=>{
     const o=s.tracks[i]&&typeof s.tracks[i]==='object'?s.tracks[i]:{}, d=mkTrack(i), t={};

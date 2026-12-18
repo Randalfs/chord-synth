@@ -263,6 +263,7 @@
       <div><label class="lbl">Mood</label>
         <div class="seg" id="scale"><button data-v="major" class="on">Happy</button><button data-v="minor">Sad</button></div></div>
       <div style="width:170px"><label class="lbl">Tempo (speed) <span class="val" id="tempoV"></span></label><input type="range" id="tempo" min="50" max="200" step="1"></div>
+      <div><label class="lbl">Genre speed</label><select id="tempoGenre" title="Jump to a typical speed for a style of music"><option value="">Pick a genre…</option><option value="66">Ballad · 66</option><option value="75">Reggae · 75</option><option value="80">Lo-fi · 80</option><option value="90">Hip-hop · 90</option><option value="100">R&amp;B · 100</option><option value="110">Rock · 110</option><option value="116">Pop · 116</option><option value="124">House · 124</option><option value="130">Techno · 130</option><option value="138">Trance · 138</option><option value="140">Dubstep · 140</option><option value="150">Trap · 150</option><option value="174">Drum &amp; Bass · 174</option></select></div>
       <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn big" id="bPlay">▶ Play loops</button>
         <button class="btn" id="bClearAll">Clear all</button>
@@ -747,6 +748,8 @@ const rootSel=$('root'); NOTES.forEach((n,i)=>rootSel.add(new Option(n,i)));
 rootSel.onchange=()=>{ G.root=+rootSel.value; rootSel.blur(); releaseLoops(); updateUI(); commit('key'); };
 seg('scale',v=>{ G.scale=v; releaseLoops(); updateUI(); });
 seg('bars',v=>{ if(hasEvents()||clock.state!=='idle') return; G.bars=+v; updateUI(); });
+$('tempoGenre').onchange=e=>{ const v=+e.target.value; if(!v) return; $('tempo').value=v; $('tempo').dispatchEvent(new Event('input')); flash(e.target.selectedOptions[0].textContent.split(' · ')[0]+' speed: '+v+' bpm'); };
+$('tempo').addEventListener('input',e=>{ if(e.isTrusted) $('tempoGenre').value=''; });
 $('tempo').oninput=e=>{ setTempo(+e.target.value); $('tempoV').textContent=G.tempo+' bpm'; commitSoon('tempo'); };
 $('mvol').oninput=e=>{ G.vol=+e.target.value; $('mvolV').textContent=Math.round(G.vol*100)+'%'; applyGlobal(); commitSoon('volume'); };
 $('metro').onchange=e=>G.metro=e.target.checked;

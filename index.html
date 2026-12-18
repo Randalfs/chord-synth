@@ -197,6 +197,11 @@
     .row { gap:14px; } .knobs { grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); }
   }
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
+  #vidDlg { background:#111114; color:var(--ink); border:1px solid var(--line2); border-radius:18px; padding:22px; width:min(460px,92vw); box-shadow:0 30px 90px #000c; }
+  #vidDlg::backdrop { background:#000a; backdrop-filter:blur(6px); }
+  #vidDlg h3 { margin:0; font:600 18px var(--font); }
+  #vidDlg .seg { display:flex; flex-wrap:wrap; }
+  #vidPrev { display:block; width:100%; max-height:46vh; object-fit:contain; margin-top:16px; border-radius:12px; background:#09090b; border:1px solid var(--line); }
 </style>
 </head>
 <body>
@@ -218,7 +223,22 @@
       <button class="btn dis" id="bRedo" title="Redo (Ctrl or Cmd + Shift + Z)">↷ Redo</button>
       <button class="btn" id="bDl" title="Download your song as an audio file (.wav)">Download</button>
       <button class="btn" id="bShare" title="Make a link to your song that anyone can open">Share</button>
+      <button class="btn" id="bVid" title="Record a video of your song with animated visuals, ready to post">🎬 Video</button>
     </div>
+    <dialog id="vidDlg">
+      <h3>Make a video</h3>
+      <p class="hint" style="margin-top:4px">Plays your song and records animated visuals with the sound.</p>
+      <label class="lbl" style="margin-top:16px">Length</label>
+      <div class="seg" id="vidLoops"><button data-v="2" class="on">2 loops</button><button data-v="4">4 loops</button><button data-v="8">8 loops</button></div>
+      <label class="lbl" style="margin-top:14px">Shape</label>
+      <div class="seg" id="vidShape"><button data-v="sq" class="on">Square</button><button data-v="vt">Vertical (TikTok, Reels)</button><button data-v="wd">Wide</button></div>
+      <canvas id="vidPrev"></canvas>
+      <p class="hint" id="vidStat"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+        <button class="btn" id="vidClose">Close</button>
+        <button class="btn big" id="vidGo">● Record video</button>
+      </div>
+    </dialog>
   </div>
   <div class="notice" id="notice" hidden><span id="noticeText"></span><span id="noticeExtra" style="display:contents"></span><button class="btn x" id="noticeX" title="Close">✕</button></div>
 
@@ -408,13 +428,13 @@ function buildGraph(c){   // same signal chain for live playback and offline exp
     filter.connect(ds); ds.connect(dn); filter.connect(vs); vs.connect(vb);
     return {bus,filter,ds,vs};
   });
-  return {m,dn,vb,nodes};
+  return {m,dn,vb,nodes,comp};
 }
 function ensure(){
   const fh=$('firstHint'); if(fh) fh.style.display='none';
   if(!ctx){
     ctx = new (window.AudioContext||window.webkitAudioContext)();
-    const g=buildGraph(ctx); master=g.m; delayNode=g.dn; verb=g.vb;
+    const g=buildGraph(ctx); master=g.m; delayNode=g.dn; verb=g.vb; window._outNode=g.comp;
     TRACKS.forEach((t,i)=>{ t.n=g.nodes[i]; });
     applyGlobal(); TRACKS.forEach(applyTrack);
   }
@@ -1417,6 +1437,100 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
   b.onclick=()=>ed.scrollIntoView({behavior:'smooth',block:'start'}); document.body.appendChild(b);
   const upd=()=>{ const r=ed.getBoundingClientRect(); b.classList.toggle('hide', r.top<innerHeight*.7 && r.bottom>0); };
   addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd); upd();
+})();
+/* ================= video export: animated visuals + live audio -> mp4 (webm where mp4 isn't supported) ================= */
+(function(){
+  const dlg=$('vidDlg'), cv=$('vidPrev'); if(!dlg||!cv||!cv.getContext) return;
+  const g=cv.getContext('2d'), SIZES={sq:[1080,1080],vt:[1080,1920],wd:[1920,1080]};
+  let vidTrack=null, lastReq=0;
+  let loops=2, shape='sq', rec=null, raf=0, startAt=0, endAt=0, stopT=0, hits=[];
+  const lvl=TRACKS.map(()=>0);
+  const rgb=h=>{ const n=parseInt(h.slice(1),16); return (n>>16)+','+(n>>8&255)+','+(n&255); };
+  const prev=window.pulse;
+  window.pulse=function(t,x,drum){ const i=TRACKS.indexOf(t); if(i>=0){ lvl[i]=1; if(hits.length<80) hits.push({i,x,drum,t:performance.now()}); } if(prev) return prev.apply(this,arguments); };
+  function seg(id,cb){ $(id).querySelectorAll('button').forEach(b=>b.onclick=()=>{ if(rec) return; $(id).querySelectorAll('button').forEach(o=>o.classList.toggle('on',o===b)); cb(b.dataset.v); }); }
+  seg('vidLoops',v=>loops=+v); seg('vidShape',v=>{ shape=v; size(); });
+  function size(){ const [w,h]=SIZES[shape]; cv.width=w; cv.height=h; }
+  function rr(x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+  let last=0;
+  function frame(now,fromTimer){
+    const W=cv.width, H=cv.height, U=Math.min(W,H)/1080, dt=Math.min(.05,(now-last)/1000||.016); last=now;
+    for(let i=0;i<lvl.length;i++) lvl[i]=Math.max(0,lvl[i]-dt*2.6);
+    const n=lenBeats(), running=clock.state==='run', tb=running?nowBeats():0, pos=running?(tb%n)/n:0;
+    g.fillStyle='#09090b'; g.fillRect(0,0,W,H);
+    // colour blobs breathing with each track
+    g.globalCompositeOperation='lighter';
+    TRACKS.forEach((t,i)=>{ const a=now/4000+i*1.257, cx=W*(.5+.36*Math.cos(a)), cy=H*(.42+.3*Math.sin(a*1.3)), R=Math.max(W,H)*(.32+.12*lvl[i]);
+      const gr=g.createRadialGradient(cx,cy,0,cx,cy,R); gr.addColorStop(0,`rgba(${rgb(t.color)},${.10+.22*lvl[i]})`); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,W,H); });
+    g.globalCompositeOperation='source-over';
+    // dot grid
+    const GS=36*U; g.fillStyle='rgba(255,255,255,.05)'; for(let y=GS/2;y<H;y+=GS) for(let x=GS/2;x<W;x+=GS){ g.fillRect(x-1.2*U,y-1.2*U,2.4*U,2.4*U); }
+    // header
+    const pad=72*U; g.textBaseline='alphabetic'; g.fillStyle='#fafafa'; g.font=`700 ${96*U}px Inter,system-ui,-apple-system,sans-serif`;
+    const top=shape==='vt'?H*.13:pad+90*U; g.fillText('Chord Synth',pad,top);
+    g.fillStyle='#a1a1aa'; g.font=`500 ${32*U}px Inter,system-ui,sans-serif`;
+    g.fillText(`${NOTES[G.root]} ${G.scale} · ${G.tempo} bpm`,pad,top+52*U);
+    // lanes
+    const used=TRACKS.filter(t=>t.events.length), list=used.length?used:TRACKS;
+    const lx=pad, lw=W-pad*2, ly=top+100*U, bottom=H-(shape==='vt'?H*.16:pad+70*U), gap=18*U, lh=Math.min(200*U,(bottom-ly-gap*(list.length-1))/list.length);
+    const total=lh*list.length+gap*(list.length-1), y0=ly+Math.max(0,(bottom-ly-total)/2);
+    list.forEach((t,k)=>{ const i=TRACKS.indexOf(t), y=y0+k*(lh+gap), c=rgb(t.color), L=lvl[i];
+      g.save(); rr(lx,y,lw,lh,18*U); g.fillStyle=`rgba(${c},${.05+.08*L})`; g.fill(); g.lineWidth=2*U; g.strokeStyle=`rgba(${c},${.25+.6*L})`; g.shadowColor=t.color; g.shadowBlur=40*U*L; g.stroke(); g.restore();
+      g.fillStyle=t.color; g.beginPath(); g.arc(lx+30*U,y+32*U,8*U,0,6.283); g.fill();
+      g.fillStyle='#e4e4e7'; g.font=`600 ${26*U}px Inter,system-ui,sans-serif`; g.fillText(t.name,lx+48*U,y+41*U);
+      const bl=blocksOf(t); if(!bl.length) return;
+      let lo=Infinity,hi=-Infinity; bl.forEach(([d])=>{ lo=Math.min(lo,d); hi=Math.max(hi,d); });
+      const iy=y+58*U, ih=lh-72*U, rows=hi-lo+1, bh=Math.max(6*U,Math.min(22*U,ih/rows*.8));
+      bl.forEach(([d,s,e])=>{ const x=lx+16*U+(s/n)*(lw-32*U), w=Math.max(8*U,((e-s)/n)*(lw-32*U)-4*U), by=iy+(rows===1?ih/2-bh/2:(hi-d)/(rows-1)*(ih-bh));
+        const on=running&&pos*n>=s&&pos*n<e; g.save(); rr(x,by,w,bh,bh/2.4); g.fillStyle=on?'#fff':t.color; g.globalAlpha=on?1:.82; if(on){ g.shadowColor=t.color; g.shadowBlur=30*U; } g.fill(); g.restore(); });
+    });
+    // playhead
+    if(running){ const px=lx+16*U+pos*(lw-32*U); const gr=g.createLinearGradient(0,y0,0,y0+total); gr.addColorStop(0,'rgba(255,255,255,0)'); gr.addColorStop(.5,'rgba(255,255,255,.9)'); gr.addColorStop(1,'rgba(255,255,255,0)');
+      g.fillStyle=gr; g.fillRect(px-1.5*U,y0-10*U,3*U,total+20*U); }
+    // ripples from every note
+    for(let j=hits.length-1;j>=0;j--){ const h=hits[j], age=(now-h.t)/(h.drum?900:1400); if(age>1){ hits.splice(j,1); continue; }
+      const t=TRACKS[h.i], k=list.indexOf(t); if(k<0) continue; const y=y0+k*(lh+gap)+lh/2, x=running?lx+16*U+pos*(lw-32*U):W/2;
+      g.strokeStyle=`rgba(${rgb(t.color)},${.5*(1-age)})`; g.lineWidth=3*U*(1-age); g.beginPath(); g.arc(x,y,age*260*U*(h.drum?.7:1),0,6.283); g.stroke(); }
+    // footer
+    g.fillStyle='#71717a'; g.font=`500 ${28*U}px Inter,system-ui,sans-serif`; g.fillText('make yours free → randalfs.github.io/chord-synth',pad,H-(shape==='vt'?H*.09:pad));
+    if(rec&&endAt){ const p=Math.min(1,(now-startAt)/(endAt-startAt)); g.fillStyle='rgba(255,255,255,.12)'; g.fillRect(0,H-6*U,W,6*U); g.fillStyle='#fafafa'; g.fillRect(0,H-6*U,W*p,6*U);
+      const f=Math.min(1,(now-startAt)/400), fo=Math.max(0,Math.min(1,(stopT+1400-now)/1000)); const a=1-Math.min(f,stopT?fo:1); if(a>0){ g.fillStyle=`rgba(0,0,0,${a})`; g.fillRect(0,0,W,H); } }
+    if(rec&&vidTrack&&now-lastReq>=30){ lastReq=now; vidTrack.requestFrame(); }
+    if(fromTimer) return;
+    if(dlg.open&&!rec) raf=requestAnimationFrame(frame); else raf=0;
+  }
+  function pick(){ const M=window.MediaRecorder; if(!M) return null; return ['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(m=>M.isTypeSupported&&M.isTypeSupported(m))||''; }
+  function status(m){ $('vidStat').textContent=m; }
+  function finish(){ if(rec&&rec.state!=='inactive') rec.stop(); }
+  async function go(){
+    if(rec){ stopAll(); stopT=performance.now(); setTimeout(finish,500); return; }
+    if(!hasEvents()){ status('Nothing to record yet. Press "Make me a song" first, or record a loop.'); return; }
+    const mime=pick(); if(mime===null||!cv.captureStream){ status('Sorry, this browser can\'t record video. Try Chrome or Safari.'); return; }
+    ensure(); try{ await Promise.race([ctx.resume(),new Promise(r=>setTimeout(r,1500))]); }catch(_){}
+    if(rec) return; if(!window._outNode||ctx.state!=='running'){ status('Audio is still starting, press Record again.'); return; }
+    stopAll(); size();
+    const dest=ctx.createMediaStreamDestination(); window._outNode.connect(dest);
+    const vs=cv.captureStream(0), vt=vs.getVideoTracks()[0]; vidTrack=vt&&vt.requestFrame?vt:null; if(!vidTrack){ vs.getTracks().forEach(t=>t.stop()); }
+    const ms=new MediaStream([...(vidTrack?[vidTrack]:cv.captureStream(30).getVideoTracks()),...dest.stream.getAudioTracks()]);
+    let r; try{ r=new MediaRecorder(ms,mime?{mimeType:mime,videoBitsPerSecond:8e6,audioBitsPerSecond:192e3}:{}); }catch(e){ status('Recording failed to start: '+e.message); try{window._outNode.disconnect(dest);}catch(_){} return; }
+    rec=r; const chunks=[]; r.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+    r.onstop=()=>{ try{window._outNode.disconnect(dest);}catch(_){} ms.getTracks().forEach(t=>t.stop());
+      const type=(r.mimeType||mime||'video/webm').split(';')[0], ext=type.includes('mp4')?'mp4':'webm', blob=new Blob(chunks,{type});
+      rec=null; endAt=0; stopT=0; if(!raf&&dlg.open) raf=requestAnimationFrame(frame); $('vidGo').textContent='● Record video'; dlg.querySelectorAll('.seg').forEach(s=>s.style.opacity='');
+      if(!blob.size){ status('The recording came out empty. Keep this tab in front while it records.'); return; }
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='chord-synth-'+loops+'-loops.'+ext; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+      status('Saved '+a.download+' ('+(blob.size/1048576).toFixed(1)+' MB)'+(ext==='webm'?'. This browser can only make .webm; Chrome or Safari make .mp4.':'.')); };
+    // draw from the audio clock: it keeps ticking even when the browser throttles animation in a covered or background window
+    let tick=0; const sp=ctx.createScriptProcessor(1024,1,1), mute=ctx.createGain(); mute.gain.value=0; sp.connect(mute); mute.connect(ctx.destination);
+    sp.onaudioprocess=()=>{ if(!rec){ sp.onaudioprocess=null; try{sp.disconnect(); mute.disconnect();}catch(_){} return; } frame(performance.now(),true); };
+    const loopMs=lenBeats()*beatMs(); r.start(500); startClock(); startAt=performance.now(); endAt=startAt+loops*loopMs+1400; stopT=0;
+    $('vidGo').textContent='■ Stop'; dlg.querySelectorAll('.seg').forEach(s=>s.style.opacity='.45'); status('Recording '+loops+' loops (~'+Math.round(loops*loopMs/1000)+' s). Keep this tab open and in front.');
+    setTimeout(()=>{ if(rec!==r) return; stopAll(); stopT=performance.now(); setTimeout(()=>{ if(rec===r) finish(); },1400); }, loops*loopMs);
+  }
+  $('bVid').onclick=()=>{ size(); status(''); if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open',''); if(!raf) raf=requestAnimationFrame(frame); };
+  $('vidClose').onclick=()=>{ if(rec){ status('Stop the recording first.'); return; } dlg.close(); };
+  dlg.addEventListener('cancel',e=>{ if(rec) e.preventDefault(); });
+  $('vidGo').onclick=go;
 })();
 </script>
 </body>

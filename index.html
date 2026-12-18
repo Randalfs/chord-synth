@@ -186,11 +186,14 @@
   /* quiet fade when a status line changes text */
   .swap { animation:swap .4s var(--ios) both; } @keyframes swap { from { opacity:0; filter:blur(5px); transform:translateY(4px); } to { opacity:1; filter:blur(0); transform:none; } }
   .lane .ls { transition:color .3s; }
+  #jumpPads { display:none; }
   @media (max-width:640px) {
     body { padding:28px 12px 50px; } .panel { padding:16px; border-radius:14px; }
     .lane { grid-template-columns:1fr; } .pads { gap:6px; } .pad .key { display:none; } .pad { border-radius:10px; }
     .pads { gap:4px; } .pad { padding-left:2px; padding-right:2px; min-width:0; } .pad .name { font-size:12px; letter-spacing:-.04em; overflow:hidden; text-overflow:clip; max-width:100%; }
     .seg { display:flex; flex-wrap:wrap; max-width:100%; }
+    #jumpPads { display:block; position:fixed; left:50%; bottom:calc(18px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:50; padding:12px 22px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:rgba(24,24,27,.82); color:#fafafa; font:600 15px var(--font); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); box-shadow:0 10px 30px rgba(0,0,0,.5); transition:opacity .3s, transform .3s; }
+    #jumpPads.hide { opacity:0; transform:translate(-50%,16px); pointer-events:none; }
     .row { gap:14px; } .knobs { grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); }
   }
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
@@ -1408,6 +1411,13 @@ openSharedFromHash();
 })();
 document.addEventListener('pointermove',e=>{ const p=e.target.closest&&e.target.closest('.panel'); if(p){ const r=p.getBoundingClientRect(); p.style.setProperty('--mx',(e.clientX-r.left)+'px'); p.style.setProperty('--my',(e.clientY-r.top)+'px'); } });
 hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
+(function(){ // phones: floating shortcut to the chord pads
+  const ed=$('edit'); if(!ed||!document.body) return;
+  const b=document.createElement('button'); b.id='jumpPads'; b.type='button'; b.textContent='🎹 Play chords';
+  b.onclick=()=>ed.scrollIntoView({behavior:'smooth',block:'start'}); document.body.appendChild(b);
+  const upd=()=>{ const r=ed.getBoundingClientRect(); b.classList.toggle('hide', r.top<innerHeight*.7 && r.bottom>0); };
+  addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd); upd();
+})();
 </script>
 </body>
 </html>

@@ -259,7 +259,7 @@
       <h3>Make a video</h3>
       <p class="hint" style="margin-top:4px">Plays your song and records animated visuals with the sound.</p>
       <label class="lbl" style="margin-top:16px">Length</label>
-      <div class="seg" id="vidLoops"><button data-v="b" class="on" title="One track, then two, then everything, then 2 loops all together">Build-up</button><button data-v="2">2 loops</button><button data-v="4">4 loops</button><button data-v="8">8 loops</button></div>
+      <div class="seg" id="vidLoops"><button data-v="b" class="on" title="Chords, then the melody, then everything drops in for 2 loops">Build-up</button><button data-v="2">2 loops</button><button data-v="4">4 loops</button><button data-v="8">8 loops</button></div>
       <label class="lbl" style="margin-top:14px">Shape</label>
       <div class="seg" id="vidShape"><button data-v="sq" class="on">Square</button><button data-v="vt">Vertical (TikTok, Reels)</button><button data-v="wd">Wide</button></div>
       <canvas id="vidPrev"></canvas>
@@ -1513,7 +1513,7 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
   /* ---- the timeline: everything the frames and the audio need, computed once ---- */
   function timeline(){
     const n=lenBeats(), bs=60/G.tempo, loopS=n*bs, NL=nLoops(), used=TRACKS.filter(t=>t.events.length);
-    const stage=new Map(); const syn=used.filter(t=>t.kind!=='drums');
+    const stage=new Map(), ORDER=[0,3,1,2]; const syn=used.filter(t=>t.kind!=='drums').sort((a,b)=>{ const ia=ORDER.indexOf(TRACKS.indexOf(a)), ib=ORDER.indexOf(TRACKS.indexOf(b)); return (ia<0?9:ia)-(ib<0?9:ib); });   // chords, then the hook, then everything drops in
     if(loops==='b'){ syn.forEach((t,k)=>stage.set(t,k<1?0:k<2?1:2)); used.filter(t=>t.kind==='drums').forEach(t=>stage.set(t,syn.length?2:0)); }
     else used.forEach(t=>stage.set(t,0));
     const music=NL*loopS, total=LEAD+music+TAIL, hits=TRACKS.map(()=>[]), blocks=new Map();

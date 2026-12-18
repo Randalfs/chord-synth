@@ -189,6 +189,8 @@
   @media (max-width:640px) {
     body { padding:28px 12px 50px; } .panel { padding:16px; border-radius:14px; }
     .lane { grid-template-columns:1fr; } .pads { gap:6px; } .pad .key { display:none; } .pad { border-radius:10px; }
+    .pads { gap:4px; } .pad { padding-left:2px; padding-right:2px; min-width:0; } .pad .name { font-size:12px; letter-spacing:-.04em; overflow:hidden; text-overflow:clip; max-width:100%; }
+    .seg { display:flex; flex-wrap:wrap; max-width:100%; }
     .row { gap:14px; } .knobs { grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); }
   }
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }

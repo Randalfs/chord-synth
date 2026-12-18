@@ -198,6 +198,16 @@
   }
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
   .seedrow { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; } .seedrow input { flex:1 1 180px; min-width:0; background:var(--field); color:var(--ink); border:1px solid var(--line2); border-radius:10px; padding:8px 12px; font:500 14px var(--font); outline:none; transition:border-color .2s, box-shadow .2s; } .seedrow input:focus { border-color:var(--tc); box-shadow:0 0 0 3px var(--ring); }
+  #rtDlg { background:#111114; color:var(--ink); border:1px solid var(--line2); border-radius:18px; padding:22px; width:min(440px,92vw); box-shadow:0 30px 90px #000c; }
+  #rtDlg::backdrop { background:#000a; backdrop-filter:blur(6px); }
+  #rtDlg h3 { margin:0; font:600 18px var(--font); } .rtsub { color:var(--mute); font-size:13px; margin:6px 0 12px; }
+  .rtbig { display:flex; gap:8px; } .rtbig #rtSave { flex:1; justify-content:center; }
+  #rtOS { display:inline-flex; margin:4px 0 10px; }
+  .rtsteps { list-style:none; margin:0; padding:0; display:grid; gap:8px; } .rtsteps li { display:flex; gap:12px; align-items:flex-start; background:#ffffff06; border:1px solid var(--line); border-radius:12px; padding:11px 13px; font-size:14px; line-height:1.45; animation:rtIn .4s var(--ease) both; }
+  .rtsteps li:nth-child(2){ animation-delay:.06s } .rtsteps li:nth-child(3){ animation-delay:.12s }
+  .rtsteps b { flex:none; display:grid; place-items:center; width:24px; height:24px; border-radius:50%; background:var(--tc); color:#09090b; font:700 12px var(--font); }
+  .rtsteps em { font-style:normal; color:var(--ink); font-weight:600; } .rtsteps span { color:#d4d4d8; } .rtsteps small { display:block; color:var(--faint); font-size:12px; margin-top:3px; }
+  .rtsteps li.done { border-color:var(--tc); } @keyframes rtIn { from { opacity:0; transform:translateY(6px) } }
   #vidDlg { background:#111114; color:var(--ink); border:1px solid var(--line2); border-radius:18px; padding:22px; width:min(460px,92vw); box-shadow:0 30px 90px #000c; }
   #vidDlg::backdrop { background:#000a; backdrop-filter:blur(6px); }
   #vidDlg h3 { margin:0; font:600 18px var(--font); }
@@ -224,8 +234,27 @@
       <button class="btn dis" id="bRedo" title="Redo (Ctrl or Cmd + Shift + Z)">↷ Redo</button>
       <button class="btn" id="bDl" title="Download your song as an audio file (.wav)">Download</button>
       <button class="btn" id="bShare" title="Make a link to your song that anyone can open">Share</button>
+      <button class="btn" id="bRing" title="Turn your song into a phone ringtone">📱 Ringtone</button>
       <button class="btn" id="bVid" title="Record a video of your song with animated visuals, ready to post">🎬 Video</button>
     </div>
+    <dialog id="rtDlg">
+      <h3>Make it your ringtone</h3>
+      <p class="rtsub">A 28-second loop of your song with a soft fade. Setting it up takes under a minute.</p>
+      <div class="rtbig"><button class="btn" id="rtPlay">▶ Preview</button><button class="btn big" id="rtSave">⬇ Save ringtone</button></div>
+      <div id="rtStat" class="rtsub" style="min-height:18px"></div>
+      <div class="seg" id="rtOS"><button data-v="ios">iPhone</button><button data-v="and">Android</button></div>
+      <ol class="rtsteps" id="rtIos">
+        <li><b>1</b><span>Tap <em>Save ringtone</em>. In the share menu, pick <em>GarageBand</em>.<small>No GarageBand? It's free from Apple in the App Store.</small></span></li>
+        <li><b>2</b><span>In GarageBand, go to <em>My Songs</em>. Press and hold your song, then tap <em>Share → Ringtone → Export</em>.</span></li>
+        <li><b>3</b><span>Tap <em>Use sound as… → Standard Ringtone</em>. Done 🎉</span></li>
+      </ol>
+      <ol class="rtsteps" id="rtAnd">
+        <li><b>1</b><span>Tap <em>Save ringtone</em>. It goes to your <em>Downloads</em>.</span></li>
+        <li><b>2</b><span>Open <em>Settings → Sound → Phone ringtone</em>.</span></li>
+        <li><b>3</b><span>Tap <em>+</em> or <em>My sounds</em>, pick <em>chord-synth-ringtone</em>. Done 🎉</span></li>
+      </ol>
+      <div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="btn" id="rtClose">Close</button></div>
+    </dialog>
     <dialog id="vidDlg">
       <h3>Make a video</h3>
       <p class="hint" style="margin-top:4px">Plays your song and records animated visuals with the sound.</p>
@@ -1569,6 +1598,48 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
   $('vidClose').onclick=()=>{ if(rec){ status('Stop the recording first.'); return; } dlg.close(); };
   dlg.addEventListener('cancel',e=>{ if(rec) e.preventDefault(); });
   $('vidGo').onclick=go;
+})();
+/* ================= ringtone: 28 s loop with fades, saved where the phone can use it ================= */
+(function(){
+  const dlg=$('rtDlg'); if(!dlg) return;
+  const ua=navigator.userAgent, isIOS=/iPhone|iPad|iPod/.test(ua)||(/Mac/.test(ua)&&navigator.maxTouchPoints>1), isAnd=/Android/.test(ua);
+  let os=isAnd?'and':'ios', blob=null, sig='', src=null;
+  function showOS(v){ os=v; $('rtOS').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); $('rtIos').style.display=v==='ios'?'':'none'; $('rtAnd').style.display=v==='and'?'':'none'; }
+  $('rtOS').querySelectorAll('button').forEach(b=>b.onclick=()=>showOS(b.dataset.v));
+  const st=m=>$('rtStat').textContent=m;
+  const name=()=>'chord-synth-'+(typeof seedName==='string'&&seedName?seedName.replace(/[^a-z0-9_-]+/gi,'').slice(0,24)+'-':'')+'ringtone.wav';
+  async function build(){
+    const now=JSON.stringify([G.root,G.scale,G.tempo,G.bars,G.vol,TRACKS.map(t=>[t.mute,t.vol,t.events.length])]);
+    if(blob&&now===sig) return blob;
+    const loopS=lenBeats()*60/G.tempo, LEN=28, reps=Math.max(1,Math.ceil(LEN/loopS));
+    const buf=await renderMix(reps), sr=buf.sampleRate, len=Math.min(buf.length,Math.round(LEN*sr)), fi=Math.round(.08*sr), fo=Math.round(1.8*sr);
+    const out=new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,len,sr).createBuffer(2,len,sr);
+    for(let c=0;c<2;c++){ const a=buf.getChannelData(Math.min(c,buf.numberOfChannels-1)), b=out.getChannelData(c);
+      for(let k=0;k<len;k++){ let g=1; if(k<fi) g=k/fi; else if(k>len-fo) g=Math.max(0,(len-k)/fo); b[k]=a[k]*g*g; } }
+    blob=toWav(out,{trim:false}); sig=now; return blob;
+  }
+  function stopPrev(){ if(src){ try{src.pause();}catch(_){} URL.revokeObjectURL(src.src); src=null; $('rtPlay').textContent='▶ Preview'; } }
+  $('rtPlay').onclick=async()=>{
+    if(src){ stopPrev(); return; } if(!hasEvents()){ st('Make a song first, then come back.'); return; }
+    st('Getting it ready…'); const b=await build(); stopAll(); src=new Audio(URL.createObjectURL(b)); src.onended=stopPrev; src.play(); $('rtPlay').textContent='■ Stop'; st('');
+  };
+  $('rtSave').onclick=async()=>{
+    if(!hasEvents()){ st('Make a song first, then come back.'); return; }
+    const btn=$('rtSave'); btn.disabled=true; st('Making your ringtone…');
+    try{
+      const b=await build(), file=new File([b],name(),{type:'audio/wav'});
+      if((isIOS||isAnd)&&navigator.canShare&&navigator.canShare({files:[file]})){
+        try{ await navigator.share({files:[file]}); st(os==='ios'?'Saved! Now finish steps 2 and 3 in GarageBand.':'Saved! Now steps 2 and 3.'); mark(); return; }catch(e){ if(e&&e.name==='AbortError'){ st('No worries, tap Save ringtone again when you\'re ready.'); return; } }
+      }
+      const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+      st(isIOS||isAnd?'Saved! Now steps 2 and 3.':'Saved '+name()+'. Send it to your phone (AirDrop, email, Drive), then follow the steps.'); mark();
+    } catch(e){ st('Something went wrong: '+(e&&e.message||e)); }
+    finally{ btn.disabled=false; }
+  };
+  function mark(){ const l=$(os==='ios'?'rtIos':'rtAnd').children[0]; if(l) l.classList.add('done'); }
+  $('bRing').onclick=()=>{ showOS(os); st(''); [...document.querySelectorAll('.rtsteps li')].forEach(l=>l.classList.remove('done')); if(dlg.showModal) dlg.showModal(); else dlg.setAttribute('open',''); };
+  $('rtClose').onclick=()=>{ stopPrev(); dlg.close(); };
+  dlg.addEventListener('close',stopPrev);
 })();
 </script>
 </body>

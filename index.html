@@ -1915,10 +1915,16 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
   }
   function finish(){
     phase='done'; const t=T(), sl=n*2, slots=[];   // 8th-note grid
+    { // speaker bleed: frames not clearly louder than the backing floor (quiet 20% of the take) are not voice
+      const r=frames.map(f=>f.rms).sort((p,q)=>p-q), q=p=>r[Math.min(r.length-1,Math.floor(p*r.length))]||0;
+      const thr=Math.min(q(.2)*2.2,q(.9)*.5); frames.forEach(f=>{ if(f.m&&f.rms<thr) f.m=0; }); }
+    let off=0; { const sc=SCALES[G.scale], vm=frames.filter(f=>f.m); if(vm.length>=10){ let bs=1e9; // nobody hums at exactly A440: find the +-half-step shift that best fits the key
+      for(let o=-.5;o<=.501;o+=.05){ let s2=vm.length*o*o*.1; vm.forEach(f=>{ const pc=((f.m-o-G.root)%12+12)%12; let d=99; sc.forEach(x=>{ d=Math.min(d,Math.abs(pc-x),12-Math.abs(pc-x)); }); s2+=d*d; }); if(s2<bs){ bs=s2; off=o; } } } }
     { // learn this take's lead/lag: shift all frames so note onsets sit closest to the 8th grid (max ~90ms)
       const ons=[]; for(let i=1;i<frames.length-1;i++){ const p=frames[i-1], f=frames[i], q=frames[i+1];
         if(f.m&&(!p.m||Math.abs(f.m-p.m)>.7)&&q.m&&Math.abs(q.m-f.m)<.5) ons.push(f.b); }
-      if(ons.length>=3){ const w=.5, lim=Math.min(.09/(60/G.tempo),w*.4); let bs=0, be=1e9;
+      if(ons.length>=3){ const w=.5, lim=w*.48; let bs=0, be=1e9;   // fix my timing: up to ~a quarter beat early or late
+       
         for(let s=-lim;s<=lim+1e-9;s+=w/40){ let e=ons.length*(s*.15)**2; ons.forEach(o=>{ const r=((o+s)%w+w)%w; e+=Math.min(r,w-r)**2; }); if(e<be){ be=e; bs=s; } }
         frames.forEach(f=>{ f.b+=bs; }); }
     }
@@ -1926,8 +1932,8 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
     const pv=frames.map(x=>x.m), sm=pv.map((m,i)=>{ if(!m) return 0; let s=0,k=0; for(let j=i-4;j<=i+4;j++) if(pv[j]&&Math.abs(pv[j]-m)<2.5){ s+=pv[j]; k++; } return s/k; });
     const wt=sm.map((m,i)=>{ if(!m) return 0; const p=sm[i-3]||m, q=sm[i+3]||m; return 1/(1+4*Math.abs(q-p)); });
     for(let i=0;i<sl;i++){ const a=i/2, b=a+.5, idx=[]; frames.forEach((x,j)=>{ if(x.b>=a&&x.b<b) idx.push(j); }); const vi=idx.filter(j=>sm[j]);
-      if(idx.length&&vi.length/idx.length>=.45){ const ps=vi.map(j=>[sm[j],wt[j]]).sort((p,q)=>p[0]-q[0]); let half=ps.reduce((s,p)=>s+p[1],0)/2, m=ps[0][0]; for(const p of ps){ half-=p[1]; m=p[0]; if(half<=0) break; }
-        slots.push({m,deg:degOf(m),on:false,r:Math.max(...idx.map(j=>frames[j].rms))}); } else slots.push(null); }
+      if(idx.length&&vi.length>=3&&vi.length/idx.length>=.3){ const ps=vi.map(j=>[sm[j],wt[j]]).sort((p,q)=>p[0]-q[0]); let half=ps.reduce((s,p)=>s+p[1],0)/2, m=ps[0][0]; for(const p of ps){ half-=p[1]; m=p[0]; if(half<=0) break; }
+        slots.push({m,deg:degOf(m-off),on:false,r:Math.max(...idx.map(j=>frames[j].rms))}); } else slots.push(null); }
     let pk=0, lo=1e9, dip=false; for(const x of frames){ // loudness valley then voiced recovery = new attack ("doo doo doo")
       if(!dip&&pk>.012&&x.rms<pk*.45){ dip=true; lo=x.rms; }
       if(dip){ lo=Math.min(lo,x.rms); if(x.m&&x.rms>lo*2&&x.rms>pk*.6){ const i=Math.round(x.b*2); if(slots[i]) slots[i].on=true; dip=false; pk=x.rms; } continue; }

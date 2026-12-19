@@ -550,6 +550,7 @@ function voice(t, midi, dur, o){   // engines: va (analog), super (detuned stack
   if(dur) setTimeout(()=>v.stop(), dur*1000);
   return v;
 }
+function noiseBuf(c){ if(!c._nb){ const len=c.sampleRate, b=c.createBuffer(1,len,c.sampleRate), d=b.getChannelData(0); for(let k=0;k<len;k++) d[k]=Math.random()*2-1; c._nb=b; } return c._nb; }
 function drumHit(t,deg,o){   // synthesized drum kit; o = {c,bus,at} for offline export
   if(!o&&window.pulse) pulse(t,deg,true);
   const c=o?o.c:ctx, bus=o?o.bus:t.n.bus, at=o?o.at:c.currentTime;

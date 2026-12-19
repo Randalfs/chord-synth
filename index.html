@@ -1831,19 +1831,22 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
 (()=>{
   const dlg=$('humDlg'); if(!dlg) return;
   const cv=$('humCv'), cx=cv.getContext('2d');
-  let stream=null, an=null, src=null, buf=null, frames=[], timer=null, phase='idle', backup=null, recStart=0, n=16, raf=0, keep=null;
+  let stream=null, an=null, src=null, buf=null, frames=[], timer=null, phase='idle', backup=null, recStart=0, n=16, raf=0, keep=null, hT=null;
   const st=m=>{ $('humStat').textContent=m; };
   const btns=h=>{ $('humBtns').innerHTML=h; };
+  let dsBuf=null;
   function pitchOf(d,sr){   // YIN-style: returns [hz, clarity, rms]
+    if(sr>30000){ const n=d.length>>1; if(!dsBuf||dsBuf.length!==n) dsBuf=new Float32Array(n); // lowpass [.25 .5 .25] + decimate by 2: ~4x cheaper, same accuracy for 70-1000 Hz
+      for(let i=0;i<n;i++){ const j=2*i; dsBuf[i]=.25*(j?d[j-1]:d[j])+.5*d[j]+.25*d[j+1]; } d=dsBuf; sr/=2; }
     let rms=0; for(let i=0;i<d.length;i++) rms+=d[i]*d[i]; rms=Math.sqrt(rms/d.length); if(rms<.008) return [0,0,rms];
-    const W=d.length>>1, minL=Math.floor(sr/1000), maxL=Math.floor(sr/70), df=new Float32Array(maxL+1);
-    for(let l=minL;l<=maxL;l++){ let s=0; for(let i=0;i<W;i++){ const x=d[i]-d[i+l]; s+=x*x; } df[l]=s; }
-    let run=0, best=-1; const c=new Float32Array(maxL+1);
-    for(let l=1;l<=maxL;l++){ run+=df[l]; c[l]=l<minL?1:df[l]*l/(run||1); }
-    for(let l=minL;l<=maxL;l++){ if(c[l]<.15){ while(l+1<=maxL&&c[l+1]<c[l]) l++; best=l; break; } }
-    if(best<0) return [0,0,rms];
-    const a=c[best-1]||c[best], b=c[best], e=c[best+1]||c[best], sh=(a-e)/(2*(a-2*b+e)||1);
-    return [sr/(best+(isFinite(sh)?sh:0)), 1-b, rms];
+    const W=d.length>>1, minL=Math.floor(sr/1000), maxL=Math.min(Math.floor(sr/70),d.length-W-1), df=new Float32Array(maxL+2);
+    for(let l=1;l<=maxL+1&&l<d.length-W;l++){ let s=0; for(let i=0;i<W;i++){ const x=d[i]-d[i+l]; s+=x*x; } df[l]=s; }
+    let run=0, best=-1, gl=-1; const c=new Float32Array(maxL+2); c[0]=1;
+    for(let l=1;l<=maxL;l++){ run+=df[l]; c[l]=df[l]*l/(run||1); }   // normalise from lag 1, else short lags (high voices) are skewed
+    for(let l=minL;l<=maxL;l++){ if(gl<0||c[l]<c[gl]) gl=l; if(best<0&&c[l]<.15){ best=l; for(let k=l+1;k<=maxL&&k<l*1.15&&c[k]<.3;k++) if(c[k]<c[best]) best=k; } }   // true bottom of the dip, not the first noise wiggle
+    if(best<0){ if(gl<0||c[gl]>.35) return [0,0,rms]; best=gl; }
+    const a=c[best-1], b=c[best], e=best+1<=maxL?c[best+1]:b, den=a-2*b+e, sh=den>0?(a-e)/(2*den):0;
+    return [sr/(best+Math.max(-1,Math.min(1,sh))), 1-b, rms];
   }
   const midiOf=hz=>69+12*Math.log2(hz/440);
   function degOf(m){ // nearest scale degree (0-6) to this pitch, in the song's key
@@ -1858,19 +1861,23 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
       if(phase==='rec'){ const x=Math.min(1,(nowBeats()-recStart)/n)*W; cx.fillStyle='#ffffff10'; cx.fillRect(0,0,x,H); cx.fillStyle='#fff'; cx.fillRect(x-1,0,2,H); }
     }
     const fr=phase==='rec'||phase==='done'?frames:frames.slice(-120), lo=36, hi=84;
+    for(let k=lo;k<=hi;k++){ const pc=((k-G.root)%12+12)%12; if(!SCALES[G.scale].includes(pc)) continue; const y=H-(k-lo)/(hi-lo)*H; cx.fillStyle=pc?'#ffffff0b':'#ffffff22'; cx.fillRect(0,y-.5,W,1); }
     cx.fillStyle=col;
     fr.forEach((f,i)=>{ if(!f.m) return; const x=phase==='rec'||phase==='done'?f.b/n*W:i/120*W, y=H-(f.m-lo)/(hi-lo)*H; cx.globalAlpha=.35+.65*f.c; cx.fillRect(x-1.5,y-1.5,3,3); });
     cx.globalAlpha=1;
     if(keep){ cx.fillStyle=col; keep.forEach(([deg,a,b,m])=>{ const y=H-(m-lo)/(hi-lo)*H; cx.beginPath(); cx.roundRect(a/n*W+1,y-5,Math.max(4,(b-a)/n*W-2),10,5); cx.fill(); }); }
+    if(phase==='wait'){ const cd=/(\d)$/.exec($('humStat').textContent); if(cd){ cx.fillStyle='#fff'; cx.globalAlpha=.85; cx.font='600 72px system-ui,-apple-system,sans-serif'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(cd[1],W/2,H/2); cx.globalAlpha=1; cx.textAlign='start'; cx.textBaseline='alphabetic'; } }
     raf=requestAnimationFrame(draw);
   }
+  let sm=0, shown=null;
   function sample(){
     an.getFloatTimeDomainData(buf); const [hz,c,rms]=pitchOf(buf,ctx.sampleRate);
     const m=hz>70&&hz<1000&&c>.75?midiOf(hz):0;
-    $('humNote').textContent=m?NOTES[((Math.round(m)%12)+12)%12]:'–';
+    if(m){ sm=sm&&Math.abs(m-sm)<2?sm+.35*(m-sm):m; if(shown==null||Math.abs(sm-shown)>.7) shown=Math.round(sm); } else sm=0;
+    $('humNote').textContent=m?NOTES[((shown%12)+12)%12]:'–';
     const lat=(ctx.baseLatency||0)+(ctx.outputLatency||0)+.06;   // you hear the beat late and the mic hears you late
     const b=phase==='rec'?nowBeats()-recStart-lat/(60/G.tempo):0;
-    frames.push({b,m,c,rms});
+    if(phase!=='done') frames.push({b,m,c,rms});
     if(phase!=='rec'&&frames.length>400) frames.splice(0,200);
   }
   async function open(){
@@ -1878,23 +1885,29 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
     ensure(); $('humTrk').textContent='· '+t.name; phase='idle'; keep=null; frames=[];
     btns('<button class="btn big" id="humGo">● Start</button>'); $('humGo').onclick=start; st(''); dlg.showModal(); cancelAnimationFrame(raf); draw();
     try{
-      stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
-      src=ctx.createMediaStreamSource(stream); an=ctx.createAnalyser(); an.fftSize=2048; buf=new Float32Array(an.fftSize); src.connect(an);
-      clearInterval(timer); timer=setInterval(sample,20); st('Try humming: you should see dots move.');
+      const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
+      if(!dlg.open){ s.getTracks().forEach(x=>x.stop()); return; }
+      if(stream) stream.getTracks().forEach(x=>x.stop()); stream=s;
+      if(ctx.state!=='running') ctx.resume().catch(()=>{});
+      src=ctx.createMediaStreamSource(stream); an=ctx.createAnalyser(); an.fftSize=2048; buf=new Float32Array(an.fftSize);
+      const hp1=ctx.createBiquadFilter(), hp2=ctx.createBiquadFilter(); [hp1,hp2].forEach(f=>{ f.type='highpass'; f.frequency.value=80; f.Q.value=.707; }); // kill 50/60 Hz mains hum + rumble
+      src.connect(hp1); hp1.connect(hp2); hp2.connect(an);
+      clearInterval(timer); timer=setInterval(sample,20); st('Hum "doo doo" on one note at a time: you should see dots move. Press Start, hum after the 4 clicks, and don\'t worry about timing, it gets snapped to the beat.');
     }catch(e){ const framed=window.top!==window.self;
       if(framed||!navigator.mediaDevices){ $('humStat').innerHTML='The mic is blocked in this preview. <a href="https://randalfs.github.io/chord-synth/" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline">Open Chord Synth in its own tab</a> to hum.'; }
       else st(e&&e.name==='NotAllowedError'?'Mic blocked. Click the 🔒 next to the web address, allow Microphone, then reopen this.':'No mic found. Plug one in or check your sound settings.'); }
   }
   function start(){
     if(!an){ st('No mic access yet.'); return; }
-    const t=T(); n=lenBeats(); backup=t.events.slice(); keep=null;
+    if(ctx.state!=='running') ctx.resume().catch(()=>{});
+    const t=hT=T(); n=lenBeats(); backup=t.events.slice(); keep=null;
     if(!t.mute){ t.mute=true; applyTrack(t); t._humMuted=true; }
     const others=TRACKS.some(o=>o!==t&&!o.mute&&o.events.length);
     btns('<button class="btn" id="humStop">Cancel</button>'); $('humStop').onclick=cancel;
-    const go=()=>{ phase='rec'; frames=[]; recStart=nowBeats(); st('Recording… hum now!'); const end=()=>{ if(phase!=='rec') return; if(nowBeats()-recStart>=n) finish(); else setTimeout(end,30); }; end(); };
+    const go=()=>{ phase='rec'; frames=[]; recStart=nowBeats(); if(clock.state==='run'&&others){ const top=Math.round(recStart/n)*n; if(Math.abs(recStart-top)<1) recStart=top; } st('Recording… hum now!'); const end=()=>{ if(phase!=='rec') return; if(nowBeats()-recStart>=n) finish(); else setTimeout(end,30); }; end(); };
     if(clock.state==='run'&&others){ // wait for the top of the loop, counting the last 4 beats
-      phase='wait'; const tick=()=>{ if(phase!=='wait') return; const tb=nowBeats(), left=n-(tb%n);
-        if(left<=.02||left>n-.02){ go(); return; } st(left<=4?'Get ready… '+Math.ceil(left):'Starts at the top of the loop…'); setTimeout(tick,15); }; tick();
+      phase='wait'; let prevLeft=1e9; const tick=()=>{ if(phase!=='wait') return; const tb=nowBeats(), left=n-(tb%n);
+        if(left<=.02||left>prevLeft){ go(); return; } prevLeft=left; st(left<=4?'Get ready… '+Math.ceil(left):'Starts at the top of the loop…'); setTimeout(tick,15); }; tick();
     } else { // count in 4 clicks, then start the loop
       if(clock.state!=='idle') stopAll(); phase='wait'; const bm=beatMs(); let k=0;
       const cnt=()=>{ if(phase!=='wait') return; if(k<4){ click(k===0); st('Get ready… '+(4-k)); k++; setTimeout(cnt,bm); } else { startClock(); go(); } }; cnt();
@@ -1902,8 +1915,23 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
   }
   function finish(){
     phase='done'; const t=T(), sl=n*2, slots=[];   // 8th-note grid
-    for(let i=0;i<sl;i++){ const a=i/2, b=a+.5, f=frames.filter(x=>x.b>=a&&x.b<b), v=f.filter(x=>x.m);
-      if(f.length&&v.length/f.length>=.45){ const ms=v.map(x=>x.m).sort((p,q)=>p-q), m=ms[ms.length>>1]; slots.push({m,deg:degOf(m),on:false,r:Math.max(...f.map(x=>x.rms))}); } else slots.push(null); }
+    { // learn this take's lead/lag: shift all frames so note onsets sit closest to the 8th grid (max ~90ms)
+      const ons=[]; for(let i=1;i<frames.length-1;i++){ const p=frames[i-1], f=frames[i], q=frames[i+1];
+        if(f.m&&(!p.m||Math.abs(f.m-p.m)>.7)&&q.m&&Math.abs(q.m-f.m)<.5) ons.push(f.b); }
+      if(ons.length>=3){ const w=.5, lim=Math.min(.09/(60/G.tempo),w*.4); let bs=0, be=1e9;
+        for(let s=-lim;s<=lim+1e-9;s+=w/40){ let e=ons.length*(s*.15)**2; ons.forEach(o=>{ const r=((o+s)%w+w)%w; e+=Math.min(r,w-r)**2; }); if(e<be){ be=e; bs=s; } }
+        frames.forEach(f=>{ f.b+=bs; }); }
+    }
+    // smooth over ~1 vibrato period (9 frames), ignoring octave jumps; then down-weight frames still moving (scoops, glides)
+    const pv=frames.map(x=>x.m), sm=pv.map((m,i)=>{ if(!m) return 0; let s=0,k=0; for(let j=i-4;j<=i+4;j++) if(pv[j]&&Math.abs(pv[j]-m)<2.5){ s+=pv[j]; k++; } return s/k; });
+    const wt=sm.map((m,i)=>{ if(!m) return 0; const p=sm[i-3]||m, q=sm[i+3]||m; return 1/(1+4*Math.abs(q-p)); });
+    for(let i=0;i<sl;i++){ const a=i/2, b=a+.5, idx=[]; frames.forEach((x,j)=>{ if(x.b>=a&&x.b<b) idx.push(j); }); const vi=idx.filter(j=>sm[j]);
+      if(idx.length&&vi.length/idx.length>=.45){ const ps=vi.map(j=>[sm[j],wt[j]]).sort((p,q)=>p[0]-q[0]); let half=ps.reduce((s,p)=>s+p[1],0)/2, m=ps[0][0]; for(const p of ps){ half-=p[1]; m=p[0]; if(half<=0) break; }
+        slots.push({m,deg:degOf(m),on:false,r:Math.max(...idx.map(j=>frames[j].rms))}); } else slots.push(null); }
+    let pk=0, lo=1e9, dip=false; for(const x of frames){ // loudness valley then voiced recovery = new attack ("doo doo doo")
+      if(!dip&&pk>.012&&x.rms<pk*.45){ dip=true; lo=x.rms; }
+      if(dip){ lo=Math.min(lo,x.rms); if(x.m&&x.rms>lo*2&&x.rms>pk*.6){ const i=Math.round(x.b*2); if(slots[i]) slots[i].on=true; dip=false; pk=x.rms; } continue; }
+      pk=Math.max(pk*.96,x.rms); }
     for(let i=1;i<sl;i++){ const p=slots[i-1], s=slots[i]; if(s&&p&&s.deg===p.deg&&s.r>p.r*1.8) s.on=true; } // re-attack on the same note
     keep=[]; for(let i=0;i<sl;i++){ const s=slots[i]; if(!s) continue; const prev=keep[keep.length-1];
       if(prev&&prev[2]===i/2&&prev[0]===s.deg&&!s.on){ prev[2]=(i+1)/2; } else keep.push([s.deg,i/2,(i+1)/2,s.m]); }
@@ -1914,7 +1942,9 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
     if(t._humMuted){ t.mute=false; applyTrack(t); t._humMuted=false; }
     renderLanes(); updateUI(); if(clock.state!=='run') startClock();
     st(keep.length+' notes: '+keep.map(k=>chordName(t,k[0])).join(' ')+'. Playing it back now.');
-    btns('<button class="btn" id="humRe">↺ Try again</button><button class="btn big" id="humKeep">✓ Keep it</button>');
+    const prevTake=dlg._lastTake; dlg._lastTake=t.events.slice();
+    btns('<button class="btn" id="humRe">↺ Try again</button>'+(prevTake?'<button class="btn" id="humPrev">◀ Previous take</button>':'')+'<button class="btn big" id="humKeep">✓ Keep it</button>');
+    if(prevTake) $('humPrev').onclick=()=>{ t.events=prevTake.slice(); dlg._lastTake=t.events.slice(); renderLanes(); updateUI(); st('Back to your previous take. Keep it or try again.'); };
     $('humKeep').onclick=()=>{ backup=null; commit('hummed tune'); flash('Tune saved on '+t.name+' ✓'); close(); };
     $('humRe').onclick=()=>{ restore(); start(); };
   }

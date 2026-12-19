@@ -1881,7 +1881,9 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
       stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
       src=ctx.createMediaStreamSource(stream); an=ctx.createAnalyser(); an.fftSize=2048; buf=new Float32Array(an.fftSize); src.connect(an);
       clearInterval(timer); timer=setInterval(sample,20); st('Try humming: you should see dots move.');
-    }catch(e){ st('No mic access. Allow the microphone for this site and try again.'); }
+    }catch(e){ const framed=window.top!==window.self;
+      if(framed||!navigator.mediaDevices){ $('humStat').innerHTML='The mic is blocked in this preview. <a href="https://randalfs.github.io/chord-synth/" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline">Open Chord Synth in its own tab</a> to hum.'; }
+      else st(e&&e.name==='NotAllowedError'?'Mic blocked. Click the 🔒 next to the web address, allow Microphone, then reopen this.':'No mic found. Plug one in or check your sound settings.'); }
   }
   function start(){
     if(!an){ st('No mic access yet.'); return; }

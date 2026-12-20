@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <title>Chord Synth</title>
 <meta name="claude:search" content="A browser chord synthesizer and loop station. Press one pad to play a full chord, record loops on five tracks including drums, and let it generate whole songs in eight styles. Dark, minimal interface with smooth animations. Similar to a chord-strum instrument or a beginner-friendly music maker.">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Chord Synth">
 <style>
   :root { --bg:#09090b; --card:#0d0d10; --ink:#fafafa; --mute:#a1a1aa; --faint:#71717a; --line:#27272a; --line2:#3f3f46; --field:#09090b; --tc:#a78bfa; --ring:color-mix(in srgb,var(--tc) 55%,transparent);
           --font:"Inter","Geist",-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",system-ui,sans-serif; --mono:"Geist Mono",ui-monospace,"SF Mono",Menlo,monospace; --ease:cubic-bezier(.22,1,.36,1); }
@@ -198,7 +201,9 @@
   .welPick .ic { font-size:40px; display:block; } .welPick b { display:block; font:600 16px var(--font); margin-top:8px; } .welPick small { display:block; color:var(--mute); font-size:12px; margin-top:4px; }
   .welNote { font-size:12px !important; margin:14px 0 0 !important; }
   #phoneBar { display:none; }
-  body.phone { padding:16px 10px calc(96px + env(safe-area-inset-bottom)); }
+  body.phone { padding:calc(18px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) calc(96px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
+  body.phone::before { content:''; position:fixed; left:0; right:0; top:0; height:env(safe-area-inset-top); z-index:70; background:rgba(10,10,12,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); pointer-events:none; }   /* keeps scrolling content out from under the Dynamic Island */
+  body.phone h1 { margin-top:6px; }
   body.phone .steps, body.phone .badge, body.phone .hint:not(#rstat):not(#lockNote), body.phone .tweak .t, body.phone #jumpPads { display:none !important; }
   body.phone h1 { font-size:34px; } body.phone h1 span { display:block; font-size:14px; margin-top:4px; }
   body.phone .topbtns { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:8px; padding-bottom:4px; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
@@ -210,12 +215,12 @@
   body.phone .pads { grid-template-columns:repeat(4,1fr); gap:8px; } body.phone .pad { aspect-ratio:auto; height:76px; border-radius:16px; } body.phone .pad .key { display:none; } body.phone .pad .name { font-size:15px; }
   body.phone .seedrow { flex-wrap:wrap; } body.phone .seedrow input { flex:1 1 100%; min-height:44px; font-size:16px; }
   body.phone .row { gap:12px; } body.phone .row > div { flex:1 1 140px; }
-  body.phone #phoneBar { display:flex; position:fixed; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:60; gap:6px; padding:8px; border-radius:22px; background:rgba(20,20,23,.86); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4); box-shadow:0 14px 40px rgba(0,0,0,.6); }
+  body.phone #phoneBar { display:flex; position:fixed; left:calc(10px + env(safe-area-inset-left)); right:calc(10px + env(safe-area-inset-right)); bottom:calc(10px + env(safe-area-inset-bottom)); z-index:60; gap:6px; padding:8px; border-radius:22px; background:rgba(20,20,23,.86); border:1px solid rgba(255,255,255,.12); backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4); box-shadow:0 14px 40px rgba(0,0,0,.6); }
   #phoneBar button { all:unset; flex:1; text-align:center; padding:8px 0 6px; border-radius:14px; color:#fafafa; font:600 11px var(--font); cursor:pointer; -webkit-tap-highlight-color:transparent; transition:background .2s, transform .12s; }
   #phoneBar button:active { transform:scale(.94); background:#ffffff14; } #phoneBar .i { display:block; font-size:21px; line-height:1.1; margin-bottom:2px; }
   #phoneBar #pbRec.on .i { color:#ff4d5e; } #phoneBar #pbPlay.on { background:#ffffff18; }
   @media (max-width:640px) {
-    body { padding:28px 12px 50px; } .panel { padding:16px; border-radius:14px; }
+    body { padding:calc(28px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(50px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); } .panel { padding:16px; border-radius:14px; }
     .lane { grid-template-columns:1fr; } .pads { gap:6px; } .pad .key { display:none; } .pad { border-radius:10px; }
     .pads { gap:4px; } .pad { padding-left:2px; padding-right:2px; min-width:0; } .pad .name { font-size:12px; letter-spacing:-.04em; overflow:hidden; text-overflow:clip; max-width:100%; }
     .seg { display:flex; flex-wrap:wrap; max-width:100%; }

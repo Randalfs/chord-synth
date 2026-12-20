@@ -7,7 +7,7 @@ self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   const key = r.mode === 'navigate' ? './index.html' : r;
   if (r.mode === 'navigate') {   // page: always try the newest version first, fall back to the saved copy offline
-    e.respondWith(fetch(r).then(res => { if (res.ok) caches.open(CACHE).then(c => c.put(key, res.clone())); return res; }).catch(() => caches.match(key)));
+    e.respondWith(fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(CACHE).then(c => c.put(key, cp)); } return res; }).catch(() => caches.match(key)));
     return;
   }
   e.respondWith(caches.open(CACHE).then(async c => {

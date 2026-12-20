@@ -231,12 +231,12 @@
   }
   @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none !important; transition:none !important; } }
   .seedrow { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:12px 0 4px; } .seedrow input { flex:1 1 180px; min-width:0; background:var(--field); color:var(--ink); border:1px solid var(--line2); border-radius:10px; padding:8px 12px; font:500 14px var(--font); outline:none; transition:border-color .2s, box-shadow .2s; } .seedrow input:focus { border-color:var(--tc); box-shadow:0 0 0 3px var(--ring); }
-  #humDlg, #rtDlg { background:#111114; color:var(--ink); border:1px solid var(--line2); border-radius:18px; padding:22px; width:min(440px,92vw); box-shadow:0 30px 90px #000c; }
+  #songDlg, #humDlg, #rtDlg { background:#111114; color:var(--ink); border:1px solid var(--line2); border-radius:18px; padding:22px; width:min(440px,92vw); box-shadow:0 30px 90px #000c; }
     .humMeter{ position:relative; background:#0a0a0d; border:1px solid var(--line2); border-radius:14px; height:120px; overflow:hidden; margin:6px 0 8px }
   .humMeter canvas{ width:100%; height:100%; display:block }
   #humNote{ position:absolute; top:8px; left:12px; font:600 26px var(--font); color:var(--ink); text-shadow:0 2px 12px #000 }
-  #humDlg::backdrop, #rtDlg::backdrop { background:#000a; backdrop-filter:blur(6px); }
-  #humDlg h3, #rtDlg h3 { margin:0; font:600 18px var(--font); } .rtsub { color:var(--mute); font-size:13px; margin:6px 0 12px; }
+  #songDlg::backdrop, #humDlg::backdrop, #rtDlg::backdrop { background:#000a; backdrop-filter:blur(6px); }
+  #songDlg h3, #humDlg h3, #rtDlg h3 { margin:0; font:600 18px var(--font); } .rtsub { color:var(--mute); font-size:13px; margin:6px 0 12px; }
   .rtbig { display:flex; gap:8px; } .rtbig #rtSave { flex:1; justify-content:center; }
   #rtOS { display:inline-flex; margin:4px 0 10px; }
   .rtsteps { list-style:none; margin:0; padding:0; display:grid; gap:8px; } .rtsteps li { display:flex; gap:12px; align-items:flex-start; background:#ffffff06; border:1px solid var(--line); border-radius:12px; padding:11px 13px; font-size:14px; line-height:1.45; animation:rtIn .4s var(--ease) both; }
@@ -269,12 +269,23 @@
       <button class="btn dis" id="bUndo" title="Undo your last change (Ctrl or Cmd + Z)">↶ Undo</button>
       <button class="btn dis" id="bRedo" title="Redo (Ctrl or Cmd + Shift + Z)">↷ Redo</button>
       <button class="btn" id="bDl" title="Download your song as an audio file (.wav)">Download</button>
+      <button class="btn" id="bSong" title="Turn your loops into a full arranged song (intro, build-up, drop, outro) and download it">🎵 Full song</button>
       <button class="btn" id="bShare" title="Make a link to your song that anyone can open">Share</button>
       <button class="btn" id="bMode" title="Switch between the phone and computer layouts">📱 Phone view</button>
       <button class="btn" id="bHum" title="Hum or sing a tune and it becomes notes on the selected track">🎤 Hum</button>
       <button class="btn" id="bRing" title="Turn your song into a phone ringtone">📱 Ringtone</button>
       <button class="btn" id="bVid" title="Record a video of your song with animated visuals, ready to post">🎬 Video</button>
     </div>
+    <dialog id="songDlg">
+      <h3>Make it a full song</h3>
+      <p class="rtsub">Your loops become a real track: intro, build-up, drop, breakdown, a second drop and an outro.</p>
+      <label class="lbl">Length</label>
+      <div class="seg" id="songLen"><button data-v="60">1 min</button><button data-v="120" class="on">2 min</button><button data-v="180">3 min</button></div>
+      <div class="rtbig" style="margin-top:14px"><button class="btn" id="songPrev">▶ Preview</button><button class="btn big" id="songSave">⬇ Download song</button></div>
+      <div id="songStat" class="rtsub" style="min-height:18px"></div>
+      <p class="rtsub" style="font-size:12px;margin:4px 0 0">Spotify tip: you can't upload straight to Spotify, but on a computer you can add the file under <em>Settings → Local files</em> and put it in your own playlists. To release it publicly, use a distributor like DistroKid.</p>
+      <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="songClose">Close</button></div>
+    </dialog>
     <dialog id="welDlg">
       <h3>Welcome to Chord Synth 🎹</h3>
       <p>Make a whole song in seconds. Where are you playing?</p>
@@ -1884,6 +1895,44 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
 //# sourceMappingURL=/sm/d72d5cf9845053fd379eb03c8aa0076e0f937f51c85e59b9c023ad3f33721c0b.map
 
 
+
+/* ================= full song: arrange the loops into intro / build / drop / break / drop / outro ================= */
+(()=>{
+  const dlg=$('songDlg'); if(!dlg) return;
+  let secs=120, blob=null, sig='', src=null;
+  const st=m=>{ $('songStat').textContent=m; };
+  // levels per section for [Pads, Arpeggio, Bass, Melody, Drums]
+  const PLAN=[['Intro',[1,0,0,0,0]],['Build',[1,1,1,0,.6]],['Drop',[1,1,1,1,1]],['Drop',[1,1,1,1,1]],['Break',[1,0,0,1,0]],['Build',[1,1,1,0,1]],['Drop',[1,1,1,1,1]],['Outro',[1,0,1,0,.5]]];
+  async function render(){   // fast: render each track's loop once, then lay the copies out section by section
+    const n=lenBeats(), bs=60/G.tempo, loopS=n*bs, sr=44100, L=Math.round(loopS*sr);
+    const loops=Math.max(8,Math.round(secs/loopS/8)*8), per=loops/8, len=loops*L+Math.round(3*sr);
+    const out=[new Float32Array(len),new Float32Array(len)];
+    for(let i=0;i<TRACKS.length;i++){ const t=TRACKS[i]; if(!t.events.length||t.mute) continue;
+      st('Arranging your song… '+(i+1)+'/5'); const stem=await renderMix(1,i);
+      const ch=[stem.getChannelData(0),stem.getChannelData(stem.numberOfChannels>1?1:0)], sl=stem.length;
+      for(let k=0;k<loops;k++){ const sec=Math.floor(k/per), lv=PLAN[sec][1][Math.min(i,4)]; if(!lv) continue;
+        const prev=k>0?PLAN[Math.floor((k-1)/per)][1][Math.min(i,4)]:0, o=k*L, fadeIn=prev?0:Math.round(.02*sr);
+        for(let c=0;c<2;c++){ const src=ch[c], dst=out[c]; for(let j=0;j<sl&&o+j<len;j++){ const g=j<fadeIn?lv*j/fadeIn:lv; dst[o+j]+=src[j]*g; } } }
+      await new Promise(r=>setTimeout(r,0));
+    }
+    const fo=7*per*L, fl=loops*L-fo+Math.round(3*sr);   // outro fades away
+    for(let c=0;c<2;c++) for(let j=fo;j<len;j++){ const x=(j-fo)/fl; out[c][j]*=Math.max(0,1-x)*Math.max(0,1-x); }
+    const buf=new AudioBuffer({numberOfChannels:2,length:len,sampleRate:sr}); buf.copyToChannel(out[0],0); buf.copyToChannel(out[1],1); return buf;
+  }
+  async function make(){
+    const key=JSON.stringify([secs,G,TRACKS.map(t=>[t.events,t.mute,t.vol,t.wave,t.engine,t.cutoff,t.ctype,t.style,t.oct])]);
+    if(blob&&sig===key) return blob;
+    st('Arranging your song… (a few seconds)'); const buf=await render(); blob=toWav(buf); sig=key; return blob;
+  }
+  const fname=()=>'chord-synth-'+((typeof seedName==='string'&&seedName)?seedName.replace(/[^\w-]+/g,'').toLowerCase()+'-':'')+'song.wav';
+  function stopPrev(){ if(src){ try{ src.pause(); }catch(e){} src=null; $('songPrev').textContent='▶ Preview'; } }
+  $('songLen').querySelectorAll('button').forEach(b=>b.onclick=()=>{ secs=+b.dataset.v; $('songLen').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); stopPrev(); });
+  $('songPrev').onclick=async()=>{ if(src){ stopPrev(); return; } try{ const b=await make(); if(clock.state!=='idle') stopAll(); src=new Audio(URL.createObjectURL(b)); src.play(); $('songPrev').textContent='■ Stop'; st('Playing your '+Math.round(secs/60)+'-minute song'); src.onended=stopPrev; }catch(e){ st('Could not make the song: '+e.message); } };
+  $('songSave').onclick=async()=>{ try{ const b=await make(); saveBlob(b,fname()); st('Saved '+fname()+' ✓ ('+(b.size/1048576).toFixed(0)+' MB)'); }catch(e){ st('Could not make the song: '+e.message); } };
+  $('bSong').onclick=()=>{ if(!hasEvents()){ flash('Make or record a song first, then turn it into a full track.'); return; } ensure(); st(''); dlg.showModal(); };
+  const close=()=>{ stopPrev(); if(dlg.open) dlg.close(); };
+  $('songClose').onclick=close; dlg.addEventListener('cancel',e=>{ e.preventDefault(); close(); });
+})();
 /* ================= welcome picker + phone / computer view ================= */
 (()=>{
   document.body.appendChild($('phoneBar'));
@@ -1971,7 +2020,13 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
       clearInterval(timer); timer=setInterval(sample,20); st('Hum "doo doo" on one note at a time: you should see dots move. Press Start, hum after the 4 clicks, and don\'t worry about timing, it gets snapped to the beat.');
     }catch(e){ const framed=window.top!==window.self;
       if(framed||!navigator.mediaDevices){ $('humStat').innerHTML='The mic is blocked in this preview. <a href="https://randalfs.github.io/chord-synth/" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline">Open Chord Synth in its own tab</a> to hum.'; }
-      else st(e&&e.name==='NotAllowedError'?'Mic blocked. Click the 🔒 next to the web address, allow Microphone, then reopen this.':'No mic found. Plug one in or check your sound settings.'); }
+      else { const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+        const msg=e&&e.name==='NotAllowedError'
+          ? (ios?'The mic is switched off for this site. In Safari tap <b>aA</b> (left of the address) → <b>Website Settings</b> → <b>Microphone → Allow</b>. Using the Home Screen app? Open <b>Settings → Apps → Safari → Microphone → Allow</b>. Then tap the button below.'
+                :'Mic blocked. Click the 🔒 next to the web address, allow Microphone, then tap the button below.')
+          : 'No mic found. Check your sound settings, then tap the button below.';
+        $('humStat').innerHTML=msg;
+        btns('<button class="btn big" id="humAllow">🎤 Allow microphone</button>'); $('humAllow').onclick=()=>{ close(); open(); }; } }
   }
   function start(){
     if(!an){ st('No mic access yet.'); return; }

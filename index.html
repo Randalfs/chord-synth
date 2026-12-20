@@ -6,6 +6,7 @@
 <meta name="claude:search" content="A browser chord synthesizer and loop station. Press one pad to play a full chord, record loops on five tracks including drums, and let it generate whole songs in eight styles. Dark, minimal interface with smooth animations. Similar to a chord-strum instrument or a beginner-friendly music maker.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0c">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Chord Synth">
 <style>
@@ -2020,6 +2021,8 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
   $('bHum').onclick=open; $('humClose').onclick=close; dlg.addEventListener('cancel',e=>{ e.preventDefault(); close(); });
   window._hum={pitchOf,degOf};
 })();
+
+if('serviceWorker' in navigator && location.protocol==='https:') addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>

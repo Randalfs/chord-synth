@@ -547,6 +547,20 @@ function buildGraph(c){   // same signal chain for live playback and offline exp
   });
   return {m,dn,vb,nodes,comp};
 }
+/* iPhone sound unlock: play through the silent switch, and wake audio on the first tap */
+try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+let _unlocked=false;
+function unlockAudio(){
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  if(ctx&&ctx.state!=='running') ctx.resume().catch(()=>{});
+  if(_unlocked) return; _unlocked=true;
+  try{ // a silent <audio> clip moves iOS into "media playback", which ignores the ring/silent switch
+    const a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='); a.setAttribute('playsinline',''); a.loop=true; a.volume=0.01; a.play().catch(()=>{ _unlocked=false; });
+  }catch(e){ _unlocked=false; }
+  if(ctx){ try{ const b=ctx.createBuffer(1,1,22050), s=ctx.createBufferSource(); s.buffer=b; s.connect(ctx.destination); s.start(0); }catch(e){} }
+}
+['touchend','pointerup','click','keydown'].forEach(ev=>addEventListener(ev,()=>{ if(!ctx){ try{ ensure(); }catch(e){} } unlockAudio(); },{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&ctx&&ctx.state!=='running') ctx.resume().catch(()=>{}); });
 function ensure(){
   const fh=$('firstHint'); if(fh) fh.style.display='none';
   if(!ctx){
@@ -555,7 +569,8 @@ function ensure(){
     TRACKS.forEach((t,i)=>{ t.n=g.nodes[i]; });
     applyGlobal(); TRACKS.forEach(applyTrack);
   }
-  if(ctx.state!=='running') ctx.resume();
+  if(ctx.state!=='running') ctx.resume().catch(()=>{});
+  unlockAudio();
 }
 function applyGlobal(){
   if(!ctx) return; const now=ctx.currentTime;

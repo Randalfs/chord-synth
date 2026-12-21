@@ -193,6 +193,15 @@
   #jumpPads { display:none; }
 
   /* ===== welcome picker + phone mode ===== */
+
+  #songDlg { width:min(560px,94vw); max-height:92vh; overflow:auto; }
+  .songChips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; padding-bottom:4px; margin-bottom:12px; } .songChips::-webkit-scrollbar { display:none; } .songChips .chip { flex:none; }
+  .songChips .chip.on { background:#fafafa; color:#0a0a0c; border-color:#fafafa; }
+  .songRow { display:grid; grid-template-columns:190px 1fr; gap:16px; align-items:start; }
+  .songCover canvas { width:100%; aspect-ratio:1; border-radius:14px; display:block; box-shadow:0 18px 50px -20px #000, 0 0 0 1px #ffffff14; }
+  .songCovBtns { display:flex; gap:6px; margin-top:8px; } .songCovBtns .chip { flex:1; padding:0 6px; font-size:12px; }
+  .songMeta input { width:100%; box-sizing:border-box; margin:2px 0 10px; background:#0a0a0d; color:var(--ink); border:1px solid var(--line2); border-radius:10px; padding:10px 12px; font:500 15px var(--font); }
+  @media (max-width:520px){ .songRow { grid-template-columns:1fr; } .songCover { max-width:240px; margin:0 auto; } }
   #welDlg { background:#111114; color:var(--ink); border:1px solid var(--line2); border-radius:22px; padding:26px; width:min(420px,92vw); box-shadow:0 30px 90px #000c; text-align:center; }
   #welDlg::backdrop { background:#000b; backdrop-filter:blur(8px); }
   #welDlg h3 { margin:0; font:650 24px var(--font); letter-spacing:-.02em; } #welDlg p { color:var(--mute); font-size:14px; margin:8px 0 18px; }
@@ -279,11 +288,23 @@
     <dialog id="songDlg">
       <h3>Make it a full song</h3>
       <p class="rtsub">Your loops become a real track: intro, build-up, drop, breakdown, a second drop and an outro.</p>
-      <label class="lbl">Length</label>
-      <div class="seg" id="songLen"><button data-v="60">1 min</button><button data-v="120" class="on">2 min</button><button data-v="180">3 min</button></div>
-      <div class="rtbig" style="margin-top:14px"><button class="btn" id="songPrev">▶ Preview</button><button class="btn big" id="songSave">⬇ Download song</button></div>
-      <div id="songStat" class="rtsub" style="min-height:18px"></div>
-      <p class="rtsub" style="font-size:12px;margin:4px 0 0">Spotify tip: you can't upload straight to Spotify, but on a computer you can add the file under <em>Settings → Local files</em> and put it in your own playlists. To release it publicly, use a distributor like DistroKid.</p>
+      <label class="lbl">Style</label>
+      <div class="chips songChips" id="songGenre"></div>
+      <div class="songRow">
+        <div class="songCover"><canvas id="songCv" width="1400" height="1400"></canvas>
+          <div class="songCovBtns"><button class="chip" id="songRoll" title="Make a different cover">🎲 New cover</button><button class="chip" id="songPhoto" title="Use your own picture">📷 My photo</button></div>
+          <input type="file" id="songFile" accept="image/*" hidden></div>
+        <div class="songMeta">
+          <label class="lbl">Track name</label><input id="songTitle" maxlength="60" placeholder="Name your track" autocomplete="off">
+          <label class="lbl">Artist</label><input id="songArtist" maxlength="40" placeholder="Your name" autocomplete="off">
+          <label class="lbl">Length</label>
+          <div class="seg" id="songLen"><button data-v="60">1 min</button><button data-v="120" class="on">2 min</button><button data-v="180">3 min</button></div>
+        </div>
+      </div>
+      <div class="rtbig" style="margin-top:14px"><button class="btn" id="songPrev">▶ Preview</button><button class="btn big" id="songSave">⬇ Download MP3</button></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="chip" id="songWav" title="Uncompressed, best quality, no name or cover inside">WAV (best quality)</button><button class="chip" id="songImg">Cover image</button></div>
+      <div id="songStat" class="rtsub" style="min-height:18px;text-align:center"></div>
+      <p class="rtsub" style="font-size:12px;margin:4px 0 0">Spotify: the MP3 has your track name and cover built in. In the Spotify app on a computer, turn on <em>Settings → Local files</em> and add the folder it's in, then put it in any playlist. To release it publicly, use a distributor like DistroKid.</p>
       <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="songClose">Close</button></div>
     </dialog>
     <dialog id="welDlg">
@@ -1896,43 +1917,116 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
 
 
 
-/* ================= full song: arrange the loops into intro / build / drop / break / drop / outro ================= */
+/* ================= full song: arrange the loops, pick a style, name it, cover art, Spotify-ready MP3 ================= */
 (()=>{
   const dlg=$('songDlg'); if(!dlg) return;
-  let secs=120, blob=null, sig='', src=null;
+  let secs=120, blob=null, sig='', src=null, photo=null, roll=0, genre=null;
   const st=m=>{ $('songStat').textContent=m; };
   // levels per section for [Pads, Arpeggio, Bass, Melody, Drums]
   const PLAN=[['Intro',[1,0,0,0,0]],['Build',[1,1,1,0,.6]],['Drop',[1,1,1,1,1]],['Drop',[1,1,1,1,1]],['Break',[1,0,0,1,0]],['Build',[1,1,1,0,1]],['Drop',[1,1,1,1,1]],['Outro',[1,0,1,0,.5]]];
-  async function render(){   // fast: render each track's loop once, then lay the copies out section by section
+  const songKey=()=>JSON.stringify([secs,G,TRACKS.map(t=>[t.events,t.mute,t.vol,t.wave,t.engine,t.cutoff,t.ctype,t.style,t.oct])]);
+  async function render(){   // render each track's loop once, then lay the copies out section by section
     const n=lenBeats(), bs=60/G.tempo, loopS=n*bs, sr=44100, L=Math.round(loopS*sr);
-    const loops=Math.max(8,Math.round(secs/loopS/8)*8), per=loops/8, len=loops*L+Math.round(3*sr);
+    const loops=Math.max(8,Math.round(secs/loopS)), secOf=k=>Math.min(7,Math.floor(k*8/loops)), len=loops*L+Math.round(3*sr);
     const out=[new Float32Array(len),new Float32Array(len)];
     for(let i=0;i<TRACKS.length;i++){ const t=TRACKS[i]; if(!t.events.length||t.mute) continue;
       st('Arranging your song… '+(i+1)+'/5'); const stem=await renderMix(1,i);
       const ch=[stem.getChannelData(0),stem.getChannelData(stem.numberOfChannels>1?1:0)], sl=stem.length;
-      for(let k=0;k<loops;k++){ const sec=Math.floor(k/per), lv=PLAN[sec][1][Math.min(i,4)]; if(!lv) continue;
-        const prev=k>0?PLAN[Math.floor((k-1)/per)][1][Math.min(i,4)]:0, o=k*L, fadeIn=prev?0:Math.round(.02*sr);
-        for(let c=0;c<2;c++){ const src=ch[c], dst=out[c]; for(let j=0;j<sl&&o+j<len;j++){ const g=j<fadeIn?lv*j/fadeIn:lv; dst[o+j]+=src[j]*g; } } }
+      for(let k=0;k<loops;k++){ const sec=secOf(k), lv=PLAN[sec][1][Math.min(i,4)]; if(!lv) continue;
+        const prev=k>0?PLAN[secOf(k-1)][1][Math.min(i,4)]:0, o=k*L, fadeIn=prev?0:Math.round(.02*sr);
+        for(let c=0;c<2;c++){ const s0=ch[c], d=out[c]; for(let j=0;j<sl&&o+j<len;j++){ const g=j<fadeIn?lv*j/fadeIn:lv; d[o+j]+=s0[j]*g; } } }
       await new Promise(r=>setTimeout(r,0));
     }
-    const fo=7*per*L, fl=loops*L-fo+Math.round(3*sr);   // outro fades away
+    let k7=0; while(secOf(k7)<7) k7++; const fo=k7*L, fl=loops*L-fo+Math.round(3*sr);
     for(let c=0;c<2;c++) for(let j=fo;j<len;j++){ const x=(j-fo)/fl; out[c][j]*=Math.max(0,1-x)*Math.max(0,1-x); }
-    const buf=new AudioBuffer({numberOfChannels:2,length:len,sampleRate:sr}); buf.copyToChannel(out[0],0); buf.copyToChannel(out[1],1); return buf;
+    let pk=0; for(let c=0;c<2;c++) for(let j=0;j<len;j++){ const v=Math.abs(out[c][j]); if(v>pk) pk=v; }
+    const gn=pk>0?.89/pk:1; for(let c=0;c<2;c++) for(let j=0;j<len;j++) out[c][j]*=gn;
+    return {out,sr,len};
   }
-  async function make(){
-    const key=JSON.stringify([secs,G,TRACKS.map(t=>[t.events,t.mute,t.vol,t.wave,t.engine,t.cutoff,t.ctype,t.style,t.oct])]);
-    if(blob&&sig===key) return blob;
-    st('Arranging your song… (a few seconds)'); const buf=await render(); blob=toWav(buf); sig=key; return blob;
+  async function audio(){ const k=songKey(); if(blob&&sig===k) return blob; const r=await render(); blob=r; sig=k; return r; }
+  function wavOf(r){ const buf=new AudioBuffer({numberOfChannels:2,length:r.len,sampleRate:r.sr}); buf.copyToChannel(r.out[0],0); buf.copyToChannel(r.out[1],1); return toWav(buf,{gain:1}); }
+
+  /* ---- MP3 (lamejs, loaded on demand) + ID3 tags with name, artist and cover ---- */
+  function loadLame(){ return window.lamejs&&lamejs.Mp3Encoder?Promise.resolve():new Promise((ok,no)=>{ const sc=document.createElement('script'); sc.src='vendor/lame.min.js'; sc.onload=ok; sc.onerror=()=>no(new Error('MP3 encoder did not load (are you offline?)')); document.head.appendChild(sc); }); }
+  async function mp3Of(r){
+    await loadLame(); const enc=new lamejs.Mp3Encoder(2,r.sr,192), parts=[], B=1152*20, l=new Int16Array(B), rr=new Int16Array(B);
+    for(let o=0;o<r.len;o+=B){ const m=Math.min(B,r.len-o);
+      for(let j=0;j<m;j++){ const a=r.out[0][o+j], b=r.out[1][o+j]; l[j]=a<0?Math.max(-32768,a*32768):Math.min(32767,a*32767); rr[j]=b<0?Math.max(-32768,b*32768):Math.min(32767,b*32767); }
+      const d=enc.encodeBuffer(l.subarray(0,m),rr.subarray(0,m)); if(d.length) parts.push(d);
+      if((o/B)%25===0){ st('Making the MP3… '+Math.round(o/r.len*100)+'%'); await new Promise(z=>setTimeout(z,0)); } }
+    const e=enc.flush(); if(e.length) parts.push(e); return parts;
   }
-  const fname=()=>'chord-synth-'+((typeof seedName==='string'&&seedName)?seedName.replace(/[^\w-]+/g,'').toLowerCase()+'-':'')+'song.wav';
+  function id3(tags,jpg){   // ID3v2.3: TIT2 TPE1 TALB TCON TYER + APIC (front cover)
+    const fr=[], txt=(id,v)=>{ if(!v) return; const b=new Uint8Array(3+v.length*2); b[0]=1; b[1]=0xFF; b[2]=0xFE; for(let i=0;i<v.length;i++){ const c=v.charCodeAt(i); b[3+i*2]=c&255; b[4+i*2]=c>>8; } fr.push([id,b]); };
+    txt('TIT2',tags.title); txt('TPE1',tags.artist); txt('TALB',tags.album); txt('TCON',tags.genre); txt('TYER',tags.year);
+    if(jpg){ const mime='image/jpeg', h=new Uint8Array(1+mime.length+1+1+1); let k=0; h[k++]=0; for(const ch of mime) h[k++]=ch.charCodeAt(0); h[k++]=0; h[k++]=3; h[k++]=0; const b=new Uint8Array(h.length+jpg.length); b.set(h); b.set(jpg,h.length); fr.push(['APIC',b]); }
+    const size=fr.reduce((s,[,b])=>s+10+b.length,0), out=new Uint8Array(10+size); out.set([73,68,51,3,0,0,(size>>21)&127,(size>>14)&127,(size>>7)&127,size&127]);
+    let o=10; for(const [id,b] of fr){ for(let i=0;i<4;i++) out[o+i]=id.charCodeAt(i); const n=b.length; out.set([n>>>24&255,n>>>16&255,n>>>8&255,n&255,0,0],o+4); out.set(b,o+10); o+=10+n; }
+    return out;
+  }
+
+  /* ---- cover art: your photo, or a generated collage from the song itself ---- */
+  const cv=$('songCv'), cx=cv.getContext('2d'), W=cv.width;
+  function rng(seed){ let h=2166136261; for(const ch of seed) h=Math.imul(h^ch.charCodeAt(0),16777619); return ()=>{ h+=0x6D2B79F5; let t=h; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+  const title=()=>($('songTitle').value.trim()||$('songTitle').placeholder||'Untitled');
+  const artist=()=>{ const v=$('songArtist').value.trim(), p=$('songArtist').placeholder; return v||(p&&p!=='Your name'?p:''); };
+  function drawCover(){
+    const R=rng(title()+'|'+roll), cols=TRACKS.map(t=>t.color||'#a78bfa'), style=roll%3;
+    cx.save(); cx.clearRect(0,0,W,W);
+    if(photo){ const s=Math.max(W/photo.width,W/photo.height), w=photo.width*s, h=photo.height*s; cx.drawImage(photo,(W-w)/2,(W-h)/2,w,h); }
+    else {
+      cx.fillStyle='#0b0b0f'; cx.fillRect(0,0,W,W);
+      cx.filter='blur(120px)'; for(let i=0;i<5;i++){ cx.globalAlpha=.55; cx.fillStyle=cols[Math.floor(R()*5)]; cx.beginPath(); cx.arc(R()*W,R()*W,W*(.2+R()*.25),0,7); cx.fill(); } cx.filter='none'; cx.globalAlpha=1;
+      const n=lenBeats();
+      if(style===0){ // lanes: the actual song, drawn as glowing bars
+        TRACKS.forEach((t,i)=>{ const y0=W*.14+i*W*.12, h=W*.075; cx.fillStyle='#ffffff10'; cx.beginPath(); cx.roundRect(W*.08,y0,W*.84,h,h/2); cx.fill();
+          cx.shadowColor=cols[i]; cx.shadowBlur=40; cx.fillStyle=cols[i];
+          const dr=t.kind==='drums'; blocksOf(t).forEach(([deg,a,b])=>{ const x=W*.08+a/n*W*.84, w=dr?h*.32:Math.max(h*.5,(b-a)/n*W*.84-8), hh=dr?h*(.3+(6-deg)/6*.4):h*.7, yy=dr?y0+(h-hh)/2:y0+h*.5-h*.35+((6-deg)/6-.5)*h*.3; cx.beginPath(); cx.roundRect(x,yy,w,hh,Math.min(w,hh)/2); cx.fill(); }); cx.shadowBlur=0; });
+      } else if(style===1){ // tiles: a 4x4 collage of shapes in the song's colors
+        const g=4, c=W/g; for(let y=0;y<g;y++) for(let x=0;x<g;x++){ const col=cols[Math.floor(R()*5)], k=Math.floor(R()*4), px=x*c, py=y*c; cx.fillStyle=col; cx.globalAlpha=.25+R()*.7;
+          if(k===0){ cx.beginPath(); cx.arc(px+c/2,py+c/2,c*.38,0,7); cx.fill(); } else if(k===1){ cx.beginPath(); cx.roundRect(px+c*.12,py+c*.12,c*.76,c*.76,c*.18); cx.fill(); }
+          else if(k===2){ cx.beginPath(); cx.moveTo(px+c*(R()<.5?.1:.9),py+c*.1); cx.lineTo(px+c*.9,py+c*.9); cx.lineTo(px+c*.1,py+c*.9); cx.fill(); } else { for(let j=0;j<4;j++){ cx.fillRect(px+c*.12,py+c*(.15+j*.2),c*.76*(.3+R()*.7),c*.1); } } }
+        cx.globalAlpha=1;
+      } else { // rings: sound-wave circles
+        const cxp=W*(.35+R()*.3), cyp=W*(.35+R()*.2); for(let i=14;i>0;i--){ cx.strokeStyle=cols[i%5]; cx.globalAlpha=.15+.06*i; cx.lineWidth=W*.012*(1+R()); cx.beginPath(); cx.arc(cxp,cyp,i*W*.045,0,7); cx.stroke(); } cx.globalAlpha=1;
+      }
+      const gr=cx.createLinearGradient(0,W*.55,0,W); gr.addColorStop(0,'#0000'); gr.addColorStop(1,'#000c'); cx.fillStyle=gr; cx.fillRect(0,W*.55,W,W*.45);
+    }
+    if(photo){ const gr=cx.createLinearGradient(0,W*.6,0,W); gr.addColorStop(0,'#0000'); gr.addColorStop(1,'#000b'); cx.fillStyle=gr; cx.fillRect(0,W*.6,W,W*.4); }
+    // title + artist
+    cx.fillStyle='#fff'; cx.textBaseline='alphabetic'; let fs=W*.11; const tt=title(); cx.font='700 '+fs+'px Inter, system-ui, -apple-system, sans-serif'; while(cx.measureText(tt).width>W*.84&&fs>W*.05){ fs-=4; cx.font='700 '+fs+'px Inter, system-ui, -apple-system, sans-serif'; }
+    cx.shadowColor='#000a'; cx.shadowBlur=30; cx.fillText(tt,W*.08,W*.86);
+    const ar=artist(); if(ar){ cx.globalAlpha=.8; cx.font='500 '+W*.045+'px Inter, system-ui, -apple-system, sans-serif'; cx.fillText(ar,W*.08,W*.86+W*.07); cx.globalAlpha=1; }
+    cx.restore();
+  }
+  const coverJpg=()=>new Promise(ok=>cv.toBlob(b=>b.arrayBuffer().then(a=>ok(new Uint8Array(a))),'image/jpeg',.9));
+  const slug=()=>title().replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'chord-synth-song';
+
+  /* ---- style chips ---- */
+  function chips(){ const box=$('songGenre'); box.innerHTML=''; const add=(k,label)=>{ const b=document.createElement('button'); b.className='chip'+(genre===k?' on':''); b.textContent=label; b.onclick=()=>pick(k); box.appendChild(b); };
+    add(null,'✓ Keep my loops'); Object.keys(GENRES).forEach(k=>add(k,GENRES[k].label)); }
+  function pick(k){ stopPrev(); genre=k; if(k){ makeSong(k); stopAll(); flash('New '+GENRES[k].label+' song made. Undo brings yours back.'); } chips(); blob=null; drawCover(); st(k?GENRES[k].label+' · '+NOTES[G.root]+' '+G.scale+' · '+G.tempo+' bpm':''); }
+
   function stopPrev(){ if(src){ try{ src.pause(); }catch(e){} src=null; $('songPrev').textContent='▶ Preview'; } }
   $('songLen').querySelectorAll('button').forEach(b=>b.onclick=()=>{ secs=+b.dataset.v; $('songLen').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); stopPrev(); });
-  $('songPrev').onclick=async()=>{ if(src){ stopPrev(); return; } try{ const b=await make(); if(clock.state!=='idle') stopAll(); src=new Audio(URL.createObjectURL(b)); src.play(); $('songPrev').textContent='■ Stop'; st('Playing your '+Math.round(secs/60)+'-minute song'); src.onended=stopPrev; }catch(e){ st('Could not make the song: '+e.message); } };
-  $('songSave').onclick=async()=>{ try{ const b=await make(); saveBlob(b,fname()); st('Saved '+fname()+' ✓ ('+(b.size/1048576).toFixed(0)+' MB)'); }catch(e){ st('Could not make the song: '+e.message); } };
-  $('bSong').onclick=()=>{ if(!hasEvents()){ flash('Make or record a song first, then turn it into a full track.'); return; } ensure(); st(''); dlg.showModal(); };
+  $('songPrev').onclick=async()=>{ if(src){ stopPrev(); return; } try{ const r=await audio(); if(clock.state!=='idle') stopAll(); src=new Audio(URL.createObjectURL(wavOf(r))); src.play(); $('songPrev').textContent='■ Stop'; st('Playing "'+title()+'"'); src.onended=stopPrev; }catch(e){ st('Could not make the song: '+e.message); } };
+  $('songSave').onclick=async()=>{ try{ const r=await audio(), parts=await mp3Of(r), tag=id3({title:title(),artist:artist(),album:'Made with Chord Synth',genre:genre?GENRES[genre].label:'Electronic',year:String(new Date().getFullYear())},await coverJpg());
+      const b=new Blob([tag,...parts],{type:'audio/mpeg'}); saveBlob(b,slug()+'.mp3'); st('Saved '+slug()+'.mp3 ✓ ('+(b.size/1048576).toFixed(1)+' MB, name and cover inside)'); }catch(e){ st('Could not make the MP3: '+e.message); } };
+  $('songWav').onclick=async()=>{ try{ const r=await audio(); saveBlob(wavOf(r),slug()+'.wav'); st('Saved '+slug()+'.wav ✓'); }catch(e){ st('Could not make the song: '+e.message); } };
+  $('songImg').onclick=()=>cv.toBlob(b=>{ saveBlob(b,slug()+'-cover.jpg'); st('Saved the cover ✓'); },'image/jpeg',.92);
+  $('songRoll').onclick=()=>{ photo=null; roll++; drawCover(); };
+  $('songPhoto').onclick=()=>$('songFile').click();
+  $('songFile').onchange=e=>{ const f=e.target.files[0]; if(!f) return; const im=new Image(); im.onload=()=>{ photo=im; drawCover(); URL.revokeObjectURL(im.src); }; im.src=URL.createObjectURL(f); e.target.value=''; };
+  let tm=0; ['songTitle','songArtist'].forEach(id=>$(id).addEventListener('input',()=>{ clearTimeout(tm); tm=setTimeout(drawCover,120); }));
+  $('bSong').onclick=()=>{ if(!hasEvents()){ flash('Make or record a song first, then turn it into a full track.'); return; } ensure();
+    const nm=(typeof seedName==='string'&&seedName)?seedName:''; $('songArtist').placeholder=nm||'Your name';
+    $('songTitle').placeholder=(nm?nm.replace(/^@/,'')+"'s ":'')+(['Night Drive','Golden Hour','Neon Rain','Midnight Loop','Paper Planes','Afterglow','Daydream','City Lights'][Math.floor(Math.random()*8)]);
+    genre=null; chips(); st(''); dlg.showModal(); drawCover(); };
   const close=()=>{ stopPrev(); if(dlg.open) dlg.close(); };
   $('songClose').onclick=close; dlg.addEventListener('cancel',e=>{ e.preventDefault(); close(); });
+  window._song={id3,drawCover,mp3Of,audio};
 })();
+
 /* ================= welcome picker + phone / computer view ================= */
 (()=>{
   document.body.appendChild($('phoneBar'));

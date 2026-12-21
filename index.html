@@ -551,9 +551,21 @@ const PRESET_LIST = [   // [category, name, sound]
   ["Plucks & bells","Guzheng",{"engine": "fm", "wave": "sine", "fmr": 2, "fmi": 3.5, "decay": 1.4, "sustain": 0.08, "cutoff": 6000, "res": 1, "attack": 0.001, "release": 1.6, "reverb": 0.5, "delay": 0.2}],
   ["Weird & textures","Tape Warble",{"engine": "super", "wave": "triangle", "cutoff": 1400, "res": 0.7, "attack": 0.4, "release": 1.8, "reverb": 0.55, "delay": 0.3, "decay": 1, "sustain": 0.8}],
   ["Weird & textures","Ghost Swell",{"engine": "organ", "wave": "sine", "cutoff": 1800, "res": 0.5, "attack": 2, "release": 3, "decay": 1, "sustain": 1, "reverb": 1, "delay": 0.4}],
+  ["Voices","Aah Choir",{"engine": "vox", "fmr": 0, "fmi": 5, "wave": "sawtooth", "cutoff": 5000, "res": 0.5, "attack": 0.45, "release": 1.8, "reverb": 0.8, "delay": 0.1}],
+  ["Voices","Ooh Choir",{"engine": "vox", "fmr": 4, "fmi": 5, "wave": "sawtooth", "cutoff": 3500, "res": 0.5, "attack": 0.6, "release": 2, "reverb": 0.85, "delay": 0.1}],
+  ["Voices","Oh Ensemble",{"engine": "vox", "fmr": 3, "fmi": 4, "wave": "sawtooth", "cutoff": 4500, "res": 0.5, "attack": 0.35, "release": 1.4, "reverb": 0.7, "delay": 0.15}],
+  ["Voices","Solo Aah",{"engine": "vox", "fmr": 0, "fmi": 1, "wave": "sawtooth", "cutoff": 7000, "res": 0.5, "attack": 0.12, "release": 0.6, "reverb": 0.45, "delay": 0.15}],
+  ["Voices","Solo Ooh",{"engine": "vox", "fmr": 4, "fmi": 1, "wave": "sawtooth", "cutoff": 4000, "res": 0.5, "attack": 0.15, "release": 0.7, "reverb": 0.5, "delay": 0.2}],
+  ["Voices","Eeh Lead",{"engine": "vox", "fmr": 2, "fmi": 1, "wave": "square", "cutoff": 8000, "res": 0.5, "attack": 0.05, "release": 0.4, "reverb": 0.35, "delay": 0.25}],
+  ["Voices","Vocal Chop",{"engine": "vox", "fmr": 1, "fmi": 2, "wave": "sawtooth", "cutoff": 7000, "res": 0.5, "attack": 0.005, "release": 0.12, "reverb": 0.35, "delay": 0.3, "decay": 0.18, "sustain": 0}],
+  ["Voices","Angel Pad",{"engine": "vox", "fmr": 3.5, "fmi": 5, "wave": "sawtooth", "cutoff": 3000, "res": 0.5, "attack": 1.4, "release": 3, "reverb": 1, "delay": 0.35}],
+  ["Voices","Gospel Hum",{"engine": "vox", "fmr": 4, "fmi": 3, "wave": "sawtooth", "cutoff": 2200, "res": 0.5, "attack": 0.25, "release": 1.2, "reverb": 0.6, "delay": 0.05}],
+  ["Voices","Robot Choir",{"engine": "vox", "fmr": 1.5, "fmi": 3, "wave": "square", "cutoff": 6000, "res": 0.5, "attack": 0.02, "release": 0.5, "reverb": 0.4, "delay": 0.2}],
+  ["Voices","Breathy Eh",{"engine": "vox", "fmr": 1, "fmi": 2, "wave": "sawtooth", "cutoff": 3800, "res": 0.5, "attack": 0.3, "release": 1.5, "reverb": 0.75, "delay": 0.25}],
+  ["Voices","Monk Drone",{"engine": "vox", "fmr": 3.2, "fmi": 4, "wave": "sawtooth", "cutoff": 1800, "res": 0.5, "attack": 0.8, "release": 2.5, "reverb": 0.9, "delay": 0}],
 ];
 const PRESETS = {}, PRESET_CAT = {};
-const NEW_PRESETS = [["Keys", "Vibraphone"], ["Plucks & bells", "Celesta"], ["Keys", "Harpsichord"], ["Plucks & bells", "Glockenspiel"], ["Keys", "Lofi Piano"], ["Plucks & bells", "Gamelan"], ["Plucks & bells", "Wood Block"], ["Keys", "Felt Keys"], ["Pads", "Frost Glass"], ["Pads", "Thin Air"], ["Pads", "Velvet Juno"], ["Pads", "Titan Swell"], ["Pads", "Vowel Haze"], ["Weird & textures", "Iron Halo"], ["Weird & textures", "Starfield"], ["Pads", "Ember Drone"], ["Weird & textures", "Acid Fog"], ["Leads", "Acid Line"], ["Leads", "Hoover"], ["Leads", "Whistle"], ["Leads", "Sync Scream"], ["Leads", "Hollow Square"], ["Leads", "Reese"], ["Plucks & bells", "Sitar"], ["Leads", "Rubber Bass"], ["Weird & textures", "Crushed"], ["Weird & textures", "Tin Can"], ["Weird & textures", "Bubbles"], ["Plucks & bells", "Koto"], ["Plucks & bells", "Guzheng"], ["Weird & textures", "Tape Warble"], ["Weird & textures", "Ghost Swell"]];
+const NEW_PRESETS = [["Voices", "Aah Choir"],["Voices", "Ooh Choir"],["Voices", "Oh Ensemble"],["Voices", "Solo Aah"],["Voices", "Solo Ooh"],["Voices", "Eeh Lead"],["Voices", "Vocal Chop"],["Voices", "Angel Pad"],["Voices", "Gospel Hum"],["Voices", "Robot Choir"],["Voices", "Breathy Eh"],["Voices", "Monk Drone"],["Keys", "Vibraphone"], ["Plucks & bells", "Celesta"], ["Keys", "Harpsichord"], ["Plucks & bells", "Glockenspiel"], ["Keys", "Lofi Piano"], ["Plucks & bells", "Gamelan"], ["Plucks & bells", "Wood Block"], ["Keys", "Felt Keys"], ["Pads", "Frost Glass"], ["Pads", "Thin Air"], ["Pads", "Velvet Juno"], ["Pads", "Titan Swell"], ["Pads", "Vowel Haze"], ["Weird & textures", "Iron Halo"], ["Weird & textures", "Starfield"], ["Pads", "Ember Drone"], ["Weird & textures", "Acid Fog"], ["Leads", "Acid Line"], ["Leads", "Hoover"], ["Leads", "Whistle"], ["Leads", "Sync Scream"], ["Leads", "Hollow Square"], ["Leads", "Reese"], ["Plucks & bells", "Sitar"], ["Leads", "Rubber Bass"], ["Weird & textures", "Crushed"], ["Weird & textures", "Tin Can"], ["Weird & textures", "Bubbles"], ["Plucks & bells", "Koto"], ["Plucks & bells", "Guzheng"], ["Weird & textures", "Tape Warble"], ["Weird & textures", "Ghost Swell"]];
 PRESET_LIST.forEach(([c,n,p])=>{ PRESETS[n]={...ENGINE_DEF,...p}; PRESET_CAT[n]=c; });
 const DEFAULTS = [
   {preset:'Warm Pad', style:'pad',   oct:0},
@@ -651,7 +663,7 @@ function applyTrack(t){
   n.vs.gain.setTargetAtTime(t.reverb*.9,now,.05);
 }
 // o = {c,bus,at} schedules a fixed-length note on another context (offline export); otherwise plays live
-const ENGINE_LVL={va:1,super:.55,fm:1.5,ep:1.35,organ:.42,pluck:1.05};
+const ENGINE_LVL={va:1,super:.55,fm:1.5,ep:1.35,organ:.42,pluck:1.05,vox:1};
 function voice(t, midi, dur, o){   // engines: va (analog), super (detuned stack), fm, ep (electric piano), organ, pluck
   if(!o&&window.pulse) pulse(t,midi);
   const c=o?o.c:ctx, bus=o?o.bus:t.n.bus, now=o?o.at:c.currentTime, f=440*Math.pow(2,(midi-69)/12), E=t.engine||'va';
@@ -668,6 +680,15 @@ function voice(t, midi, dur, o){   // engines: va (analog), super (detuned stack
     const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.Q.value=Math.min(8,(t.res||1)*.6); const top=Math.min(14000,(t.cutoff||2000)*4), dk=Math.max(.05,t.decay||.3);
     lp.frequency.setValueAtTime(top,now); lp.frequency.setTargetAtTime(Math.max(120,(t.cutoff||2000)*.5),now+.002,dk*.45);
     osc(t.wave==='sine'?'triangle':t.wave,f,-4).connect(lp); osc(t.wave==='sine'?'triangle':t.wave,f,5).connect(lp); lp.connect(g);
+  } else if(E==='vox'){   // formant voice: buzz + breath through mouth resonances; fmr = vowel (0 aah,1 eh,2 ee,3 oh,4 ooh, fractions blend), fmi = singers
+    const VW=[[800,1150,2900],[400,1700,2600],[300,2300,3000],[450,800,2830],[325,700,2530]], vi=Math.max(0,Math.min(4,t.fmr==null?0:+t.fmr)), i0=Math.floor(vi), i1=Math.min(4,i0+1), fr=vi-i0;
+    const F=[0,1,2].map(k=>VW[i0][k]*(1-fr)+VW[i1][k]*fr), hi=f>260?1.12:1, A=[1,.5,.25], bw=[80,90,120];
+    const src=c.createGain(), mix=c.createGain(); mix.gain.value=5.5;
+    const n=Math.max(1,Math.min(5,Math.round(t.fmi||1))), dets=n===1?[0]:Array.from({length:n},(_,k)=>(k/(n-1)-.5)*22);
+    dets.forEach((d,k)=>{ const x=osc(t.wave==='square'?'square':'sawtooth',f,d), vib=osc('sine',4.8+k*.37), vg=c.createGain(); vg.gain.setValueAtTime(0,now); vg.gain.linearRampToValueAtTime(f*.012,now+.35+Math.max(.002,t.attack)); vib.connect(vg); vg.connect(x.frequency); const xg=c.createGain(); xg.gain.value=1/Math.sqrt(n); x.connect(xg); xg.connect(src); });
+    const nz=c.createBufferSource(); nz.buffer=noiseBuf(c); nz.loop=true; const ng=c.createGain(); ng.gain.value=.18; nz.connect(ng); ng.connect(src); oscs.push(nz);
+    F.forEach((fq,k)=>{ const bp=c.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=fq*hi; bp.Q.value=fq*hi/bw[k]; const a=c.createGain(); a.gain.value=A[k]; src.connect(bp); bp.connect(a); a.connect(mix); });
+    const lp=c.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=Math.min(12000,t.cutoff||6000); mix.connect(lp); lp.connect(g);
   } else { osc(t.wave,f,-6).connect(g); osc(t.wave,f,8).connect(g); }
   out.connect(bus);
   const pk=.22*(ENGINE_LVL[E]||1), sus=Math.max(0,Math.min(1,t.sustain==null?1:t.sustain)), dk=Math.max(.05,t.decay||.3), atk=Math.max(.002,t.attack);
@@ -1028,7 +1049,7 @@ const PROGS={
 };
 let songProg=null, songSpec=null, lastProgKey='';
 function varySound(t,key){   // extra variety: often swap in one of the newer sounds that fits the role
-  const cats={pad:['Pads','Keys'],arp:['Plucks & bells','Keys'],mel:['Leads','Plucks & bells','Weird & textures']}[key]; if(!cats||Math.random()>.5) return;
+  const cats={pad:['Pads','Keys','Voices'],arp:['Plucks & bells','Keys'],mel:['Leads','Plucks & bells','Weird & textures','Voices']}[key]; if(!cats||Math.random()>.5) return;
   const opts=NEW_PRESETS.filter(([c])=>cats.includes(c)); if(!opts.length) return; Object.assign(t,PRESETS[opts[Math.floor(Math.random()*opts.length)][1]]);
 }
 function newProgression(progs){
@@ -1378,7 +1399,7 @@ function fixOpen(t){   // close notes left open by an autosave taken mid-recordi
   for(const d in bal) while(bal[d]-->0) t.events.push({beat:n-.01,type:'up',deg:+d,cycle:-1});
   t.events.sort((a,b)=>a.beat-b.beat);
 }
-const ENUM = { engine:['va','super','fm','ep','organ','pluck'], wave:['sine','triangle','sawtooth','square'], ctype:['triad','7th','9th','sus','root'], style:['pad','strum','arp'], pattern:['up','down','updown','random'] };
+const ENUM = { engine:['va','super','fm','ep','organ','pluck','vox'], wave:['sine','triangle','sawtooth','square'], ctype:['triad','7th','9th','sus','root'], style:['pad','strum','arp'], pattern:['up','down','updown','random'] };
 const NUM  = { decay:[.05,4], sustain:[0,1], fmr:[.5,14], fmi:[0,12], cutoff:[200,12000], res:[.1,16], attack:[.003,2], release:[.05,4], reverb:[0,1], delay:[0,.7], vol:[0,1], oct:[-1,1] };
 const clampN = (v,[a,b],d)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,v)):d;
 function sanitize(s){   // never trust saved data or files: rebuild a clean snapshot from known fields only

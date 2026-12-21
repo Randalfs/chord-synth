@@ -302,7 +302,7 @@
         </div>
       </div>
       <div class="rtbig" style="margin-top:14px"><button class="btn" id="songPrev">▶ Preview</button><button class="btn big" id="songSave">⬇ Download MP3</button></div>
-      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="chip" id="songWav" title="Uncompressed, best quality, no name or cover inside">WAV (best quality)</button><button class="chip" id="songImg">Cover image</button></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="chip" id="songWav" title="Uncompressed, best quality, with name and cover">WAV (best quality)</button><button class="chip" id="songImg">Cover image</button></div>
       <div id="songStat" class="rtsub" style="min-height:18px;text-align:center"></div>
       <p class="rtsub" style="font-size:12px;margin:4px 0 0">Spotify: the MP3 has your track name and cover built in. In the Spotify app on a computer, turn on <em>Settings → Local files</em> and add the folder it's in, then put it in any playlist. To release it publicly, use a distributor like DistroKid.</p>
       <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="songClose">Close</button></div>
@@ -1302,6 +1302,8 @@ async function saveBlob(blob,name){
   // inside the Claude page viewer, plain download links are blocked: use its save capability when it exists
   try{ const dl=window.claude&&claude.use?await claude.use('downloads'):null;
     if(dl){ await dl.save({filename:name,data:blob}); return; } }catch(e){ if(e&&/cancel|declin|reject|denied/i.test(String(e.message||e))) return; }
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare){ try{ const f=new File([blob],name,{type:blob.type||'application/octet-stream'});
+      if(navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); return; } }catch(e){ if(e&&e.name==='AbortError') return; } }
   const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),10000);
 }
@@ -2104,7 +2106,11 @@ const GS = (()=>{
   $('songPrev').onclick=async()=>{ if(src){ stopPrev(); return; } try{ const r=await audio(); if(clock.state!=='idle') stopAll(); src=new Audio(URL.createObjectURL(wavOf(r))); src.play(); $('songPrev').textContent='■ Stop'; st('Playing "'+title()+'"'); src.onended=stopPrev; }catch(e){ st('Could not make the song: '+e.message); } };
   $('songSave').onclick=async()=>{ try{ const r=await audio(), parts=await mp3Of(r), tag=id3({title:title(),artist:artist(),album:'Made with Chord Synth',genre:gLabel(genre)||'Electronic',year:String(new Date().getFullYear())},await coverJpg());
       const b=new Blob([tag,...parts],{type:'audio/mpeg'}); saveBlob(b,slug()+'.mp3'); st('Saved '+slug()+'.mp3 ✓ ('+(b.size/1048576).toFixed(1)+' MB, name and cover inside)'); }catch(e){ st('Could not make the MP3: '+e.message); } };
-  $('songWav').onclick=async()=>{ try{ const r=await audio(); saveBlob(wavOf(r),slug()+'.wav'); st('Saved '+slug()+'.wav ✓'); }catch(e){ st('Could not make the song: '+e.message); } };
+  async function taggedWav(r){ const w=new Uint8Array(await wavOf(r).arrayBuffer()), tag=new Uint8Array(await new Blob([id3({title:title(),artist:artist(),album:'Made with Chord Synth',genre:gLabel(genre)||'Electronic',year:String(new Date().getFullYear())},await coverJpg())]).arrayBuffer());
+    const pad=tag.length&1, out=new Uint8Array(w.length+8+tag.length+pad); out.set(w); const dv=new DataView(out.buffer);
+    out.set([105,100,51,32],w.length); dv.setUint32(w.length+4,tag.length,true); out.set(tag,w.length+8); dv.setUint32(4,out.length-8,true);
+    return new Blob([out],{type:'audio/wav'}); }
+  $('songWav').onclick=async()=>{ try{ const r=await audio(); await saveBlob(await taggedWav(r),slug()+'.wav'); st('Saved '+slug()+'.wav ✓ (name and cover inside)'); }catch(e){ st('Could not make the song: '+e.message); } };
   $('songImg').onclick=()=>cv.toBlob(b=>{ saveBlob(b,slug()+'-cover.jpg'); st('Saved the cover ✓'); },'image/jpeg',.92);
   $('songRoll').onclick=()=>{ photo=null; roll++; drawCover(); };
   $('songPhoto').onclick=()=>$('songFile').click();

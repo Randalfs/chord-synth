@@ -295,7 +295,7 @@
           <div class="songCovBtns"><button class="chip" id="songRoll" title="Make a different cover">🎲 New cover</button><button class="chip" id="songPhoto" title="Use your own picture">📷 My photo</button></div>
           <input type="file" id="songFile" accept="image/*" hidden></div>
         <div class="songMeta">
-          <label class="lbl">Track name</label><input id="songTitle" maxlength="60" placeholder="Name your track" autocomplete="off">
+          <label class="lbl">Track name</label><input id="songTitle" maxlength="60" placeholder="Name your track" autocomplete="off"><div id="songNames" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div>
           <label class="lbl">Artist</label><input id="songArtist" maxlength="40" placeholder="Your name" autocomplete="off">
           <label class="lbl">Length</label>
           <div class="seg" id="songLen"><button data-v="60">1 min</button><button data-v="120" class="on">2 min</button><button data-v="180">3 min</button></div>
@@ -519,8 +519,41 @@ const PRESET_LIST = [   // [category, name, sound]
   ['Leads','Chip Lead',    {wave:'square',cutoff:12000,res:.5,attack:.003,release:.12,reverb:.1,delay:.15}],
   ['Leads','FM Lead',      {engine:'fm',wave:'sine',cutoff:8000,res:.5,attack:.01,release:.3,reverb:.2,delay:.25,decay:.5,sustain:.7,fmr:1,fmi:3}],
   ['Leads','Retro Stab',   {engine:'super',wave:'sawtooth',cutoff:3500,res:2,attack:.003,release:.2,reverb:.3,delay:.25,decay:.25,sustain:.2}],
+  ["Keys","Vibraphone",{"engine": "fm", "wave": "sine", "fmr": 4, "fmi": 1.2, "decay": 1.8, "sustain": 0.15, "cutoff": 6000, "res": 0.5, "attack": 0.002, "release": 1.6, "reverb": 0.45, "delay": 0.15}],
+  ["Plucks & bells","Celesta",{"engine": "fm", "wave": "sine", "fmr": 7, "fmi": 2.5, "decay": 0.9, "sustain": 0, "cutoff": 10000, "res": 0.3, "attack": 0.001, "release": 1.2, "reverb": 0.5, "delay": 0.2}],
+  ["Keys","Harpsichord",{"engine": "pluck", "wave": "sawtooth", "decay": 0.6, "sustain": 0.05, "cutoff": 9000, "res": 3, "attack": 0.001, "release": 0.3, "reverb": 0.25, "delay": 0}],
+  ["Plucks & bells","Glockenspiel",{"engine": "fm", "wave": "sine", "fmr": 3.5, "fmi": 3, "decay": 1.2, "sustain": 0, "cutoff": 12000, "res": 0.2, "attack": 0.001, "release": 1.5, "reverb": 0.4, "delay": 0.25}],
+  ["Keys","Lofi Piano",{"engine": "super", "wave": "triangle", "cutoff": 1400, "res": 0.8, "attack": 0.005, "release": 0.8, "decay": 1, "sustain": 0.3, "reverb": 0.35, "delay": 0.1}],
+  ["Plucks & bells","Gamelan",{"engine": "fm", "wave": "sine", "fmr": 1.41, "fmi": 5, "decay": 2.2, "sustain": 0.1, "cutoff": 7000, "res": 1, "attack": 0.001, "release": 2.5, "reverb": 0.6, "delay": 0.3}],
+  ["Plucks & bells","Wood Block",{"engine": "pluck", "wave": "square", "decay": 0.08, "sustain": 0, "cutoff": 2500, "res": 8, "attack": 0.001, "release": 0.1, "reverb": 0.2, "delay": 0}],
+  ["Keys","Felt Keys",{"engine": "ep", "wave": "sine", "fmr": 1, "fmi": 0.5, "decay": 2.5, "sustain": 0.4, "cutoff": 900, "res": 0.2, "attack": 0.03, "release": 1.8, "reverb": 0.55, "delay": 0}],
+  ["Pads","Frost Glass",{"engine": "fm", "wave": "sine", "fmr": 3.5, "fmi": 2.5, "decay": 2.5, "sustain": 0.6, "cutoff": 9000, "res": 0.5, "attack": 0.9, "release": 2.5, "reverb": 0.85, "delay": 0.3}],
+  ["Pads","Thin Air",{"engine": "va", "wave": "triangle", "cutoff": 5500, "res": 0.3, "attack": 1.6, "release": 3, "reverb": 0.95, "delay": 0.45, "decay": 1, "sustain": 1, "fmr": 1, "fmi": 0}],
+  ["Pads","Velvet Juno",{"engine": "super", "wave": "sawtooth", "cutoff": 1400, "res": 1.2, "attack": 0.6, "release": 1.8, "reverb": 0.5, "delay": 0.15, "decay": 1, "sustain": 0.9, "fmr": 1, "fmi": 0}],
+  ["Pads","Titan Swell",{"engine": "super", "wave": "square", "cutoff": 3200, "res": 2, "attack": 2, "release": 3, "reverb": 0.9, "delay": 0.35, "decay": 2, "sustain": 1, "fmr": 1, "fmi": 0}],
+  ["Pads","Vowel Haze",{"engine": "va", "wave": "sawtooth", "cutoff": 850, "res": 9, "attack": 0.8, "release": 2, "reverb": 0.7, "delay": 0.2, "decay": 1, "sustain": 1, "fmr": 1, "fmi": 0}],
+  ["Weird & textures","Iron Halo",{"engine": "fm", "wave": "sine", "fmr": 1.41, "fmi": 6, "decay": 3, "sustain": 0.4, "cutoff": 7000, "res": 1, "attack": 1.2, "release": 3, "reverb": 0.8, "delay": 0.4}],
+  ["Weird & textures","Starfield",{"engine": "ep", "wave": "sine", "fmr": 7, "fmi": 4, "decay": 1.5, "sustain": 0.3, "cutoff": 12000, "res": 0.4, "attack": 0.3, "release": 3, "reverb": 1, "delay": 0.6}],
+  ["Pads","Ember Drone",{"engine": "organ", "wave": "sine", "cutoff": 900, "res": 3, "attack": 1.8, "release": 2.8, "reverb": 0.75, "delay": 0.1, "decay": 2, "sustain": 1, "fmr": 1, "fmi": 0}],
+  ["Weird & textures","Acid Fog",{"engine": "va", "wave": "square", "cutoff": 600, "res": 12, "attack": 1, "release": 2.2, "reverb": 0.65, "delay": 0.5, "decay": 1.5, "sustain": 0.8, "fmr": 1, "fmi": 0}],
+  ["Leads","Acid Line",{"engine": "va", "wave": "sawtooth", "cutoff": 700, "res": 11, "attack": 0.002, "release": 0.12, "reverb": 0.1, "delay": 0.25, "decay": 0.18, "sustain": 0.2}],
+  ["Leads","Hoover",{"engine": "super", "wave": "sawtooth", "cutoff": 3800, "res": 2.5, "attack": 0.08, "release": 0.6, "reverb": 0.35, "delay": 0.15, "decay": 0.6, "sustain": 0.85}],
+  ["Leads","Whistle",{"engine": "va", "wave": "sine", "cutoff": 9000, "res": 0.3, "attack": 0.06, "release": 0.35, "reverb": 0.55, "delay": 0.3, "decay": 0.4, "sustain": 0.9}],
+  ["Leads","Sync Scream",{"engine": "fm", "wave": "sawtooth", "cutoff": 6500, "res": 4, "attack": 0.005, "release": 0.25, "reverb": 0.15, "delay": 0.2, "decay": 0.9, "sustain": 0.7, "fmr": 7, "fmi": 9}],
+  ["Leads","Hollow Square",{"engine": "va", "wave": "square", "cutoff": 1600, "res": 1.2, "attack": 0.01, "release": 0.2, "reverb": 0.2, "delay": 0.1, "decay": 0.5, "sustain": 0.75}],
+  ["Leads","Reese",{"engine": "super", "wave": "sawtooth", "cutoff": 900, "res": 3, "attack": 0.03, "release": 0.4, "reverb": 0.1, "delay": 0, "decay": 1, "sustain": 1}],
+  ["Plucks & bells","Sitar",{"engine": "fm", "wave": "sawtooth", "cutoff": 5000, "res": 5, "attack": 0.002, "release": 0.9, "reverb": 0.3, "delay": 0.2, "decay": 1.4, "sustain": 0.15, "fmr": 3.5, "fmi": 6}],
+  ["Leads","Rubber Bass",{"engine": "pluck", "wave": "square", "cutoff": 450, "res": 8, "attack": 0.001, "release": 0.15, "reverb": 0.05, "delay": 0, "decay": 0.22, "sustain": 0.35}],
+  ["Weird & textures","Crushed",{"engine": "fm", "wave": "square", "fmr": 7, "fmi": 11, "decay": 0.25, "sustain": 0.3, "cutoff": 9000, "res": 2, "attack": 0.001, "release": 0.15, "reverb": 0.1, "delay": 0}],
+  ["Weird & textures","Tin Can",{"engine": "fm", "wave": "sine", "fmr": 3.5, "fmi": 6, "decay": 0.6, "sustain": 0.1, "cutoff": 7000, "res": 4, "attack": 0.002, "release": 0.8, "reverb": 0.35, "delay": 0.15}],
+  ["Weird & textures","Bubbles",{"engine": "pluck", "wave": "sine", "cutoff": 2200, "res": 11, "attack": 0.001, "release": 0.3, "decay": 0.12, "sustain": 0, "reverb": 0.4, "delay": 0.45}],
+  ["Plucks & bells","Koto",{"engine": "pluck", "wave": "triangle", "cutoff": 4500, "res": 3, "attack": 0.001, "release": 0.9, "decay": 0.7, "sustain": 0.05, "reverb": 0.3, "delay": 0.1}],
+  ["Plucks & bells","Guzheng",{"engine": "fm", "wave": "sine", "fmr": 2, "fmi": 3.5, "decay": 1.4, "sustain": 0.08, "cutoff": 6000, "res": 1, "attack": 0.001, "release": 1.6, "reverb": 0.5, "delay": 0.2}],
+  ["Weird & textures","Tape Warble",{"engine": "super", "wave": "triangle", "cutoff": 1400, "res": 0.7, "attack": 0.4, "release": 1.8, "reverb": 0.55, "delay": 0.3, "decay": 1, "sustain": 0.8}],
+  ["Weird & textures","Ghost Swell",{"engine": "organ", "wave": "sine", "cutoff": 1800, "res": 0.5, "attack": 2, "release": 3, "decay": 1, "sustain": 1, "reverb": 1, "delay": 0.4}],
 ];
 const PRESETS = {}, PRESET_CAT = {};
+const NEW_PRESETS = [["Keys", "Vibraphone"], ["Plucks & bells", "Celesta"], ["Keys", "Harpsichord"], ["Plucks & bells", "Glockenspiel"], ["Keys", "Lofi Piano"], ["Plucks & bells", "Gamelan"], ["Plucks & bells", "Wood Block"], ["Keys", "Felt Keys"], ["Pads", "Frost Glass"], ["Pads", "Thin Air"], ["Pads", "Velvet Juno"], ["Pads", "Titan Swell"], ["Pads", "Vowel Haze"], ["Weird & textures", "Iron Halo"], ["Weird & textures", "Starfield"], ["Pads", "Ember Drone"], ["Weird & textures", "Acid Fog"], ["Leads", "Acid Line"], ["Leads", "Hoover"], ["Leads", "Whistle"], ["Leads", "Sync Scream"], ["Leads", "Hollow Square"], ["Leads", "Reese"], ["Plucks & bells", "Sitar"], ["Leads", "Rubber Bass"], ["Weird & textures", "Crushed"], ["Weird & textures", "Tin Can"], ["Weird & textures", "Bubbles"], ["Plucks & bells", "Koto"], ["Plucks & bells", "Guzheng"], ["Weird & textures", "Tape Warble"], ["Weird & textures", "Ghost Swell"]];
 PRESET_LIST.forEach(([c,n,p])=>{ PRESETS[n]={...ENGINE_DEF,...p}; PRESET_CAT[n]=c; });
 const DEFAULTS = [
   {preset:'Warm Pad', style:'pad',   oct:0},
@@ -994,6 +1027,10 @@ const PROGS={
   minor:[[0,5,2,6],[0,6,5,4],[0,3,6,2],[0,3,4,0],[0,5,6,0],[5,6,0,0],[0,2,6,3],[0,4,5,3],[0,6,3,4],[0,2,5,6],[5,2,6,0],[0,3,5,6],[0,4,5,6],[2,6,0,5],[0,6,2,5],[3,6,2,5]],
 };
 let songProg=null, songSpec=null, lastProgKey='';
+function varySound(t,key){   // extra variety: often swap in one of the newer sounds that fits the role
+  const cats={pad:['Pads','Keys'],arp:['Plucks & bells','Keys'],mel:['Leads','Plucks & bells','Weird & textures']}[key]; if(!cats||Math.random()>.5) return;
+  const opts=NEW_PRESETS.filter(([c])=>cats.includes(c)); if(!opts.length) return; Object.assign(t,PRESETS[opts[Math.floor(Math.random()*opts.length)][1]]);
+}
 function newProgression(progs){
   const list=(progs&&progs[G.scale])||PROGS[G.scale];
   const base=rnd(list.filter(p=>p.join()!==lastProgKey)); lastProgKey=base.join();
@@ -1168,7 +1205,7 @@ function makeSong(key){
   songProg=newProgression(g.progs); const n=lenBeats();
   TRACKS.forEach((t,i)=>{
     const R=ROLES[i];
-    Object.assign(t,R.pick(g[R.key]),{name:R.name,mute:false,events:[],auto:true}); R.gen(t,songProg,n,g[R.key]);
+    Object.assign(t,R.pick(g[R.key]),{name:R.name,mute:false,events:[],auto:true}); if(!seedName) varySound(t,R.key); R.gen(t,songProg,n,g[R.key]);
     t.events.sort((a,b)=>a.beat-b.beat); applyTrack(t);
   });
   SEL=0; applyGlobal(); syncSong(); syncControls(); markGenre(); startClock();
@@ -2061,6 +2098,20 @@ const GS = (()=>{
   /* ---- cover art: your photo, or a generated collage from the song itself ---- */
   const cv=$('songCv'), cx=cv.getContext('2d'), W=cv.width;
   function rng(seed){ let h=2166136261; for(const ch of seed) h=Math.imul(h^ch.charCodeAt(0),16777619); return ()=>{ h+=0x6D2B79F5; let t=h; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+  /* glyph-style name ideas: circles, sparkles, kaomoji, stacked marks */
+  const NM=(()=>{ const r=a=>a[Math.floor(Math.random()*a.length)], rep=(f,n)=>Array.from({length:n},f).join('');
+    const circ=['⚙','◉','○','●','◌','⦾','⦿','◍','◎','❂','✺','⊙','◯','⊚'], spark=['✧','˚','₊','*','⋆','✦','｡','゜','✩','·'], fl=['❀','✿','⚘','♡','☾','⌇','⟡'];
+    const kao=['(ㅍ‿ㅍ)','(ꈍᴗꈍ)','(◕‿◕)','(｡•́︿•̀｡)','(ᵔᴥᵔ)','ʕ•ᴥ•ʔ','(˘ω˘)','(◞‸◟)','(ㅠ﹏ㅠ)','(・ω・)','(⊙_⊙)','₍ᐢ.ˬ.ᐢ₎','(ᗒᗣᗕ)','(⌒‿⌒)','ᓚᘏᗢ'];
+    const mk=['̥','̊','͙','̤','͛','̫','̮','̈','͎','̽','͓','̾'], deco=s=>[...s].map(c=>Math.random()<.35?c+r(mk)+(Math.random()<.3?r(mk):''):c).join('');
+    const circles=()=>rep(()=>r(circ),2+Math.floor(Math.random()*5)), sparks=()=>rep(()=>r(spark),2+Math.floor(Math.random()*4)), dots=()=>rep((_,i)=>i%2?'○':'●',3+Math.floor(Math.random()*4));
+    const forms=[()=>circles()+'O'.repeat(3+Math.floor(Math.random()*4))+'o'.repeat(2+Math.floor(Math.random()*3))+circles(),
+      ()=>circles()+r(kao)+sparks()+r(fl), ()=>deco(r(kao))+sparks()+r(kao), ()=>'⁘'+dots()+circles()+sparks(),
+      ()=>r(fl)+sparks()+deco(circles())+r(kao), ()=>deco(sparks()+r(kao)+circles()), ()=>'ı.ı '+circles()+' ╯'+r(kao)+'╰ ⁚⁚⋯'];
+    return ()=>r(forms)().slice(0,58); })();
+  function names(){ const box=$('songNames'); if(!box) return; box.innerHTML='';
+    for(let i=0;i<3;i++){ const b=document.createElement('button'); b.className='chip'; b.textContent=NM(); b.onclick=()=>{ $('songTitle').value=b.textContent; $('songTitle').dispatchEvent(new Event('input')); }; box.appendChild(b); }
+    const g=document.createElement('button'); g.className='chip'; g.textContent='🎲'; g.title='More name ideas'; g.onclick=names; box.appendChild(g); }
+  names();
   const title=()=>($('songTitle').value.trim()||$('songTitle').placeholder||'Untitled');
   const artist=()=>{ const v=$('songArtist').value.trim(), p=$('songArtist').placeholder; return v||(p&&p!=='Your name'?p:''); };
   function drawCover(){
@@ -2093,7 +2144,7 @@ const GS = (()=>{
     cx.restore();
   }
   const coverJpg=()=>new Promise(ok=>cv.toBlob(b=>b.arrayBuffer().then(a=>ok(new Uint8Array(a))),'image/jpeg',.9));
-  const slug=()=>title().replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'chord-synth-song';
+  const slug=()=>title().replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-').toLowerCase()||'my-song';
 
   /* ---- style chips ---- */
   function chips(){ const box=$('songGenre'); box.innerHTML=''; const add=(k,label)=>{ const b=document.createElement('button'); b.className='chip'+(genre===k?' on':''); b.textContent=label; b.onclick=()=>pick(k); box.appendChild(b); };
@@ -2262,6 +2313,10 @@ const GS = (()=>{
       if(dip){ lo=Math.min(lo,x.rms); if(x.m&&x.rms>lo*2&&x.rms>pk*.6){ const i=Math.round(x.b*2); if(slots[i]) slots[i].on=true; dip=false; pk=x.rms; } continue; }
       pk=Math.max(pk*.96,x.rms); }
     for(let i=1;i<sl;i++){ const p=slots[i-1], s=slots[i]; if(s&&p&&s.deg===p.deg&&s.r>p.r*1.8) s.on=true; } // re-attack on the same note
+    { // forgiving: a held note that wobbles (drifts a step or two without a new attack) is ONE note at its steadiest pitch
+      let i=0; while(i<sl){ if(!slots[i]){ i++; continue; } let j=i+1; while(j<sl&&slots[j]&&!slots[j].on&&Math.abs(slots[j].m-slots[i].m)<=2.6) j++;
+        if(j-i>1){ const ms=slots.slice(i,j).map(x=>x.m).sort((p,q)=>p-q), m=ms[Math.floor(ms.length/2)], d=degOf(m-off); for(let k=i;k<j;k++){ slots[k].m=m; slots[k].deg=d; } }
+        i=j; } }
     keep=[]; for(let i=0;i<sl;i++){ const s=slots[i]; if(!s) continue; const prev=keep[keep.length-1];
       if(prev&&prev[2]===i/2&&prev[0]===s.deg&&!s.on){ prev[2]=(i+1)/2; } else keep.push([s.deg,i/2,(i+1)/2,s.m]); }
     keep=keep.filter(k=>k[2]-k[1]>=.5||keep.length<3);

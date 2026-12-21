@@ -3,9 +3,11 @@
 <head>
 <meta charset="utf-8">
 <title>Chord Synth</title>
-<meta name="claude:search" content="A browser chord synthesizer and loop station. Press one pad to play a full chord, record loops on five tracks including drums, and let it generate whole songs in eight styles. Dark, minimal interface with smooth animations. Similar to a chord-strum instrument or a beginner-friendly music maker.">
+<meta name="claude:search" content="A browser chord synthesizer and loop station. Press one pad to play a full chord, record loops on five tracks including drums, and hum a tune into notes, and turn loops into full songs in 16 genres. Hardware groovebox style interface. Similar to a chord-strum instrument or a beginner-friendly music maker.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0a0a0c">
+<meta name="theme-color" content="#d6d8d9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#161719" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Chord Synth">
@@ -258,6 +260,121 @@
   #vidDlg h3 { margin:0; font:600 18px var(--font); }
   #vidDlg .seg { display:flex; flex-wrap:wrap; }
   #vidPrev { display:block; width:100%; max-height:46vh; object-fit:contain; margin-top:16px; border-radius:12px; background:#09090b; border:1px solid var(--line); }
+
+  /* ===================== SKIN: instrument faceplate =====================
+     Layout idea: unchanged. Only the surface changes: a hardware groovebox. Flat metal body, black keylines,
+     rubber keycaps that press down, dark inset "screens" for anything that shows sound, silkscreen mono labels. */
+  :root { --bg:#d6d8d9; --card:#eaebea; --cap:#f8f8f6; --ink:#111214; --mute:#44474c; --faint:#666a70; --key:#111214; --line:#11121426; --line2:#1112145c; --field:#fbfbfa; --screen:#14161a; --rec:#f0431f;
+          --ring:color-mix(in srgb,var(--tc) 70%,transparent);
+          --font:"Instrument Sans","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --display:"Bricolage Grotesque","Instrument Sans","Helvetica Neue",Arial,sans-serif; --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace; }
+  html { color-scheme:light; background:var(--bg); }
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) { --bg:#161719; --card:#202124; --cap:#2b2c30; --ink:#f1f1ee; --mute:#b6b8bb; --faint:#8b8e93; --key:#000; --line:#ffffff1c; --line2:#ffffff3d; --field:#131416; --screen:#0b0c0e; color-scheme:dark; } }
+  :root[data-theme="dark"] { --bg:#161719; --card:#202124; --cap:#2b2c30; --ink:#f1f1ee; --mute:#b6b8bb; --faint:#8b8e93; --key:#000; --line:#ffffff1c; --line2:#ffffff3d; --field:#131416; --screen:#0b0c0e; color-scheme:dark; }
+  body { background:var(--bg); color:var(--ink); font:15px/1.5 var(--font); }
+  body::before, .aurora { display:none; }
+  body.phone::before { display:block; background:color-mix(in srgb,var(--bg) 86%,transparent); }
+  ::selection { background:var(--tc); color:#111214; }
+
+  /* title block */
+  .badge { background:var(--ink); border:0; color:var(--bg); border-radius:3px; padding:3px 10px 3px 3px; font:500 11px/1.4 var(--mono); letter-spacing:.04em; text-transform:uppercase; backdrop-filter:none; }
+  .badge b { background:var(--rec); color:#fff; border-radius:2px; padding:1px 7px; font-weight:500; }
+  h1 { font:800 clamp(46px,9vw,92px)/.9 var(--display); font-stretch:75%; letter-spacing:-.035em; background:none; -webkit-background-clip:border-box; background-clip:border-box; color:var(--ink); -webkit-text-fill-color:var(--ink); animation:none; text-wrap:balance; }
+  h1 span { font:400 13px/1.4 var(--mono); letter-spacing:.02em; text-transform:uppercase; -webkit-text-fill-color:var(--mute); color:var(--mute); margin-top:14px; }
+  h2 { font:700 22px/1.1 var(--display); font-stretch:87%; letter-spacing:-.01em; }
+  .steps { font:400 12px/1.4 var(--mono); color:var(--mute); gap:6px; }
+  .steps li { border:1px solid var(--line2); border-radius:3px; background:transparent; padding:4px 10px 4px 4px; }
+  .steps b { border-radius:2px; background:var(--ink); color:var(--bg); font:500 11px var(--mono); }
+  .steps li.cur { color:var(--ink); border-color:var(--key); background:color-mix(in srgb,var(--tc) 45%,var(--card)); } .steps li.cur b { background:var(--key); color:#fff; }
+
+  /* faceplate sections */
+  .panel { background:var(--card); border:1.5px solid var(--key); border-radius:10px; box-shadow:none; }
+  .panel::before, .panel::after { display:none; }
+  .edit { border-color:var(--key); box-shadow:inset 0 6px 0 var(--tc); padding-top:28px; }
+  .dot { border-radius:2px; width:12px; height:12px; box-shadow:none; border:1.5px solid var(--key); }
+  label.lbl, .seedrow .lbl, .tweak .t { font:500 10.5px/1 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--mute); }
+  .sub { font:700 16px/1 var(--display); font-stretch:87%; border-top:1.5px solid var(--key); }
+  .hint { color:var(--faint); } .val { font:500 11px var(--mono); color:var(--ink); letter-spacing:0; text-transform:none; }
+  kbd { background:var(--cap); border:1.5px solid var(--key); border-bottom-width:3px; border-radius:4px; color:var(--ink); font:500 11px var(--mono); }
+  details.more { border-top:1.5px solid var(--key); } details > summary { font:500 12px var(--mono); letter-spacing:.04em; text-transform:uppercase; color:var(--mute); }
+  details > summary::before { content:'+'; font:500 16px var(--mono); } details[open] > summary::before { transform:none; content:'–'; }
+  details.fold.panel > summary { font:700 22px/1.1 var(--display); font-stretch:87%; letter-spacing:-.01em; text-transform:none; color:var(--ink); }
+
+  /* keycaps: every button sits on a hard edge and presses down */
+  .btn { background:var(--cap); color:var(--ink); border:1.5px solid var(--key); border-radius:7px; padding:8px 14px; font:600 13.5px/1.2 var(--font); box-shadow:0 3px 0 var(--key); }
+  .btn:hover { background:color-mix(in srgb,var(--tc) 35%,var(--cap)); border-color:var(--key); transform:none; }
+  .btn:active { transform:translateY(3px); box-shadow:0 0 0 var(--key); }
+  .btn.big { background:var(--ink); color:var(--bg); border-color:var(--key); font-weight:700; box-shadow:0 3px 0 color-mix(in srgb,var(--key) 55%,var(--tc)); }
+  .btn.big:hover { background:var(--ink); box-shadow:0 3px 0 var(--tc); transform:translate(var(--bx,0px),var(--by,0px)); }
+  .btn.big:active { transform:translateY(3px); box-shadow:0 0 0 var(--tc); }
+  .btn.big::after { display:none; }
+  #bRec { background:var(--rec) !important; color:#fff !important; }
+  .btn.x { box-shadow:none; border-color:transparent; }
+  .chip { background:transparent; color:var(--ink); border:1.5px solid var(--line2); border-radius:5px; padding:6px 13px; font:500 13px var(--font); }
+  .chip:hover { color:var(--ink); background:color-mix(in srgb,var(--tc) 30%,transparent); border-color:var(--key); transform:none; }
+  .chip.on, .songChips .chip.on { background:var(--ink); color:var(--bg); border-color:var(--key); }
+  .seg { background:color-mix(in srgb,var(--ink) 9%,var(--card)); border:1.5px solid var(--key); border-radius:7px; padding:2px; }
+  .seg button { color:var(--mute); border-radius:4px; font:600 13px var(--font); } .seg button:hover { color:var(--ink); }
+  .seg button.on, .seg.ready button.on { background:var(--ink); color:var(--bg); box-shadow:none; }
+  .seg.ready button.on { background:transparent; } .seg .thumb { top:2px; bottom:2px; border-radius:4px; background:var(--ink); box-shadow:none; }
+  select, input[type=text], .seedrow input, .songMeta input { background:var(--field); color:var(--ink); border:1.5px solid var(--key); border-radius:7px; font-family:var(--font); }
+  input::placeholder { color:var(--faint); }
+  select:focus, input[type=text]:focus, .seedrow input:focus, .songMeta input:focus { outline:0; border-color:var(--key); box-shadow:0 0 0 3px var(--ring); }
+  /* faders */
+  input[type=range]::-webkit-slider-runnable-track { height:3px; border-radius:0; background:var(--key); }
+  input[type=range]::-moz-range-track { height:3px; border-radius:0; background:var(--key); }
+  input[type=range]::-webkit-slider-thumb { width:12px; height:22px; margin-top:-10px; border-radius:3px; background:var(--cap); border:1.5px solid var(--key); box-shadow:inset 0 -8px 0 -6px var(--key), 0 2px 0 var(--key); }
+  input[type=range]::-moz-range-thumb { width:10px; height:20px; border-radius:3px; background:var(--cap); border:1.5px solid var(--key); box-shadow:0 2px 0 var(--key); }
+  input[type=range]:hover::-webkit-slider-thumb, input[type=range]:active::-webkit-slider-thumb { transform:none; background:var(--tc); box-shadow:0 2px 0 var(--key); }
+  .notice { background:color-mix(in srgb,var(--tc) 40%,var(--card)); border:1.5px solid var(--key); border-radius:8px; color:var(--ink); }
+
+  /* tracks: the lane is a channel strip, the loop sits in a dark screen */
+  .lane { border:1.5px solid var(--line2); border-radius:8px; background:transparent; }
+  .lane:hover { border-color:var(--key); background:color-mix(in srgb,var(--tc) 10%,transparent); transform:none; }
+  .lane.sel { border-color:var(--key); background:color-mix(in srgb,var(--tc) 26%,var(--card)); box-shadow:inset 6px 0 0 var(--tc); transform:none; }
+  .lt { font:700 17px/1.1 var(--display); font-stretch:87%; letter-spacing:0; } .ls { font:500 12px/1.35 var(--font); color:var(--mute); }
+  .lb button { background:var(--cap); border:1.5px solid var(--key); color:var(--ink); border-radius:5px; font:600 12px var(--font); box-shadow:0 2px 0 var(--key); }
+  .lb button:hover { border-color:var(--key); background:color-mix(in srgb,var(--tc) 35%,var(--cap)); } .lb button:active { transform:translateY(2px); box-shadow:none; }
+  .lb button.lrec.on { background:var(--rec); border-color:var(--key); color:#fff; box-shadow:0 2px 0 var(--key); }
+  .lb button.lmute.on { background:#f2c230; border-color:var(--key); color:#111214; }
+  .tl { background-color:var(--screen); border:1.5px solid var(--key); border-radius:5px; }
+  .blk { border-radius:2px; box-shadow:none; font:500 9px/9px var(--mono); color:#111214; }
+  .ph { background:#fff; box-shadow:none; } .empty { color:#8b8e93; font:400 11px var(--mono); }
+
+  /* pads: big rubber keys */
+  .pad { border:1.5px solid var(--key); border-radius:10px; color:var(--ink); background:var(--cap); box-shadow:0 6px 0 var(--key); }
+  .pad:hover { border-color:var(--key); transform:none; background:color-mix(in srgb,var(--tc) 30%,var(--cap)); }
+  .pad .num { font:500 11px var(--mono); color:var(--faint); } .pad .name { font:800 clamp(16px,2.8vw,26px)/1 var(--display); font-stretch:80%; letter-spacing:-.02em; }
+  .pad .key { font:500 10.5px var(--mono); color:var(--mute); border:1.5px solid var(--line2); border-radius:3px; }
+  .pad.on, .pad:active { background:var(--tc); border-color:var(--key); color:#111214; transform:translateY(5px); box-shadow:0 1px 0 var(--key); }
+  .pad.on .num, .pad.on .key { color:#111214c0; border-color:#11121466; }
+  .pads { padding-bottom:6px; }
+  .piano { background:var(--screen); border:1.5px solid var(--key); border-radius:5px; }
+  .wk { background:#f4f4f1; border-right:1px solid #111214; } .bk { background:#111214; border-radius:0 0 2px 2px; } .wk.on, .bk.on { background:var(--tc); box-shadow:none; }
+  .srow { background:transparent; border:1.5px solid var(--line2); border-radius:7px; } .srow:hover { border-color:var(--key); transform:none; }
+  :focus-visible { outline:2.5px solid var(--key); outline-offset:2px; }
+
+  /* dialogs */
+  #songDlg, #humDlg, #rtDlg, #vidDlg, #welDlg { background:var(--card); color:var(--ink); border:1.5px solid var(--key); border-radius:12px; box-shadow:8px 8px 0 #0000004d; }
+  #songDlg::backdrop, #humDlg::backdrop, #rtDlg::backdrop, #vidDlg::backdrop, #welDlg::backdrop { background:color-mix(in srgb,var(--bg) 72%,#000); backdrop-filter:none; }
+  #songDlg h3, #humDlg h3, #rtDlg h3, #vidDlg h3, #welDlg h3 { font:800 26px/1.05 var(--display); font-stretch:80%; letter-spacing:-.015em; }
+  .rtsub, #welDlg p { color:var(--mute); }
+  .welPick button { border:1.5px solid var(--key); border-radius:10px; background:var(--cap); box-shadow:0 5px 0 var(--key); color:var(--ink); }
+  .welPick button:hover { transform:none; border-color:var(--key); background:color-mix(in srgb,var(--tc) 30%,var(--cap)); } .welPick button:active { transform:translateY(4px); box-shadow:0 1px 0 var(--key); }
+  .welPick button.rec { border-color:var(--key); background:var(--tc); box-shadow:0 5px 0 var(--key); color:#111214; } .welPick button.rec small { color:#111214c0; }
+  .welPick b { font:700 17px var(--display); } .welPick small { color:var(--mute); }
+  .humMeter { background:var(--screen); border:1.5px solid var(--key); border-radius:6px; } #humNote { font:800 30px var(--display); color:#f1f1ee; text-shadow:none; }
+  .songCover canvas { border-radius:6px; box-shadow:none; border:1.5px solid var(--key); }
+  .rtsteps li { background:transparent; border:1.5px solid var(--line2); border-radius:7px; } .rtsteps li.done { border-color:var(--key); background:color-mix(in srgb,var(--tc) 26%,var(--card)); }
+  .rtsteps b { border-radius:3px; border:1.5px solid var(--key); font:500 12px var(--mono); color:#111214; } .rtsteps span { color:var(--ink); } .rtsteps em { color:var(--ink); }
+  #vidPrev { background:var(--screen); border:1.5px solid var(--key); border-radius:6px; }
+
+  /* phone */
+  body.phone .panel { border-radius:10px; } body.phone .pad { border-radius:10px; } body.phone h1 { font-size:46px; } body.phone h1 span { font-size:11px; }
+  body.phone #phoneBar { background:var(--card); border:1.5px solid var(--key); border-radius:14px; backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:0 5px 0 var(--key); padding:6px; }
+  #phoneBar button { color:var(--ink); font:500 10px var(--mono); letter-spacing:.05em; text-transform:uppercase; border-radius:9px; }
+  #phoneBar button:active { background:var(--tc); transform:none; } #phoneBar #pbRec.on .i { color:var(--rec); } #phoneBar #pbPlay.on { background:var(--ink); color:var(--bg); }
+  @media (max-width:640px) { .panel { border-radius:10px; } .pad { border-radius:8px; box-shadow:0 4px 0 var(--key); } .pad.on, .pad:active { transform:translateY(3px); }
+    #jumpPads { background:var(--ink); color:var(--bg); border:1.5px solid var(--key); border-radius:8px; backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; font:600 15px var(--font); } }
 </style>
 </head>
 <body>
@@ -265,7 +382,7 @@
 <main>
   <div class="top">
     <div>
-      <span class="badge"><b>New</b>Drums, undo &amp; share links</span>
+      <span class="badge"><b>New</b>Voices, hum to notes &amp; 16 song genres</span>
       <h1>Chord Synth <span>play full chords with one key, then layer loops</span></h1>
       <ol class="steps">
         <li><b>1</b>Pick a track</li>
@@ -295,7 +412,7 @@
           <div class="songCovBtns"><button class="chip" id="songRoll" title="Make a different cover">🎲 New cover</button><button class="chip" id="songPhoto" title="Use your own picture">📷 My photo</button></div>
           <input type="file" id="songFile" accept="image/*" hidden></div>
         <div class="songMeta">
-          <label class="lbl">Track name</label><input id="songTitle" maxlength="60" placeholder="Name your track" autocomplete="off"><div id="songNames" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"></div>
+          <label class="lbl">Track name</label><input id="songTitle" maxlength="60" placeholder="Name your track" autocomplete="off"><div id="songNames" style="display:flex;gap:6px;flex-wrap:wrap;margin:-2px 0 12px"></div>
           <label class="lbl">Artist</label><input id="songArtist" maxlength="40" placeholder="Your name" autocomplete="off">
           <label class="lbl">Length</label>
           <div class="seg" id="songLen"><button data-v="60">1 min</button><button data-v="120" class="on">2 min</button><button data-v="180">3 min</button></div>
@@ -446,7 +563,7 @@
     <details class="more" id="fineFold"><summary>Fine-tune the sound (optional)</summary>
       <div class="row" id="waveRow" style="margin-bottom:14px">
         <div><label class="lbl">Wave shape</label>
-          <div class="seg" id="engine" style="margin-bottom:6px"><button data-v="va" class="on">Analog</button><button data-v="super">Super</button><button data-v="fm">FM bell</button><button data-v="ep">E-piano</button><button data-v="organ">Organ</button><button data-v="pluck">Pluck</button></div>
+          <div class="seg" id="engine" style="margin-bottom:6px"><button data-v="va" class="on">Analog</button><button data-v="super">Super</button><button data-v="fm">FM bell</button><button data-v="ep">E-piano</button><button data-v="organ">Organ</button><button data-v="pluck">Pluck</button><button data-v="vox" title="Sings aah, eh, ee, oh or ooh">Voice</button></div>
           <div class="seg" id="wave"><button data-v="sine">Smooth</button><button data-v="triangle">Soft</button><button data-v="sawtooth" class="on">Bright</button><button data-v="square">Buzzy</button></div></div>
         <div><label class="lbl">Keep this sound</label>
           <div style="display:flex;gap:6px"><input type="text" id="presetName" maxlength="24" placeholder="Name this sound" style="width:150px">
@@ -470,7 +587,7 @@
       <button class="btn" id="bOpenFile" title="Open a song file you saved before">Open file</button>
       <input type="file" id="fileIn" accept=".json,application/json" hidden>
     </div>
-    <p class="hint" id="songStat" style="color:var(--ink);min-height:18px"></p>
+    <p class="hint" id="libStat" style="color:var(--ink);min-height:18px"></p>
     <div id="songList"></div>
     <p class="hint">Your work is also saved automatically. Loading a song never loses your current one: it moves to the list as “↩ Previous song”.</p>
   </details>
@@ -928,7 +1045,7 @@ function renderLanes(){   // lanes are built once and updated in place, so hover
 function updateUI(){
   const running=clock.state!=='idle', can=hasEvents()||running;
   $('bPlay').textContent=running?'■ Stop':'▶ Play loops';
-  $('bPlay').style.background=running?'#fca5a5':'';
+  $('bPlay').style.background=running?'var(--rec)':''; $('bPlay').style.color=running?'#fff':'';
   $('bPlay').classList.toggle('dis',!can);
   const t=T(), lock=hasEvents()||running;
   $('bars').classList.toggle('locked',lock);
@@ -1007,7 +1124,7 @@ seg('style',v=>{ restyle(T(),()=>{ T().style=v; }); $('arpWrap').style.display=v
 seg('pattern',v=>{ T().pattern=v; });
 seg('oct',v=>restyle(T(),()=>{ T().oct=+v; }));
 seg('wave',v=>{ T().wave=v; $('preset').value=''; presetBtns(); });
-seg('engine',v=>{ Object.assign(T(),{engine:v}); if(v!=='va'&&v!=='super'){ const d={fm:{decay:1,sustain:0,fmr:3.5,fmi:2.5},ep:{decay:1.4,sustain:.35,fmr:1,fmi:2},pluck:{decay:.4,sustain:0},organ:{sustain:1}}[v]; Object.assign(T(),d); } else Object.assign(T(),{sustain:1}); $('preset').value=''; presetBtns(); });
+seg('engine',v=>{ Object.assign(T(),{engine:v}); if(v!=='va'&&v!=='super'){ const d={fm:{decay:1,sustain:0,fmr:3.5,fmi:2.5},ep:{decay:1.4,sustain:.35,fmr:1,fmi:2},pluck:{decay:.4,sustain:0},organ:{sustain:1},vox:{sustain:1,fmr:0,fmi:3}}[v]; Object.assign(T(),d); } else Object.assign(T(),{sustain:1}); $('preset').value=''; presetBtns(); });
 const presetSel=$('preset');
 function getPreset(v){ if(v.startsWith('u:')){ const p=userPresets().find(x=>x.name===v.slice(2)); return p&&p.sound; } return PRESETS[v]; }
 function presetBtns(){ $('bDelPreset').style.display=presetSel.value.startsWith('u:')?'':'none'; }
@@ -1139,7 +1256,7 @@ const DRUM_RECIPES={
   synthwave:{kick:['x...x...x...x...'], snare:['....x.......x...'], sd:1, hat:['x.x.x.x.x.x.x.x.'], v:.8, r:.25, fill:.3},
   arcade:{kick:['x...x...x...x...','x.x...x.x.x...x.'], snare:['....x.......x...'], sd:1, hat:['xxxxxxxxxxxxxxxx'], v:.75, fill:.5},
   lullaby:{kick:['x...............'], snare:['................'], sd:6, hat:['................'], v:.35, r:.4, fill:0},
-  tropical:{kick:['x...x...x...x...'], snare:['...x..x....x..x.'], sd:7, hat:['..x...x...x...x.'], v:.75},
+  tropical:{kick:['x...x...x...x...'], snare:['...x..x....x..x.'], sd:6, hat:['..x...x...x...x.'], v:.75},
   gospel:{kick:['x.......x.......','x.....x.x.......'], snare:['....x.......x...'], sd:4, hat:['x.x.x.x.x.x.x.x.'], v:.6, r:.3},
 };
 const GENRES={
@@ -1218,7 +1335,7 @@ Object.keys(GENRES).forEach(k=>{
   b.onclick=()=>makeSong(k); genresEl.appendChild(b);
 });
 function markGenre(){ [...genresEl.children].forEach(b=>b.classList.toggle('on',!!songSpec&&songSpec.key===b.dataset.k)); }
-let seedName=null;
+let seedName=null, seeding=false;
 function makeSong(key){
   seedName=null; ensure(); stashCurrent(); stopAll(); songEnergy=1;
   const g=specOf(key); songSpec=g;
@@ -1226,7 +1343,7 @@ function makeSong(key){
   songProg=newProgression(g.progs); const n=lenBeats();
   TRACKS.forEach((t,i)=>{
     const R=ROLES[i];
-    Object.assign(t,R.pick(g[R.key]),{name:R.name,mute:false,events:[],auto:true}); if(!seedName) varySound(t,R.key); R.gen(t,songProg,n,g[R.key]);
+    Object.assign(t,R.pick(g[R.key]),{name:R.name,mute:false,events:[],auto:true}); if(!seeding) varySound(t,R.key); R.gen(t,songProg,n,g[R.key]);
     t.events.sort((a,b)=>a.beat-b.beat); applyTrack(t);
   });
   SEL=0; applyGlobal(); syncSong(); syncControls(); markGenre(); startClock();
@@ -1240,7 +1357,7 @@ function makeSeedSong(raw){
   let a=h>>>0; const prng=()=>{ a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; };
   try{ ensure(); }catch(_){}
   const keys=SEED_GENRES, real=Math.random; Math.random=prng; lastProgKey='';
-  try{ makeSong(keys[Math.floor(prng()*keys.length)]); } finally{ Math.random=real; }
+  seeding=true; try{ makeSong(keys[Math.floor(prng()*keys.length)]); } finally{ Math.random=real; seeding=false; }
   seedName=name; const btn=$('seedShare'); if(btn) btn.disabled=false;
   flash(name+'’s sound: '+(songSpec&&songSpec.label?songSpec.label+', ':'')+KEY_NAMES[G.root]+' '+(G.scale==='major'?'happy':'sad')+' at '+G.tempo+' bpm. Same name, same song, every time.');
   return true;
@@ -1400,7 +1517,7 @@ function fixOpen(t){   // close notes left open by an autosave taken mid-recordi
   t.events.sort((a,b)=>a.beat-b.beat);
 }
 const ENUM = { engine:['va','super','fm','ep','organ','pluck','vox'], wave:['sine','triangle','sawtooth','square'], ctype:['triad','7th','9th','sus','root'], style:['pad','strum','arp'], pattern:['up','down','updown','random'] };
-const NUM  = { decay:[.05,4], sustain:[0,1], fmr:[.5,14], fmi:[0,12], cutoff:[200,12000], res:[.1,16], attack:[.003,2], release:[.05,4], reverb:[0,1], delay:[0,.7], vol:[0,1], oct:[-1,1] };
+const NUM  = { decay:[.05,4], sustain:[0,1], fmr:[0,14], fmi:[0,12], cutoff:[200,12000], res:[.1,16], attack:[.003,2], release:[.05,4], reverb:[0,1], delay:[0,.7], vol:[0,1], oct:[-1,1] };
 const clampN = (v,[a,b],d)=>typeof v==='number'&&isFinite(v)?Math.min(b,Math.max(a,v)):d;
 function sanitize(s){   // never trust saved data or files: rebuild a clean snapshot from known fields only
   if(!s||typeof s!=='object'||!Array.isArray(s.tracks)) return null;
@@ -1434,7 +1551,7 @@ function load(){
 const LIB='chordsynth.songs';
 function libRead(){ try{ const o=JSON.parse(localStorage.getItem(LIB)||'{}'); return o&&typeof o==='object'?o:{}; }catch(e){ return {}; } }
 function libWrite(o){ try{ localStorage.setItem(LIB,JSON.stringify(o)); return true; }catch(e){ return false; } }
-const songMsg=m=>{ $('songStat').textContent=m; };
+const songMsg=m=>{ $('libStat').textContent=m; };
 /* ---- my sound presets ---- */
 function cleanSound(o){
   if(!o||typeof o!=='object') return null; const d=PRESETS['Warm Pad'], s={};
@@ -1661,7 +1778,7 @@ openSharedFromHash();
 /* sliding highlight for segmented controls */
 (function(){
   const place=sg=>{ const on=sg.querySelector('button.on'), th=sg.querySelector('.thumb'); if(!on||!th||!on.offsetWidth) return;
-    th.style.width=on.offsetWidth+'px'; th.style.transform='translateX('+on.offsetLeft+'px)'; };
+    th.style.width=on.offsetWidth+'px'; th.style.top=on.offsetTop+'px'; th.style.bottom='auto'; th.style.height=on.offsetHeight+'px'; th.style.transform='translateX('+on.offsetLeft+'px)'; };
   document.querySelectorAll('.seg').forEach(sg=>{
     const th=document.createElement('span'); th.className='thumb'; sg.prepend(th); place(sg);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{ place(sg); sg.classList.add('ready'); }));
@@ -1724,7 +1841,7 @@ openSharedFromHash();
 })();
 /* soft fade whenever a status message changes */
 (function(){
-  ['rstat','expStat','songStat','midiStat','presetStat','lockNote'].forEach(id=>{ const el=$(id); if(!el||!window.MutationObserver) return; let last=el.textContent;
+  ['rstat','expStat','songStat','libStat','midiStat','presetStat','lockNote'].forEach(id=>{ const el=$(id); if(!el||!window.MutationObserver) return; let last=el.textContent;
     new MutationObserver(()=>{ if(el.textContent===last) return; last=el.textContent; el.classList.remove('swap'); void el.offsetWidth; el.classList.add('swap'); }).observe(el,{childList:true,characterData:true,subtree:true}); });
 })();
 document.addEventListener('pointermove',e=>{ const p=e.target.closest&&e.target.closest('.panel'); if(p){ const r=p.getBoundingClientRect(); p.style.setProperty('--mx',(e.clientX-r.left)+'px'); p.style.setProperty('--my',(e.clientY-r.top)+'px'); } });

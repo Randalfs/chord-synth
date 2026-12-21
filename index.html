@@ -616,7 +616,7 @@ function buildGraph(c){   // same signal chain for live playback and offline exp
 try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
 let _unlocked=false;
 function unlockAudio(){
-  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  try{ const hd=document.getElementById('humDlg'); if(navigator.audioSession&&!(hd&&hd.open)) navigator.audioSession.type='playback'; }catch(e){}
   if(ctx&&ctx.state!=='running') ctx.resume().catch(()=>{});
   if(_unlocked) return; _unlocked=true;
   try{ // a silent <audio> clip moves iOS into "media playback", which ignores the ring/silent switch
@@ -2253,6 +2253,7 @@ const GS = (()=>{
     ensure(); $('humTrk').textContent='· '+t.name; phase='idle'; keep=null; frames=[];
     btns('<button class="btn big" id="humGo">● Start</button>'); $('humGo').onclick=start; st(''); dlg.showModal(); cancelAnimationFrame(raf); draw();
     try{
+      try{ if(navigator.audioSession) navigator.audioSession.type='play-and-record'; }catch(_){}   // iOS refuses the mic silently in 'playback' mode
       const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
       if(!dlg.open){ s.getTracks().forEach(x=>x.stop()); return; }
       if(stream) stream.getTracks().forEach(x=>x.stop()); stream=s;
@@ -2334,7 +2335,7 @@ const GS = (()=>{
   }
   function restore(){ const t=T(); if(backup){ t.events=backup; backup=null; renderLanes(); updateUI(); } if(t._humMuted){ t.mute=false; applyTrack(t); t._humMuted=false; } }
   function cancel(){ phase='idle'; restore(); keep=null; btns('<button class="btn big" id="humGo">● Start</button>'); $('humGo').onclick=start; st('Cancelled.'); }
-  function close(){ if(phase!=='done'||backup) restore(); phase='idle'; clearInterval(timer); cancelAnimationFrame(raf); try{ src&&src.disconnect(); }catch(e){} if(stream) stream.getTracks().forEach(x=>x.stop()); stream=an=src=null; if(dlg.open) dlg.close(); }
+  function close(){ if(phase!=='done'||backup) restore(); phase='idle'; clearInterval(timer); cancelAnimationFrame(raf); try{ src&&src.disconnect(); }catch(e){} if(stream) stream.getTracks().forEach(x=>x.stop()); stream=an=src=null; if(dlg.open) dlg.close(); try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(_){} }
   $('bHum').onclick=open; $('humClose').onclick=close; dlg.addEventListener('cancel',e=>{ e.preventDefault(); close(); });
   window._hum={pitchOf,degOf};
 })();

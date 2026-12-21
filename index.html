@@ -2207,7 +2207,7 @@ const GS = (()=>{
     if(sr>30000){ const n=d.length>>1; if(!dsBuf||dsBuf.length!==n) dsBuf=new Float32Array(n); // lowpass [.25 .5 .25] + decimate by 2: ~4x cheaper, same accuracy for 70-1000 Hz
       for(let i=0;i<n;i++){ const j=2*i; dsBuf[i]=.25*(j?d[j-1]:d[j])+.5*d[j]+.25*d[j+1]; } d=dsBuf; sr/=2; }
     let rms=0; for(let i=0;i<d.length;i++) rms+=d[i]*d[i]; rms=Math.sqrt(rms/d.length); if(rms<.008) return [0,0,rms];
-    const W=d.length>>1, minL=Math.floor(sr/1000), maxL=Math.min(Math.floor(sr/70),d.length-W-1), df=new Float32Array(maxL+2);
+    const W=d.length>>1, minL=Math.floor(sr/1000), maxL=Math.min(Math.floor(sr/55),d.length-W-1), df=new Float32Array(maxL+2);
     for(let l=1;l<=maxL+1&&l<d.length-W;l++){ let s=0; for(let i=0;i<W;i++){ const x=d[i]-d[i+l]; s+=x*x; } df[l]=s; }
     let run=0, best=-1, gl=-1; const c=new Float32Array(maxL+2); c[0]=1;
     for(let l=1;l<=maxL;l++){ run+=df[l]; c[l]=df[l]*l/(run||1); }   // normalise from lag 1, else short lags (high voices) are skewed
@@ -2217,6 +2217,9 @@ const GS = (()=>{
     return [sr/(best+Math.max(-1,Math.min(1,sh))), 1-b, rms];
   }
   const midiOf=hz=>69+12*Math.log2(hz/440);
+  function stepOf(m){ // octave-aware scale step (degree + 7 per octave), so higher hums stay higher
+    const sc=SCALES[G.scale], x=m-G.root, o=Math.floor(x/12), pc=x-o*12; let best=0, bo=o, bd=99;
+    sc.forEach((v,i)=>{ [[v,o],[v+12,o-1]].forEach(([vv,oo])=>{ const d=Math.abs(pc-vv); if(d<bd){ bd=d; best=i; bo=oo; } }); }); return bo*7+best; }
   function degOf(m){ // nearest scale degree (0-6) to this pitch, in the song's key
     const sc=SCALES[G.scale], pc=((m-G.root)%12+12)%12; let best=0, bd=99;
     sc.forEach((v,i)=>{ const d=Math.min(Math.abs(pc-v),12-Math.abs(pc-v)); if(d<bd){ bd=d; best=i; } }); return best;
@@ -2240,7 +2243,7 @@ const GS = (()=>{
   let sm=0, shown=null;
   function sample(){
     an.getFloatTimeDomainData(buf); const [hz,c,rms]=pitchOf(buf,ctx.sampleRate);
-    const m=hz>70&&hz<1000&&c>.75?midiOf(hz):0;
+    const m=hz>55&&hz<1000&&c>.7?midiOf(hz):0;
     if(m){ sm=sm&&Math.abs(m-sm)<2?sm+.35*(m-sm):m; if(shown==null||Math.abs(sm-shown)>.7) shown=Math.round(sm); } else sm=0;
     $('humNote').textContent=m?NOTES[((shown%12)+12)%12]:'–';
     const lat=(ctx.baseLatency||0)+(ctx.outputLatency||0)+.06;   // you hear the beat late and the mic hears you late
@@ -2259,7 +2262,7 @@ const GS = (()=>{
       if(stream) stream.getTracks().forEach(x=>x.stop()); stream=s;
       if(ctx.state!=='running') ctx.resume().catch(()=>{});
       src=ctx.createMediaStreamSource(stream); an=ctx.createAnalyser(); an.fftSize=2048; buf=new Float32Array(an.fftSize);
-      const hp1=ctx.createBiquadFilter(), hp2=ctx.createBiquadFilter(); [hp1,hp2].forEach(f=>{ f.type='highpass'; f.frequency.value=80; f.Q.value=.707; }); // kill 50/60 Hz mains hum + rumble
+      const hp1=ctx.createBiquadFilter(), hp2=ctx.createBiquadFilter(); [hp1,hp2].forEach(f=>{ f.type='highpass'; f.frequency.value=55; f.Q.value=.707; }); // kill 50/60 Hz mains hum + rumble
       src.connect(hp1); hp1.connect(hp2); hp2.connect(an);
       clearInterval(timer); timer=setInterval(sample,20); st('Hum "doo doo" on one note at a time: you should see dots move. Press Start, hum after the 4 clicks, and don\'t worry about timing, it gets snapped to the beat.');
     }catch(e){ const framed=window.top!==window.self;
@@ -2308,7 +2311,7 @@ const GS = (()=>{
     const wt=sm.map((m,i)=>{ if(!m) return 0; const p=sm[i-3]||m, q=sm[i+3]||m; return 1/(1+4*Math.abs(q-p)); });
     for(let i=0;i<sl;i++){ const a=i/2, b=a+.5, idx=[]; frames.forEach((x,j)=>{ if(x.b>=a&&x.b<b) idx.push(j); }); const vi=idx.filter(j=>sm[j]);
       if(idx.length&&vi.length>=3&&vi.length/idx.length>=.3){ const ps=vi.map(j=>[sm[j],wt[j]]).sort((p,q)=>p[0]-q[0]); let half=ps.reduce((s,p)=>s+p[1],0)/2, m=ps[0][0]; for(const p of ps){ half-=p[1]; m=p[0]; if(half<=0) break; }
-        slots.push({m,deg:degOf(m-off),on:false,r:Math.max(...idx.map(j=>frames[j].rms))}); } else slots.push(null); }
+        slots.push({m,deg:stepOf(m-off),on:false,r:Math.max(...idx.map(j=>frames[j].rms))}); } else slots.push(null); }
     let pk=0, lo=1e9, dip=false; for(const x of frames){ // loudness valley then voiced recovery = new attack ("doo doo doo")
       if(!dip&&pk>.012&&x.rms<pk*.45){ dip=true; lo=x.rms; }
       if(dip){ lo=Math.min(lo,x.rms); if(x.m&&x.rms>lo*2&&x.rms>pk*.6){ const i=Math.round(x.b*2); if(slots[i]) slots[i].on=true; dip=false; pk=x.rms; } continue; }
@@ -2316,11 +2319,13 @@ const GS = (()=>{
     for(let i=1;i<sl;i++){ const p=slots[i-1], s=slots[i]; if(s&&p&&s.deg===p.deg&&s.r>p.r*1.8) s.on=true; } // re-attack on the same note
     { // forgiving: a held note that wobbles (drifts a step or two without a new attack) is ONE note at its steadiest pitch
       let i=0; while(i<sl){ if(!slots[i]){ i++; continue; } let j=i+1; while(j<sl&&slots[j]&&!slots[j].on&&Math.abs(slots[j].m-slots[i].m)<=2.6) j++;
-        if(j-i>1){ const ms=slots.slice(i,j).map(x=>x.m).sort((p,q)=>p-q), m=ms[Math.floor(ms.length/2)], d=degOf(m-off); for(let k=i;k<j;k++){ slots[k].m=m; slots[k].deg=d; } }
+        if(j-i>1){ const ms=slots.slice(i,j).map(x=>x.m).sort((p,q)=>p-q), m=ms[Math.floor(ms.length/2)], d=stepOf(m-off); for(let k=i;k<j;k++){ slots[k].m=m; slots[k].deg=d; } }
         i=j; } }
     keep=[]; for(let i=0;i<sl;i++){ const s=slots[i]; if(!s) continue; const prev=keep[keep.length-1];
       if(prev&&prev[2]===i/2&&prev[0]===s.deg&&!s.on){ prev[2]=(i+1)/2; } else keep.push([s.deg,i/2,(i+1)/2,s.m]); }
-    keep=keep.filter(k=>k[2]-k[1]>=.5||keep.length<3);
+    keep=keep.filter(k=>k[2]-k[1]>=.25||keep.length<3);
+    if(keep.length){ const st=keep.map(k=>k[0]), lo=Math.min(...st), hi=Math.max(...st), base=hi-lo<=6?lo:Math.round((lo+hi)/2)-3;
+      keep.forEach(k=>{ let d=k[0]-base; while(d>6) d-=7; while(d<0) d+=7; k[0]=d; }); }
     if(!keep.length){ st("Didn't catch any notes. Try a bit louder, closer to the mic."); btns('<button class="btn big" id="humGo">● Try again</button>'); $('humGo').onclick=()=>{ restore(); start(); }; return; }
     t.events=[]; keep.forEach(([deg,a,b])=>{ t.events.push({beat:a,type:'down',deg,cycle:-1},{beat:Math.min(n-.01,b-.02),type:'up',deg,cycle:-1}); });
     t.events.sort((p,q)=>p.beat-q.beat); t.auto=false;

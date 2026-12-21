@@ -2104,9 +2104,9 @@ const GS = (()=>{
   function stopPrev(){ if(src){ try{ src.pause(); }catch(e){} src=null; $('songPrev').textContent='▶ Preview'; } }
   $('songLen').querySelectorAll('button').forEach(b=>b.onclick=()=>{ secs=+b.dataset.v; $('songLen').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b)); stopPrev(); });
   $('songPrev').onclick=async()=>{ if(src){ stopPrev(); return; } try{ const r=await audio(); if(clock.state!=='idle') stopAll(); src=new Audio(URL.createObjectURL(wavOf(r))); src.play(); $('songPrev').textContent='■ Stop'; st('Playing "'+title()+'"'); src.onended=stopPrev; }catch(e){ st('Could not make the song: '+e.message); } };
-  $('songSave').onclick=async()=>{ try{ const r=await audio(), parts=await mp3Of(r), tag=id3({title:title(),artist:artist(),album:'Made with Chord Synth',genre:gLabel(genre)||'Electronic',year:String(new Date().getFullYear())},await coverJpg());
+  $('songSave').onclick=async()=>{ try{ const r=await audio(), parts=await mp3Of(r), tag=id3({title:title(),artist:artist(),album:title(),genre:gLabel(genre)||'Electronic',year:String(new Date().getFullYear())},await coverJpg());
       const b=new Blob([tag,...parts],{type:'audio/mpeg'}); saveBlob(b,slug()+'.mp3'); st('Saved '+slug()+'.mp3 ✓ ('+(b.size/1048576).toFixed(1)+' MB, name and cover inside)'); }catch(e){ st('Could not make the MP3: '+e.message); } };
-  async function taggedWav(r){ const w=new Uint8Array(await wavOf(r).arrayBuffer()), tag=new Uint8Array(await new Blob([id3({title:title(),artist:artist(),album:'Made with Chord Synth',genre:gLabel(genre)||'Electronic',year:String(new Date().getFullYear())},await coverJpg())]).arrayBuffer());
+  async function taggedWav(r){ const w=new Uint8Array(await wavOf(r).arrayBuffer()), tag=new Uint8Array(await new Blob([id3({title:title(),artist:artist(),album:title(),genre:gLabel(genre)||'Electronic',year:String(new Date().getFullYear())},await coverJpg())]).arrayBuffer());
     const pad=tag.length&1, out=new Uint8Array(w.length+8+tag.length+pad); out.set(w); const dv=new DataView(out.buffer);
     out.set([105,100,51,32],w.length); dv.setUint32(w.length+4,tag.length,true); out.set(tag,w.length+8); dv.setUint32(4,out.length-8,true);
     return new Blob([out],{type:'audio/wav'}); }

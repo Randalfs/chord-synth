@@ -2132,45 +2132,50 @@ const GS = (()=>{
   let current=null;   // {recipe, variants:{name:events}} for the song now loaded
   // the essence of the user's song: key, the chord on each bar, and the melody notes. Genres restyle around it.
   function essence(){ const L=lenBeats(), downs=t=>t.events.filter(e=>e.type==='down').sort((a,b)=>a.beat-b.beat);
-    const src=[TRACKS[0],TRACKS[2],TRACKS[1]].find(t=>downs(t).length); let prog=null;
-    if(src){ const dn=downs(src); prog=[0,1,2,3].map(b=>{ const at=(b*4)%L+.26; let d=null; dn.forEach(e=>{ if(e.beat<=at) d=e.deg; }); return d==null?dn[0].deg:d; }); }
-    const mt=TRACKS[3], ev=mt.events.slice().sort((a,b)=>a.beat-b.beat), one=[]; ev.forEach((e,i)=>{ if(e.type!=='down') return; const up=ev.slice(i+1).find(x=>x.type==='up'&&x.deg===e.deg); one.push([e.deg,e.beat,up?up.beat:L]); });
-    const mel=[]; if(one.length) for(let k=0;k*L<16;k++) one.forEach(([d,a,b])=>{ if(a+k*L<16) mel.push([d,a+k*L,Math.min(16,b+k*L)]); });
-    let ch=null; if(src){ ch=[]; const dn=downs(src); for(let k=0;k*L<16;k++) dn.forEach(e=>{ const b=Math.round((e.beat+k*L)*2)/2; if(b<16&&(!ch.length||ch[ch.length-1][1]!==e.deg)) ch.push([b,e.deg]); }); if(ch.length) ch[0][0]=0; }   // every chord change, on a half-beat grid
-    return {root:G.root,scale:G.scale,prog,ch,mel:mel.length?mel:null,snap:JSON.parse(JSON.stringify(snapshot()))}; }
+    const src=[TRACKS[0],TRACKS[2],TRACKS[1]].find(t=>downs(t).length); let ch=null;
+    if(src){ ch=[]; downs(src).forEach(e=>{ const b=Math.round(e.beat*2)/2; if(b<L&&(!ch.length||ch[ch.length-1][1]!==e.deg)) ch.push([b,e.deg]); }); if(ch.length) ch[0][0]=0; else ch=null; }   // every chord change, on a half-beat grid
+    const ev=TRACKS[3].events.slice().sort((a,b)=>a.beat-b.beat), mel=[]; ev.forEach((e,i)=>{ if(e.type!=='down') return; const up=ev.slice(i+1).find(x=>x.type==='up'&&x.deg===e.deg); mel.push([e.deg,e.beat,up?up.beat:L]); });
+    const snd={}; [0,1,3].forEach(i=>{ const t=TRACKS[i]; if(t.events.length&&!t.mute){ const o={}; TRK_KEYS.forEach(k=>o[k]=t[k]); snd[i]=o; } });   // your own instruments stay with the tune
+    return {L,tempo:G.tempo,root:G.root,scale:G.scale,ch,mel:mel.length?mel:null,snd,snap:JSON.parse(JSON.stringify(snapshot()))}; }
   function restore(){ const c=active(); if(!c||!c.ess) return false; const sn=sanitize(c.ess.snap); if(!sn) return false; applySnapshot(sn); current=null; return true; }
   function build(R){
     const prev=active(), ess=prev&&prev.ess?prev.ess:essence();
     ensure(); if(!(prev&&prev.ess)) stashCurrent(); stopAll(); seedName=null;
     const moods=(R.moods||['minor']).filter(m=>R.progs&&R.progs[m]&&R.progs[m].length); const mood=pick(moods.length?moods:['minor'],'minor');
-    const prog=(ess.prog||pick((R.progs||{})[mood],null)||[0,5,3,4]).map(d=>((d%7)+7)%7).slice(0,4); while(prog.length<4) prog.push(prog[prog.length-1]||0);
+    const rprog=(pick((R.progs||{})[mood],null)||[0,5,3,4]).map(d=>((d%7)+7)%7).slice(0,4); while(rprog.length<4) rprog.push(rprog[rprog.length-1]||0);
     const tmin=(R.tempo||[110])[0], tmax=(R.tempo||[])[1]||tmin;
-    G.scale=ess.prog||ess.mel?ess.scale:mood; G.root=ess.prog||ess.mel?ess.root:Math.floor(Math.random()*12); G.tempo=Math.round(tmin+Math.random()*(tmax-tmin)); G.bars=4;
-    const n=16, S=R.sounds||{};
-    const ch=ess.ch&&ess.ch.length?ess.ch:prog.map((d,b)=>[b*4,d]), chAt=x=>{ let d=ch[0][1]; ch.forEach(([b,dg])=>{ if(b<=x+.01) d=dg; }); return d; };
+    const keep=!!(ess.ch||ess.mel); let f=1, tempo=Math.round(tmin+Math.random()*(tmax-tmin));
+    // your tune keeps its real speed: play it half-time or double-time when the genre's tempo is far from yours, and pick the genre tempo closest to it
+    if(keep){ let best=1e9; [1,2,.5].forEach(x=>{ if(ess.L*x>32||ess.L*x<4) return; const want=ess.tempo*x, tp=Math.max(tmin,Math.min(tmax,want)), cost=Math.abs(Math.log(tp/want))+(x===1?0:.1); if(cost<best){ best=cost; f=x; tempo=Math.round(tp); } }); }
+    const Le=ess.L*f, NB=keep&&Le>16?8:4, n=NB*4, S=R.sounds||{};
+    G.scale=keep?ess.scale:mood; G.root=keep?ess.root:Math.floor(Math.random()*12); G.tempo=tempo; G.bars=NB;
+    const tile=(arr,fn)=>{ const out=[]; for(let k=0;k*Le<n;k++) arr.forEach(x=>{ const y=fn(x,k*Le); if(y) out.push(y); }); return out; };
+    const ch=ess.ch&&ess.ch.length?tile(ess.ch,([b,d],o)=>b*f+o<n?[b*f+o,d]:null):Array.from({length:NB},(_,b)=>[b*4,rprog[b%4]]), mel=ess.mel?tile(ess.mel,([d,a,e],o)=>a*f+o<n?[d,a*f+o,Math.min(n,e*f+o)]:null):null, U=ess.snd||{}, chAt=x=>{ let d=ch[0][1]; ch.forEach(([b,dg])=>{ if(b<=x+.01) d=dg; }); return d; };
     const held=(t,a,e)=>{ const cuts=[a,...ch.map(c=>c[0]).filter(b=>b>a+.05&&b<e-.05),e]; for(let i=0;i<cuts.length-1;i++) note(t,chAt(cuts[i]),cuts[i],cuts[i+1],n); };   // a held chord follows every change underneath it
+    const prog=Array.from({length:NB},(_,b)=>chAt(b*4));
     const set=(i,o)=>{ const t=TRACKS[i]; Object.assign(t,o,{mute:false,events:[],auto:true}); return t; };
     // pads
-    { const p=S.pad||{}, pr=PRESETS[okPreset(pick(p.presets))||'Warm Pad'], t=set(0,{...pr,name:'Pads',ctype:ENUM.ctype.includes(p.chord)?p.chord:'triad',style:'pad',oct:Math.max(-1,Math.min(1,p.oct|0)),vol:.7});
-      for(let b=0;b<4;b++) notesOf(bar(p.rhythm||['x---------------'],b)).forEach(([a,e])=>held(t,b*4+a/4,b*4+e/4)); }
+    { const p=S.pad||{}, pr=PRESETS[okPreset(pick(p.presets))||'Warm Pad'], u=U[0], t=set(0,u?{...u,name:'Pads',style:u.style==='arp'?'pad':u.style,vol:.7}:{...pr,name:'Pads',ctype:ENUM.ctype.includes(p.chord)?p.chord:'triad',style:'pad',oct:Math.max(-1,Math.min(1,p.oct|0)),vol:.7});
+      if(u&&u.attack>.15) for(let b=0;b<NB;b++) held(t,b*4,b*4+4);   // a slow, swelling sound cannot play short stabs: hold the chords
+      else for(let b=0;b<NB;b++) notesOf(bar(p.rhythm||['x---------------'],b)).forEach(([a,e])=>held(t,b*4+a/4,b*4+e/4)); }
     // arp
-    { const p=S.arp||{}, pr=PRESETS[okPreset(pick(p.presets))||'Pluck'], t=set(1,{...pr,name:'Arpeggio',ctype:ENUM.ctype.includes(p.chord)?p.chord:'triad',style:'arp',pattern:ENUM.pattern.includes(p.pattern)?p.pattern:'up',oct:Math.max(-1,Math.min(1,p.oct==null?1:p.oct|0)),vol:.5});
-      if(p.rate!=='off') for(let b=0;b<4;b++) held(t,b*4,b*4+4); t._off=p.rate==='off'; }
+    { const p=S.arp||{}, pr=PRESETS[okPreset(pick(p.presets))||'Pluck'], u=U[1], t=set(1,u?{...u,name:'Arpeggio',vol:.5}:{...pr,name:'Arpeggio',ctype:ENUM.ctype.includes(p.chord)?p.chord:'triad',style:'arp',pattern:ENUM.pattern.includes(p.pattern)?p.pattern:'up',oct:Math.max(-1,Math.min(1,p.oct==null?1:p.oct|0)),vol:.5});
+      if(u||p.rate!=='off') for(let b=0;b<NB;b++) held(t,b*4,b*4+4); t._off=!u&&p.rate==='off'; }
     // bass
     { const p=S.bass||{}, t=set(2,{...ENGINE_DEF,name:'Bass',wave:ENUM.wave.includes(p.wave)?p.wave:'sawtooth',cutoff:Math.max(200,Math.min(3000,p.cutoff||700)),res:1.5,attack:.005,release:Math.max(.05,Math.min(2.5,p.release||.25)),reverb:.05,delay:0,ctype:'root',style:'pad',oct:-1,vol:.95});
-      for(let b=0;b<4;b++) notesOf(bar(p.rhythm||['x...x...x...x...'],b)).forEach(([a,e,c])=>note(t,c==='5'?(chAt(b*4+a/4)+4)%7:chAt(b*4+a/4),b*4+a/4,b*4+e/4,n)); }
+      for(let b=0;b<NB;b++) notesOf(bar(p.rhythm||['x...x...x...x...'],b)).forEach(([a,e,c])=>note(t,c==='5'?(chAt(b*4+a/4)+4)%7:chAt(b*4+a/4),b*4+a/4,b*4+e/4,n)); }
     // melody: chord tones on strong steps, steps or leaps between
-    { const p=S.mel||{}, pr=PRESETS[okPreset(pick(p.presets))||'Soft Lead'], t=set(3,{...pr,name:'Melody',ctype:'root',style:'pad',oct:Math.max(-1,Math.min(1,p.oct==null?1:p.oct|0)),vol:.55});
-      if(ess.mel) ess.mel.forEach(([dg,a,e])=>note(t,dg,a,e,n));
+    { const p=S.mel||{}, pr=PRESETS[okPreset(pick(p.presets))||'Soft Lead'], u=U[3], t=set(3,u?{...u,name:'Melody',vol:.75}:{...pr,name:'Melody',ctype:'root',style:'pad',oct:Math.max(-1,Math.min(1,p.oct==null?1:p.oct|0)),vol:.55});
+      if(mel) mel.forEach(([dg,a,e])=>note(t,dg,a,e,n));
       let d=prog[0]+[0,2,4][Math.floor(Math.random()*3)]; const lp=Math.max(0,Math.min(1,p.leaps==null?.3:p.leaps));
-      if(!ess.mel) for(let b=0;b<4;b++) notesOf(bar(p.rhythm||['x...x...x...x...'],b)).forEach(([a,e])=>{
+      if(!mel) for(let b=0;b<NB;b++) notesOf(bar(p.rhythm||['x...x...x...x...'],b)).forEach(([a,e])=>{
         const tones=[prog[b],prog[b]+2,prog[b]+4]; if(a%8===0) d=tones.reduce((x,y)=>Math.abs(((y-d)%7+7)%7)<Math.abs(((x-d)%7+7)%7)?y:x);
         else d+=Math.random()<lp?pick([-3,-2,2,3]):pick([-1,1,1,-1,0]);
         note(t,((d%7)+7)%7,b*4+a/4,b*4+e/4,n); }); }
     // drums: every named variant becomes its own event list; the track shows the main one
     const variants={}, dt=TRACKS[4];
     Object.entries(R.drums||{}).forEach(([name,v])=>{ const ev={events:[]};
-      for(let b=0;b<4;b++) Object.entries(DR).forEach(([k,deg])=>{ const str=bar(v&&v[k],b); if(!str) return; const L=str.length>=32?32:16, step=4/L;
+      for(let b=0;b<NB;b++) Object.entries(DR).forEach(([k,deg])=>{ const str=bar(v&&v[k],b); if(!str) return; const L=str.length>=32?32:16, step=4/L;
         for(let i=0;i<L;i++) if(str[i]==='x') note(ev,deg,b*4+i*step,b*4+i*step+Math.min(.1,step*.8),n); });
       ev.events.sort((a,b)=>a.beat-b.beat); variants[name]=ev.events; });
     const main=variants.full||variants.main||variants.drop||Object.values(variants)[0]||[];
@@ -2186,8 +2191,8 @@ const GS = (()=>{
 
   async function render(st){
     const cur=active(); if(!cur) return null;
-    const R=cur.R, bs=60/G.tempo, sr=44100, L=Math.round(16*bs*sr), secs=(R.sections||[]).filter(x=>x&&x.bars>0);
-    const loopsOf=s=>Math.max(1,Math.round(s.bars/4)), total=secs.reduce((a,s)=>a+loopsOf(s),0), len=total*L+Math.round(4*sr);
+    const R=cur.R, bs=60/G.tempo, sr=44100, L=Math.round(lenBeats()*bs*sr), secs=(R.sections||[]).filter(x=>x&&x.bars>0);
+    const loopsOf=s=>Math.max(1,Math.round(s.bars/G.bars)), hook=!!(cur.ess&&cur.ess.mel), total=secs.reduce((a,s)=>a+loopsOf(s),0), len=total*L+Math.round(4*sr);
     const sw=Math.max(0,Math.min(.3,R.swing||0)), swing=evs=>evs.map(e=>{ const q=e.beat*4, r=Math.round(q); return Math.abs(q-r)<1e-3&&r%2===1?{...e,beat:e.beat+sw*.25}:e; });
     const saved=TRACKS.map(t=>t.events);
     async function stem(i,evs){ TRACKS[i].events=swing(evs); try{ return await renderMix(1,i); } finally{ TRACKS[i].events=saved[i]; } }
@@ -2195,7 +2200,7 @@ const GS = (()=>{
     const add=(dst,buf,o,g)=>{ for(let c=0;c<2;c++){ const s=buf.getChannelData(Math.min(c,buf.numberOfChannels-1)), d=dst[c]; for(let j=0;j<s.length&&o+j<len;j++) d[o+j]+=s[j]*g; } };
     // synth stems, laid out per section level
     for(let i=0;i<4;i++){ if(TRACKS[i].mute||!saved[i].length||(i===1&&TRACKS[1]._off)) continue; st&&st('Building the '+R.label+' track… '+(i+1)+'/5');
-      const b=await stem(i,saved[i]); let k=0; for(const s of secs){ const lv=Math.max(0,Math.min(1,+s[TR[i]]||0)); for(let r=0;r<loopsOf(s);r++,k++) if(lv) add(syn,b,k*L,lv); } await new Promise(z=>setTimeout(z,0)); }
+      const b=await stem(i,saved[i]); let k=0; for(const s of secs){ const lv=Math.max(i===3&&hook?.7:0,Math.min(1,+s[TR[i]]||0)); for(let r=0;r<loopsOf(s);r++,k++) if(lv) add(syn,b,k*L,lv); } await new Promise(z=>setTimeout(z,0)); }
     // drum variants
     st&&st('Building the '+R.label+' track… 5/5'); const dcache={}, kicks=[]; let k=0;
     for(const s of secs){ const v=cur.variants[s.drums]; for(let r=0;r<loopsOf(s);r++,k++){ if(!v||!v.length||TRACKS[4].mute) continue;

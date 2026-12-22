@@ -434,11 +434,12 @@
     <dialog id="humDlg">
       <h3>Hum a tune <span id="humTrk" style="color:var(--mute);font-weight:500"></span></h3>
       <p class="rtsub" id="humSub">Hum or sing along with the loop. It turns your voice into notes in the song's key, snapped to the beat.</p>
-      <div class="humMeter"><div id="humNote">–</div><canvas id="humCv" width="800" height="120"></canvas></div>
+      <div class="humMeter"><div id="humNote">–</div><canvas id="humCv" width="800" height="120" style="touch-action:none"></canvas></div>
+      <div id="humEdit" style="display:none;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 8px"><button class="btn" id="humUp">▲ Higher</button><button class="btn" id="humDn">▼ Lower</button><button class="btn" id="humJoin">Join next</button><button class="btn" id="humDel">✕ Delete</button></div>
       <div id="humStat" class="rtsub" style="min-height:18px;text-align:center"></div>
       <div class="rtbig" id="humBtns"><button class="btn big" id="humGo">● Start</button></div>
       <p class="rtsub" style="font-size:12px;margin:10px 0 0">Tip: headphones help, and "doo doo doo" works better than "mmm".</p>
-      <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="humClose">Close</button></div>
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px"><button class="btn" id="humSave" disabled title="Saves your voice and what the tool heard in one file, so the tool can be fixed against your real voice">⬇ Save this take</button><button class="btn" id="humClose">Close</button></div>
     </dialog>
     <dialog id="rtDlg">
       <h3>Make it your ringtone</h3>
@@ -1054,10 +1055,11 @@ function renderLanes(){   // lanes are built once and updated in place, so hover
     const grew=blocks.length!==L.count; L.sig=sig; L.count=blocks.length;
     L.tl.style.setProperty('--bars',G.bars); L.tl.style.setProperty('--beats',n);
     [...L.tl.children].forEach(c=>{ if(c!==L.ph) c.remove(); });
+    const dLo=Math.min(0,...blocks.map(x=>x[0])), dHi=Math.max(6,...blocks.map(x=>x[0])), rows=dHi-dLo+1;   // hummed tunes can reach above and below the 7 pads
     blocks.forEach(([deg,s,e,label])=>{
       const b=document.createElement('div'); b.className='blk'+(grew?' new':'');
       b.style.left=(s/n*100)+'%'; b.style.width=Math.max((e-s)/n*100,.8)+'%';
-      b.style.top=((6-deg)/7*100)+'%'; b.style.height='13%'; b.textContent=label;
+      b.style.top=((dHi-deg)/rows*100)+'%'; b.style.height=(91/rows)+'%'; b.textContent=label;
       L.tl.insertBefore(b,L.ph);
     });
     if(!t.events.length){ const m=document.createElement('div'); m.className='empty'; m.textContent='your loop will appear here'; L.tl.insertBefore(m,L.ph); }
@@ -1555,7 +1557,7 @@ function sanitize(s){   // never trust saved data or files: rebuild a clean snap
     for(const k of Object.keys(NUM)) t[k]=clampN(o[k],NUM[k],d[k]);
     t.oct=Math.round(t.oct);
     t.events=(Array.isArray(o.events)?o.events:[]).slice(0,2000)
-      .filter(e=>e&&(e.type==='down'||e.type==='up')&&Number.isInteger(e.deg)&&e.deg>=0&&e.deg<7&&typeof e.beat==='number'&&isFinite(e.beat)&&e.beat>=0&&e.beat<n)
+      .filter(e=>e&&(e.type==='down'||e.type==='up')&&Number.isInteger(e.deg)&&e.deg>=-7&&e.deg<14&&typeof e.beat==='number'&&isFinite(e.beat)&&e.beat>=0&&e.beat<n)
       .map(e=>({beat:e.beat,type:e.type,deg:e.deg,cycle:-1}));
     return t;
   });
@@ -2399,7 +2401,7 @@ const GS = (()=>{
   const midiOf=hz=>69+12*Math.log2(hz/440);
   function stepOf(m){ // octave-aware scale step (degree + 7 per octave), so higher hums stay higher
     const sc=SCALES[G.scale], x=m-G.root, o=Math.floor(x/12), pc=x-o*12; let best=0, bo=o, bd=99;
-    sc.forEach((v,i)=>{ [[v,o],[v+12,o-1]].forEach(([vv,oo])=>{ const d=Math.abs(pc-vv); if(d<bd){ bd=d; best=i; bo=oo; } }); }); return bo*7+best; }
+    sc.forEach((v,i)=>{ [[v,o],[v+12,o+1]].forEach(([vv,oo])=>{ const d=Math.abs(pc-vv); if(d<bd){ bd=d; best=i; bo=oo; } }); }); return bo*7+best; }
   function degOf(m){ // nearest scale degree (0-6) to this pitch, in the song's key
     const sc=SCALES[G.scale], pc=((m-G.root)%12+12)%12; let best=0, bd=99;
     sc.forEach((v,i)=>{ const d=Math.min(Math.abs(pc-v),12-Math.abs(pc-v)); if(d<bd){ bd=d; best=i; } }); return best;
@@ -2416,7 +2418,7 @@ const GS = (()=>{
     cx.fillStyle=col;
     fr.forEach((f,i)=>{ if(!f.m) return; const x=phase==='rec'||phase==='done'?f.b/n*W:i/120*W, y=H-(f.m-lo)/(hi-lo)*H; cx.globalAlpha=.35+.65*f.c; cx.fillRect(x-1.5,y-1.5,3,3); });
     cx.globalAlpha=1;
-    if(keep){ cx.fillStyle=col; keep.forEach(([deg,a,b,m])=>{ const y=H-(m-lo)/(hi-lo)*H; cx.beginPath(); cx.roundRect(a/n*W+1,y-5,Math.max(4,(b-a)/n*W-2),10,5); cx.fill(); }); }
+    if(keep){ keep.forEach(([deg,a,b,m],i)=>{ const y=H-(m-lo)/(hi-lo)*H; cx.fillStyle=col; cx.beginPath(); cx.roundRect(a/n*W+1,y-6,Math.max(4,(b-a)/n*W-2),12,5); cx.fill(); if(i===selI){ cx.strokeStyle='#fff'; cx.lineWidth=3; cx.stroke(); } }); }
     if(phase==='wait'){ const cd=/(\d)$/.exec($('humStat').textContent); if(cd){ cx.fillStyle='#fff'; cx.globalAlpha=.85; cx.font='600 72px system-ui,-apple-system,sans-serif'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(cd[1],W/2,H/2); cx.globalAlpha=1; cx.textAlign='start'; cx.textBaseline='alphabetic'; } }
     raf=requestAnimationFrame(draw);
   }
@@ -2458,11 +2460,11 @@ const GS = (()=>{
   function start(){
     if(!an){ st('No mic access yet.'); return; }
     if(ctx.state!=='running') ctx.resume().catch(()=>{});
-    const t=hT=T(); n=lenBeats(); backup=t.events.slice(); keep=null;
+    const t=hT=T(); n=lenBeats(); backup=t.events.slice(); keep=null; selI=-1; editBar();
     if(!t.mute){ t.mute=true; applyTrack(t); t._humMuted=true; }
     const others=TRACKS.some(o=>o!==t&&!o.mute&&o.events.length);
     btns('<button class="btn" id="humStop">Cancel</button>'); $('humStop').onclick=cancel;
-    const go=()=>{ phase='rec'; frames=[]; recStart=nowBeats(); if(clock.state==='run'&&others){ const top=Math.round(recStart/n)*n; if(Math.abs(recStart-top)<1) recStart=top; } st('Recording… hum now!'); const end=()=>{ if(phase!=='rec') return; if(nowBeats()-recStart>=n) finish(); else setTimeout(end,30); }; end(); };
+    const go=()=>{ phase='rec'; frames=[]; recOn(); recStart=nowBeats(); if(clock.state==='run'&&others){ const top=Math.round(recStart/n)*n; if(Math.abs(recStart-top)<1) recStart=top; } st('Recording… hum now!'); const end=()=>{ if(phase!=='rec') return; if(nowBeats()-recStart>=n) finish(); else setTimeout(end,30); }; end(); };
     if(clock.state==='run'&&others){ // wait for the top of the loop, counting the last 4 beats
       phase='wait'; let prevLeft=1e9; const tick=()=>{ if(phase!=='wait') return; const tb=nowBeats(), left=n-(tb%n);
         if(left<=.02||left>prevLeft){ go(); return; } prevLeft=left; st(left<=4?'Get ready… '+Math.ceil(left):'Starts at the top of the loop…'); setTimeout(tick,15); }; tick();
@@ -2473,6 +2475,7 @@ const GS = (()=>{
   }
   function finish(){
     phase='done'; const t=T(), sl=n*2, slots=[];   // 8th-note grid
+    take={v:1,ua:navigator.userAgent,root:G.root,scale:G.scale,tempo:G.tempo,beats:n,sr:ctx.sampleRate,lat:(ctx.baseLatency||0)+(ctx.outputLatency||0),frames:frames.map(f=>[+f.b.toFixed(3),+(+f.m).toFixed(2),+f.c.toFixed(2),+f.rms.toFixed(4)]),heard:null,blob:null}; recOff(take); $('humSave').disabled=false;
     { // speaker bleed: frames not clearly louder than the backing floor (quiet 20% of the take) are not voice
       const r=frames.map(f=>f.rms).sort((p,q)=>p-q), q=p=>r[Math.min(r.length-1,Math.floor(p*r.length))]||0;
       const thr=Math.min(q(.2)*2.2,q(.9)*.5); frames.forEach(f=>{ if(f.m&&f.rms<thr) f.m=0; }); }
@@ -2504,25 +2507,47 @@ const GS = (()=>{
     keep=[]; for(let i=0;i<sl;i++){ const s=slots[i]; if(!s) continue; const prev=keep[keep.length-1];
       if(prev&&prev[2]===i/2&&prev[0]===s.deg&&!s.on){ prev[2]=(i+1)/2; } else keep.push([s.deg,i/2,(i+1)/2,s.m]); }
     keep=keep.filter(k=>k[2]-k[1]>=.25||keep.length<3);
-    if(keep.length){ const st=keep.map(k=>k[0]), lo=Math.min(...st), hi=Math.max(...st), base=hi-lo<=6?lo:Math.round((lo+hi)/2)-3;
-      keep.forEach(k=>{ let d=k[0]-base; while(d>6) d-=7; while(d<0) d+=7; k[0]=d; }); }
-    if(!keep.length){ st("Didn't catch any notes. Try a bit louder, closer to the mic."); btns('<button class="btn big" id="humGo">● Try again</button>'); $('humGo').onclick=()=>{ restore(); start(); }; return; }
-    t.events=[]; keep.forEach(([deg,a,b])=>{ t.events.push({beat:a,type:'down',deg,cycle:-1},{beat:Math.min(n-.01,b-.02),type:'up',deg,cycle:-1}); });
-    t.events.sort((p,q)=>p.beat-q.beat); t.auto=false;
+    if(keep.length){ // keep every note's real name and the tune's shape: only move the whole tune by full octaves so it sits in this track's range (two octaves wide)
+      const st=keep.map(k=>k[0]), mid=(Math.min(...st)+Math.max(...st))/2, base=7*Math.round((mid-3)/7);
+      keep.forEach(k=>{ let d=k[0]-base; while(d>13) d-=7; while(d<-7) d+=7; k[0]=d; }); }
+    take.heard=keep.map(k=>[k[0],k[1],k[2],+k[3].toFixed(2)]); selI=-1;
+    if(!keep.length){ editBar(); st("Didn't catch any notes. Try a bit louder, closer to the mic."); btns('<button class="btn big" id="humGo">● Try again</button>'); $('humGo').onclick=()=>{ restore(); start(); }; return; }
+    writeNotes(t); t.auto=false;
     if(t._humMuted){ t.mute=false; applyTrack(t); t._humMuted=false; }
     renderLanes(); updateUI(); if(clock.state!=='run') startClock();
-    st(keep.length+' notes: '+keep.map(k=>chordName(t,k[0])).join(' ')+'. Playing it back now.');
+    st(keep.length+' notes: '+keep.map(k=>chordName(t,k[0])).join(' ')+'. Playing it back. Wrong note? Tap it, then fix it.'); editBar();
     const prevTake=dlg._lastTake; dlg._lastTake=t.events.slice();
     btns('<button class="btn" id="humRe">↺ Try again</button>'+(prevTake?'<button class="btn" id="humPrev">◀ Previous take</button>':'')+'<button class="btn big" id="humKeep">✓ Keep it</button>');
     if(prevTake) $('humPrev').onclick=()=>{ t.events=prevTake.slice(); dlg._lastTake=t.events.slice(); renderLanes(); updateUI(); st('Back to your previous take. Keep it or try again.'); };
     $('humKeep').onclick=()=>{ backup=null; commit('hummed tune'); flash('Tune saved on '+t.name+' ✓'); close(); };
     $('humRe').onclick=()=>{ restore(); start(); };
   }
+  /* ---- fix the notes by hand: tap a note, then move, join or delete it (or drag it up and down) ---- */
+  let selI=-1, dragY=null, take=null, takeN=0, mr=null;
+  function writeNotes(t){ t.events=[]; keep.forEach(([deg,a,b])=>{ t.events.push({beat:a,type:'down',deg,cycle:-1},{beat:Math.min(n-.01,b-.02),type:'up',deg,cycle:-1}); }); t.events.sort((p,q)=>p.beat-q.beat); }
+  function applyEdit(){ const t=hT||T(); writeNotes(t); dlg._lastTake=t.events.slice(); renderLanes(); updateUI(); editBar(); }
+  function editBar(){ const e=$('humEdit'), on=phase==='done'&&keep&&keep.length>0; e.style.display=on?'flex':'none'; if(!on) return; e.querySelectorAll('button').forEach(b=>{ b.disabled=selI<0; }); $('humJoin').disabled=selI<0||selI>=keep.length-1; }
+  function move(d){ const k=keep[selI]; if(!k) return; const nd=k[0]+d; if(nd<-7||nd>13){ st('That is the '+(d>0?'highest':'lowest')+' note this track can play here.'); return; }
+    const sc=SCALES[G.scale], val=i=>sc[((i%sc.length)+sc.length)%sc.length]+12*Math.floor(i/sc.length); k[3]+=val(nd)-val(k[0]); k[0]=nd; applyEdit();
+    try{ const t=hT||T(); voice(t,chordNotes(t,nd)[0],.3); }catch(e){} st('Note '+(selI+1)+' is now '+chordName(hT||T(),nd)+'.'); }
+  $('humUp').onclick=()=>move(1); $('humDn').onclick=()=>move(-1);
+  $('humDel').onclick=()=>{ if(selI<0) return; keep.splice(selI,1); selI=-1; applyEdit(); st('Note deleted.'); };
+  $('humJoin').onclick=()=>{ const k=keep[selI], nx=keep[selI+1]; if(!k||!nx) return; k[2]=nx[2]; keep.splice(selI+1,1); applyEdit(); st('Joined into one longer note.'); };
+  cv.addEventListener('pointerdown',e=>{ if(phase!=='done'||!keep||!keep.length) return; const r=cv.getBoundingClientRect(), bx=(e.clientX-r.left)/r.width*n; let bi=-1, bd=1e9;
+    keep.forEach((k,i)=>{ const d=bx<k[1]?k[1]-bx:bx>k[2]?bx-k[2]:0; if(d<bd){ bd=d; bi=i; } }); selI=bd<1?bi:-1; dragY=e.clientY; try{ cv.setPointerCapture(e.pointerId); }catch(_){} editBar(); if(selI>=0) st('Note '+(selI+1)+' picked. Drag it up or down, or use the buttons.'); });
+  cv.addEventListener('pointermove',e=>{ if(dragY==null||selI<0) return; const dy=dragY-e.clientY; if(Math.abs(dy)>=14){ move(dy>0?1:-1); dragY=e.clientY; } });
+  ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{ dragY=null; }));
+  /* ---- save a take: your real voice + what the tool heard + your fixes, in one file ---- */
+  function recOn(){ mr=null; try{ if(!window.MediaRecorder||!stream) return; const ty=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(x=>MediaRecorder.isTypeSupported(x)); const m=new MediaRecorder(stream,ty?{mimeType:ty}:undefined), ch=[]; m.ondataavailable=e=>{ if(e.data&&e.data.size) ch.push(e.data); }; m._ch=ch; m.start(); mr=m; }catch(e){ mr=null; } }
+  function recOff(tk){ const m=mr; mr=null; if(!m) return; try{ m.onstop=()=>{ if(tk) tk.blob=new Blob(m._ch,{type:m.mimeType||'audio/webm'}); }; m.stop(); }catch(e){} }
+  $('humSave').onclick=async()=>{ if(!take) return; const o={...take,fixed:keep?keep.map(k=>[k[0],k[1],k[2]]):null}; delete o.blob;
+    if(take.blob){ const a=new Uint8Array(await take.blob.arrayBuffer()); let b=''; for(let i=0;i<a.length;i+=0x8000) b+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000)); o.audio=btoa(b); o.audioType=take.blob.type; }
+    saveBlob(new Blob([JSON.stringify(o)],{type:'application/json'}),'hum-take-'+(++takeN)+'.json'); st('Take saved as hum-take-'+takeN+'.json. Send that file to Claude.'); };
   function restore(){ const t=T(); if(backup){ t.events=backup; backup=null; renderLanes(); updateUI(); } if(t._humMuted){ t.mute=false; applyTrack(t); t._humMuted=false; } }
-  function cancel(){ phase='idle'; restore(); keep=null; btns('<button class="btn big" id="humGo">● Start</button>'); $('humGo').onclick=start; st('Cancelled.'); }
-  function close(){ if(phase!=='done'||backup) restore(); phase='idle'; clearInterval(timer); cancelAnimationFrame(raf); try{ src&&src.disconnect(); }catch(e){} if(stream) stream.getTracks().forEach(x=>x.stop()); stream=an=src=null; if(dlg.open) dlg.close(); try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(_){} }
+  function cancel(){ phase='idle'; recOff(null); restore(); keep=null; selI=-1; editBar(); btns('<button class="btn big" id="humGo">● Start</button>'); $('humGo').onclick=start; st('Cancelled.'); }
+  function close(){ recOff(null); if(phase!=='done'||backup) restore(); phase='idle'; selI=-1; editBar(); clearInterval(timer); cancelAnimationFrame(raf); try{ src&&src.disconnect(); }catch(e){} if(stream) stream.getTracks().forEach(x=>x.stop()); stream=an=src=null; if(dlg.open) dlg.close(); try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(_){} }
   $('bHum').onclick=open; $('humClose').onclick=close; dlg.addEventListener('cancel',e=>{ e.preventDefault(); close(); });
-  window._hum={pitchOf,degOf};
+  window._hum={pitchOf,degOf,stepOf,get take(){ return take; }};
 })();
 
 if('serviceWorker' in navigator && location.protocol==='https:') addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

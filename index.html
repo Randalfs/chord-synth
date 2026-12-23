@@ -444,6 +444,19 @@
   body.phone #phoneBar { border:0; border-radius:24px; padding:7px; background:color-mix(in srgb,var(--sheet) 90%,transparent); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:0 0 0 1px var(--line2),0 16px 40px #0006; transition:transform .3s var(--ease),opacity .3s; } body.phone.devin #phoneBar { transform:translateY(140%); opacity:0; pointer-events:none; } #phoneBar button { border-radius:17px; font:500 11px/1.3 var(--font); letter-spacing:0; text-transform:none; } #phoneBar #pbPlay.on { background:var(--ink); color:var(--bg); } #phoneBar #pbRec .i { color:var(--rec); } #phoneBar .i .ic { width:20px; height:20px; }
   body.phone .panel { border-radius:0; } .device.hwon { margin-top:-4.2%; margin-bottom:-1.5%; } @media (max-width:719px) { .device.hwon { margin-top:-6%; margin-bottom:0; } .top { position:relative; z-index:2; } } body.phone .device.hwon { margin-top:-6%; margin-bottom:0; } .top { position:relative; z-index:2; }
   @media (min-width:720px) { body.phone main { max-width:480px; } }
+  /* HUM-CSS-START */
+  #humDlg { width:min(620px,94vw); max-height:94vh; overflow:auto; }
+  .humTop { display:flex; align-items:center; justify-content:space-between; gap:12px; } .humX { border:0; background:none; color:var(--mute); font:500 18px/1 var(--font); width:40px; height:40px; margin:-8px -10px -8px 0; border-radius:50%; cursor:pointer; } .humX:hover { color:var(--ink); }
+  #humMode { margin:0 0 12px; }
+  .humMeter { position:relative; height:190px; margin:0 0 10px; overflow:hidden; border-radius:14px; background:var(--screen,#0b0c0e); } .humMeter canvas { width:100%; height:100%; display:block; touch-action:none; }
+  #humNote { position:absolute; top:10px; left:14px; font:700 28px/1 var(--display,var(--font)); color:#f1f1ee; pointer-events:none; }
+  #humEdit { display:none; gap:6px; flex-wrap:wrap; justify-content:center; margin:0 0 8px; } #humEdit .btn { padding:8px 13px; min-height:38px; font-size:13.5px; } #humEdit .btn:disabled { opacity:.35; pointer-events:none; }
+  #humStat { min-height:38px; margin:4px 0 12px; text-align:center; font-size:14px; line-height:1.4; color:var(--ink); text-wrap:pretty; } #humStat a { color:inherit; }
+  #humBtns { display:flex; gap:8px; flex-wrap:wrap; } #humBtns .btn { min-height:48px; justify-content:center; } #humBtns .btn.big { flex:1 1 180px; } #humBtns .stop { background:var(--rec,#f0381f); color:#fff; border-color:transparent; }
+  #humOpts { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-top:16px; } .humO { display:inline-flex; align-items:center; gap:8px; color:var(--mute); font:500 13px var(--font); } .humO select { max-width:180px; min-height:38px; } .humLink { margin-left:auto; border:0; background:none; padding:8px 0; color:var(--mute); font:500 13px var(--font); text-decoration:underline; text-underline-offset:3px; cursor:pointer; } .humLink:hover { color:var(--ink); }
+  @media (max-width:560px) { #humDlg { padding:20px 16px; } .humMeter { height:170px; } #humOpts { gap:10px; } .humLink { margin-left:0; } }
+  #humDlg .seg button{white-space:nowrap;min-height:40px} #humEdit .btn{min-height:40px} #humSave{min-height:40px}
+  /* HUM-CSS-END */
 </style>
 </head>
 <body>
@@ -453,7 +466,7 @@
     <div class="topbtns">
       <button class="btn dis" id="bUndo" title="Undo your last change (Ctrl or Cmd + Z)">Undo</button>
       <button class="btn dis" id="bRedo" title="Redo (Ctrl or Cmd + Shift + Z)">Redo</button>
-      <button class="btn" id="bHum" title="Hum or sing a tune and it becomes notes on the selected track">Hum</button>
+      <button class="btn" id="bHum" title="Hum, whistle or sing a tune and it becomes notes">Hum</button>
       <button class="btn" id="bSong" title="Turn your loops into a full arranged song (intro, build-up, drop, outro) and download it">Full song</button>
       <button class="btn" id="bVid" title="Record a video of your song with animated visuals, ready to post">Video</button>
       <button class="btn" id="bRing" title="Turn your song into a phone ringtone">Ringtone</button>
@@ -490,15 +503,15 @@
       <p class="welNote">You can switch any time with the view button at the top.</p>
     </dialog>
     <div id="phoneBar" role="toolbar" aria-label="Quick controls"><button id="pbPlay"><span class="i">▶</span>Play</button><button id="pbAuto"><span class="i"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l1.9 5.1L17 9l-5.1 1.9L10 16l-1.9-5.1L3 9l5.1-1.9z"/></svg></span>New song</button><button id="pbRec"><span class="i">●</span>Rec</button><button id="pbPads"><span class="i"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="5" width="4.6" height="10" rx="1.2"/><rect x="7.7" y="5" width="4.6" height="10" rx="1.2"/><rect x="13.4" y="5" width="4.6" height="10" rx="1.2"/></svg></span>Pads</button><button id="pbHum"><span class="i"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2" width="6" height="10" rx="3"/><path d="M4 9.5a6 6 0 0012 0M10 15.5V18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Hum</button></div>
-    <dialog id="humDlg">
-      <h3>Hum a tune <span id="humTrk" style="color:var(--mute);font-weight:500"></span></h3>
-      <p class="rtsub" id="humSub">Hum or sing along with the loop. It turns your voice into notes in the song's key, snapped to the beat.</p>
-      <div class="humMeter"><div id="humNote">–</div><canvas id="humCv" width="800" height="120" style="touch-action:none"></canvas></div>
-      <div id="humEdit" style="display:none;gap:6px;flex-wrap:wrap;justify-content:center;margin:0 0 8px"><button class="btn" id="humUp">▲ Higher</button><button class="btn" id="humDn">▼ Lower</button><button class="btn" id="humJoin">Join next</button><button class="btn" id="humDel">✕ Delete</button></div>
-      <div id="humStat" class="rtsub" style="min-height:18px;text-align:center"></div>
-      <div class="rtbig" id="humBtns"><button class="btn big" id="humGo">● Start</button></div>
-      <p class="rtsub" style="font-size:12px;margin:10px 0 0">Tip: headphones help, and "doo doo doo" works better than "mmm".</p>
-      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px"><button class="btn" id="humSave" disabled title="Saves your voice and what the tool heard in one file, so the tool can be fixed against your real voice">⬇ Save this take</button><button class="btn" id="humClose">Close</button></div>
+    <dialog id="humDlg" aria-labelledby="humH">
+      <div class="humTop"><h3 id="humH">Hum a tune</h3><button class="humX" id="humClose" aria-label="Close" title="Close">✕</button></div>
+      <p class="rtsub" id="humSub"></p>
+      <div class="seg" id="humMode" style="display:none"><button data-v="loop">With my loop</button><button data-v="free">Without it</button></div>
+      <div class="humMeter"><canvas id="humCv" aria-label="What I hear: your voice as dots, then your notes"></canvas><div id="humNote"></div></div>
+      <div id="humEdit"><button class="btn" id="humUp">▲ Higher</button><button class="btn" id="humDn">▼ Lower</button><button class="btn" id="humSplit">Split</button><button class="btn" id="humJoin">Join next</button><button class="btn" id="humDel">Delete</button></div>
+      <div id="humStat" class="rtsub" role="status"></div>
+      <div class="rtbig" id="humBtns"></div>
+      <div id="humOpts"><label class="humO">Plays on <select id="humTrk"></select></label><label class="humO" id="humMicO">Mic <select id="humMic"></select></label><div class="seg" id="humTime"><button data-v="grid">On the beat</button><button data-v="raw">My timing</button></div><button class="humLink" id="humSave" title="One file with your voice and what I heard, for fixing the tool against your real voice">Save this take</button></div>
     </dialog>
     <dialog id="rtDlg">
       <h3>Make it your ringtone</h3>
@@ -913,11 +926,11 @@ function drumHit(t,deg,o){   // synthesized drum kit; o = {c,bus,at} for offline
 function click(accent){
   if(!ctx) return; const now=ctx.currentTime, o=ctx.createOscillator(), g=ctx.createGain();
   o.frequency.value=accent?1600:1000; g.gain.setValueAtTime(.12,now); g.gain.exponentialRampToValueAtTime(.001,now+.05);
-  o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now+.06);
+  o.connect(g); g.connect(ctx.destination); if(window._clickTap) g.connect(window._clickTap); o.start(now); o.stop(now+.06);
 }
 
 /* ================= music theory ================= */
-function scaleNote(t,i){ const sc=SCALES[G.scale], o=Math.floor(i/7); return 48+G.root+t.oct*12+o*12+sc[((i%7)+7)%7]; }
+function scaleNote(t,i){ const sc=SCALES[G.scale], f=Math.floor(i), o=Math.floor(f/7); return 48+G.root+t.oct*12+o*12+sc[((f%7)+7)%7]+(i>f?1:0); }   // 2.5 = the black key above step 2 (hummed tunes use them)
 function chordNotes(t,deg){
   const idx={root:[0],triad:[0,2,4],'7th':[0,2,4,6],'9th':[0,2,4,6,8],sus:[0,3,4]}[t.ctype];
   return idx.map(k=>scaleNote(t,deg+k));
@@ -1610,7 +1623,7 @@ function sanitize(s){   // never trust saved data or files: rebuild a clean snap
     for(const k of Object.keys(NUM)) t[k]=clampN(o[k],NUM[k],d[k]);
     t.oct=Math.round(t.oct);
     t.events=(Array.isArray(o.events)?o.events:[]).slice(0,2000)
-      .filter(e=>e&&(e.type==='down'||e.type==='up')&&Number.isInteger(e.deg)&&e.deg>=-7&&e.deg<14&&typeof e.beat==='number'&&isFinite(e.beat)&&e.beat>=0&&e.beat<n)
+      .filter(e=>e&&(e.type==='down'||e.type==='up')&&Number.isInteger(e.deg*2)&&e.deg>=-7&&e.deg<14&&typeof e.beat==='number'&&isFinite(e.beat)&&e.beat>=0&&e.beat<n)
       .map(e=>({beat:e.beat,type:e.type,deg:e.deg,cycle:-1}));
     return t;
   });
@@ -2440,177 +2453,415 @@ const GS = (()=>{
   setMode(saved||guess,false);
   if(!saved) setTimeout(()=>dlg.showModal(),250);
 })();
-/* ================= hum a tune: mic -> pitch -> notes in key, on the beat ================= */
+/* HUM-ENGINE-START  recording in, notes out. No page access in here, so it can be tested on its own. */
+const HUM=(()=>{
+  const K={acc:3.2,sig:.157,dr:.11,prof:2.9,last:1.4,minor:.25,ts:.03,tr:.072,tq:.022,tp:.34,tn:.15,k1:2.2,k2:.25,k3:.2,k6:.85,k8:.4,m1:1.2,m2:.42,m4:.14,odd:2,k3x:1.7,k4s:1,mt:.7,mp:.35,mo:4,mf:.004,pull:.5,mr:1.4,nd:6,nb:.4,n1:10.5,n2:8,mn:10,up:8,vs:-14};   // every judgement call in one place; values found by testing on hundreds of takes
+  const HOP=.01, midi=hz=>69+12*Math.log2(hz/440), clamp=(v,a,b)=>v<a?a:v>b?b:v, dB=v=>20*Math.log10(v+1e-9);
+  const pct=(a,p)=>{ if(!a.length) return 0; const s=Float64Array.from(a).sort(); return s[Math.min(s.length-1,Math.max(0,Math.floor(p*s.length)))]; };
+  const breathe=()=>new Promise(r=>setTimeout(r,0));   // let the page draw between heavy steps
+
+  /* ---- 1. clean-up: down to ~12 kHz, rumble removed ---- */
+  function shrink(x,sr){
+    const k=Math.max(1,Math.round(sr/12000)), rate=sr/k; if(k===1) return {x:Float32Array.from(x),rate};
+    const L=k*10, h=new Float32Array(2*L+1), fc=.44/k; let sum=0;
+    for(let i=-L;i<=L;i++){ const s=i?Math.sin(2*Math.PI*fc*i)/(Math.PI*i):2*fc; h[i+L]=s*(.5+.5*Math.cos(Math.PI*i/(L+1))); sum+=h[i+L]; }
+    const n=Math.floor(x.length/k), out=new Float32Array(n);
+    for(let j=0;j<n;j++){ const c=j*k, a=Math.max(-L,-c), b=Math.min(L,x.length-1-c); let s=0; for(let i=a;i<=b;i++) s+=x[c+i]*h[i+L]; out[j]=s/sum; }
+    return {x:out,rate};
+  }
+  function highpass(x,rate,f){   // 2nd-order Butterworth
+    const w=Math.tan(Math.PI*f/rate), q=Math.SQRT2, n=1/(1+q*w+w*w), a1=2*(w*w-1)*n, a2=(1-q*w+w*w)*n, y=new Float32Array(x.length); let x1=0,x2=0,y1=0,y2=0;
+    for(let i=0;i<x.length;i++){ const v=x[i], o=n*(v-2*x1+x2)-a1*y1-a2*y2; x2=x1; x1=v; y2=y1; y1=o; y[i]=o; } return y;
+  }
+  function level(x,rate,T,win){   // loudness every 10 ms
+    const acc=new Float64Array(x.length+1), hop=rate*HOP, half=Math.round(rate*win/2), e=new Float32Array(T); for(let i=0;i<x.length;i++) acc[i+1]=acc[i]+x[i]*x[i];
+    for(let t=0;t<T;t++){ const c=Math.round(t*hop), a=Math.max(0,c-half), b=Math.min(x.length,c+half); e[t]=b>a?Math.sqrt((acc[b]-acc[a])/(b-a)):0; } return e;
+  }
+
+  /* ---- 2. the loop leaking from the speakers into the mic: learn the leak from what we played, then subtract it ---- */
+  function fft(re,im,inv){
+    const n=re.length; for(let i=1,j=0;i<n;i++){ let b=n>>1; for(;j&b;b>>=1) j^=b; j^=b; if(i<j){ let t=re[i]; re[i]=re[j]; re[j]=t; t=im[i]; im[i]=im[j]; im[j]=t; } }
+    for(let len=2;len<=n;len<<=1){ const h=len>>1, a=(inv?2:-2)*Math.PI/len, C=new Float64Array(h), S=new Float64Array(h); for(let k=0;k<h;k++){ C[k]=Math.cos(a*k); S[k]=Math.sin(a*k); }
+      for(let i=0;i<n;i+=len) for(let k=0;k<h;k++){ const p=i+k, q=p+h, xr=re[q]*C[k]-im[q]*S[k], xi=re[q]*S[k]+im[q]*C[k]; re[q]=re[p]-xr; im[q]=im[p]-xi; re[p]+=xr; im[p]+=xi; } }
+    if(inv) for(let i=0;i<n;i++){ re[i]/=n; im[i]/=n; }
+  }
+  const ROUNDS=()=>K.up, pow2=n=>{ let p=1; while(p<n) p<<=1; return p; };
+  function unbleed(mic,ref,rate){
+    const n=Math.min(mic.length,ref.length); let er=0, em=0; for(let i=0;i<n;i++){ er+=ref[i]*ref[i]; em+=mic[i]*mic[i]; } if(er/n<1e-9||em/n<1e-12) return {x:mic,cut:0,delay:0};
+    // how late does the speaker sound reach the mic?
+    const N=pow2(n+Math.round(rate)), ar=new Float64Array(N), ai=new Float64Array(N), br=new Float64Array(N), bi=new Float64Array(N); for(let i=0;i<n;i++){ ar[i]=mic[i]; br[i]=ref[i]; }
+    fft(ar,ai); fft(br,bi); for(let i=0;i<N;i++){ const r=ar[i]*br[i]+ai[i]*bi[i], m=ai[i]*br[i]-ar[i]*bi[i], g=Math.pow(r*r+m*m,.35)+1e-12; ar[i]=r/g; ai[i]=m/g; } fft(ar,ai,true);
+    let D=0, best=-1; for(let i=0;i<rate*.8;i++){ const v=Math.abs(ar[i]); if(v>best){ best=v; D=i; } }
+    const pre=Math.round(rate*.012), sh=Math.max(0,D-pre), M=4096, H=M>>1, K=Math.max(1,Math.floor((n-M)/H)+1), win=new Float64Array(M); for(let i=0;i<M;i++) win[i]=.5-.5*Math.cos(2*Math.PI*i/M);
+    const at=i=>i>=sh&&i-sh<n?ref[i-sh]:0, X=[], Y=[], spec=f=>{ const a=new Float64Array(M), b=new Float64Array(M); for(let i=0;i<M;i++) a[i]=f(i)*win[i]; fft(a,b); return [a,b]; }; for(let k=0;k<K;k++) X.push(spec(i=>k*H+i<n?at(k*H+i):0));
+    
+    const out=Float32Array.from(mic), est=new Float32Array(mic.length);
+    for(let round=0;round<ROUNDS();round++){ for(let k=0;k<K;k++) Y[k]=spec(i=>out[k*H+i]||0);   // learn, subtract, then learn again from what is left
+    const hr=new Float64Array(M), hi=new Float64Array(M);
+    for(let f=0;f<=M/2;f++){ let gr=0, gi=0, xx0=0; for(let k=0;k<K;k++) xx0+=X[k][0][f]**2+X[k][1][f]**2; const reg=xx0*.02/K+1e-9;
+      for(let it=0;it<6;it++){ let sr=0, si=0, sx=0, tot=0; const w=new Float64Array(K); for(let k=0;k<K;k++){ const x=X[k][0][f], y=X[k][1][f], er2=Y[k][0][f]-(gr*x-gi*y), ei=Y[k][1][f]-(gr*y+gi*x); w[k]=er2*er2+ei*ei; tot+=w[k]; } // moments when you are humming count less
+        const d=tot/K*.02+1e-12; for(let k=0;k<K;k++){ const q=it?1/(w[k]+d):1, x=X[k][0][f], y=X[k][1][f], a=Y[k][0][f], b=Y[k][1][f]; sr+=q*(a*x+b*y); si+=q*(b*x-a*y); sx+=q*(x*x+y*y); if(!it) w[k]=1; }
+        const rg=it?reg/(tot/K+d):reg; gr=sr/(sx+rg); gi=si/(sx+rg); }
+      hr[f]=gr; hi[f]=gi; if(f&&f<M/2){ hr[M-f]=gr; hi[M-f]=-gi; } }
+    fft(hr,hi,true); const L=Math.round(rate*.17), F=8192, step=F-L, fr=new Float64Array(F), fi=new Float64Array(F); for(let i=0;i<L;i++) fr[i]=hr[i]*(i>L*.7?.5+.5*Math.cos(Math.PI*(i-L*.7)/(L*.3)):1); fft(fr,fi);
+    for(let s=0;s<n;s+=step){ const a=new Float64Array(F), b=new Float64Array(F); for(let i=0;i<F;i++){ const p=s-L+i; if(p>=0&&p<n) a[i]=at(p); } fft(a,b); for(let i=0;i<F;i++){ const r=a[i]*fr[i]-b[i]*fi[i]; b[i]=a[i]*fi[i]+b[i]*fr[i]; a[i]=r; } fft(a,b,true); for(let i=L;i<F;i++){ const p=s-L+i; if(p<n){ est[p]+=a[i]; out[p]-=a[i]; } } } }
+    let eo=0; for(let i=0;i<n;i++) eo+=out[i]*out[i]; const cut=10*Math.log10(em/(eo+1e-12)); if(cut<=.05) return {x:mic,cut:0,delay:D/rate}; return {x:mop(out,est,rate),raw:out,est,cut,delay:D/rate};
+  }
+  function versus(x,est,rate,n){   // at this note's own pitch and overtones: what is left, against what the speakers put there (dB)
+    const M=2048, bin=rate/M, f0=440*Math.pow(2,(n.m-69)/12)/bin, a=Math.round(n.a*rate), b=Math.round(n.b*rate), re=new Float64Array(M), im=new Float64Array(M); let sx=0, se=0;
+    for(let c=a+M/4;c<=Math.max(a+M/4,b-M/4);c+=M/4){ for(let i=0;i<M;i++){ const p=Math.round(c)-M/2+i, w=.5-.5*Math.cos(2*Math.PI*i/M); re[i]=(x[p]||0)*w; im[i]=(est[p]||0)*w; } fft(re,im);
+      for(let h=1;h<=5;h++){ const k0=Math.round(h*f0); if(k0+2>=M/2) break; for(let k=k0-1;k<=k0+1;k++){ const g=M-k, p=(re[k]+re[g])/2, q=(im[k]-im[g])/2, r=(im[k]+im[g])/2, t=(re[g]-re[k])/2; sx+=p*p+q*q; se+=r*r+t*t; } } }
+    return 10*Math.log10((sx+1e-14)/(se+1e-14)); }
+  function mop(x,est,rate){   // what the subtraction missed still sounds like the loop: find how much is left in each band, then turn those moments down
+    const M=1024, H=256, B=M/2+1, F=Math.max(1,Math.floor((x.length-M)/H)+1), win=new Float64Array(M), E=new Float32Array(F*B), P=new Float32Array(F*B), re=new Float64Array(M), im=new Float64Array(M); for(let i=0;i<M;i++) win[i]=Math.sqrt(.5-.5*Math.cos(2*Math.PI*i/M));
+    const two=k=>{ for(let i=0;i<M;i++){ const p=k*H+i; re[i]=(x[p]||0)*win[i]; im[i]=(est[p]||0)*win[i]; } fft(re,im); };   // both sounds in one go
+    for(let k=0;k<F;k++){ two(k); for(let f=0;f<B;f++){ const g=(M-f)%M, a=(re[f]+re[g])/2, b=(im[f]-im[g])/2, c=(im[f]+im[g])/2, d=(re[g]-re[f])/2; E[k*B+f]=a*a+b*b; const pl=c*c+d*d; P[k*B+f]=k?Math.max(pl,P[(k-1)*B+f]*K.mt):pl; } }
+    const r=new Float64Array(B); for(let f=0;f<B;f++){ const v=[], pm=[]; for(let k=0;k<F;k++) pm.push(P[k*B+f]); const th=pct(pm,.5); for(let k=0;k<F;k++) if(P[k*B+f]>=th&&P[k*B+f]>1e-14) v.push(E[k*B+f]/P[k*B+f]); r[f]=v.length>8?pct(v,K.mp):0; }
+    const rs=new Float64Array(B); for(let f=0;f<B;f++){ let s=0,c=0; for(let j=Math.max(0,f-3);j<=Math.min(B-1,f+3);j++){ s+=r[j]; c++; } rs[f]=Math.min(1,s/c); }
+    const y=new Float32Array(x.length), nr=new Float32Array(x.length), G=new Float32Array(B); G.fill(1); for(let k=0;k<F;k++){ for(let i=0;i<M;i++){ re[i]=(x[k*H+i]||0)*win[i]; im[i]=0; } fft(re,im); for(let f=0;f<B;f++){ const g=Math.sqrt(Math.max(K.mf,1-K.mo*rs[f]*P[k*B+f]/(E[k*B+f]+1e-15))); G[f]=g; } for(let f=0;f<B;f++){ const g=(G[Math.max(0,f-1)]+2*G[f]+G[Math.min(B-1,f+1)])/4; re[f]*=g; im[f]*=g; if(f&&f<M/2){ re[M-f]*=g; im[M-f]*=g; } } fft(re,im,true); for(let i=0;i<M;i++){ const p=k*H+i; if(p<y.length){ y[p]+=re[i]*win[i]; nr[p]+=win[i]*win[i]; } } }
+    for(let i=0;i<y.length;i++) y[i]=nr[i]>1e-3?y[i]/nr[i]:x[i]; return y;
+  }
+
+
+  /* ---- 3. pitch: several guesses per moment, then the one path through them that a voice could really make ---- */
+  async function pitchTrack(x,rate,e,gate){
+    const T=e.length, hop=rate*HOP, W=Math.round(rate*.04), maxL=Math.floor(rate/52), minL=Math.max(4,Math.floor(rate/2600)), df=new Float32Array(maxL+3), c=new Float32Array(maxL+3), C=5;
+    const pit=new Float32Array(T*C), cst=new Float32Array(T*C).fill(9), cnt=new Uint8Array(T);
+    for(let t=0;t<T;t++){
+      if(t%250===249) await breathe();
+      if(e[t]<gate*.6) continue; const mid=Math.round(t*hop); if(mid-((W+maxL+2)>>1)<0||mid+((W+maxL+2)>>1)>=x.length) continue;
+      let run=0; c[0]=1; for(let l=1;l<=maxL+1;l++){ const s0=mid-((W+l)>>1); let s=0; for(let i=s0,j=s0+l,z=s0+W;i<z;i++,j++){ const d=x[i]-x[j]; s+=d*d; } df[l]=s; run+=s; c[l]=s*l/(run||1); }
+      const L=[], cb={}; for(let l=minL;l<=maxL;l++) if(c[l]<.62&&c[l]<=c[l-1]&&c[l]<c[l+1]){ L.push(l); const a=c[l-1], d=c[l+1], q=a-2*c[l]+d; cb[l]=Math.max(0,q>0?c[l]-(a-d)**2/(8*q):c[l])+.035*Math.log2(l); }   // depth between samples, or high whistles drop an octave
+      L.sort((p,q)=>cb[p]-cb[q]);
+      const top=L.slice(0,C); cnt[t]=top.length;
+      top.forEach((l,i)=>{ const ref=(z)=>{ const a=df[z-1], b=df[z], d=df[z+1], q=a-2*b+d; return z+(q>0?clamp((a-d)/(2*q),-1,1):0); };
+        let p=ref(l); if(l<50) for(let k=2;k*p<maxL-1&&k<=16;k*=2){ let z=Math.round(k*p), g=z; for(let u=z-2;u<=z+2;u++) if(u>1&&u<=maxL&&df[u]<df[g]) g=u; if(g<2||g>maxL||c[g]>c[l]+.25) break; p=ref(g)/k; }   // short periods: measure many of them at once
+        pit[t*C+i]=midi(rate/p); cst[t*C+i]=cb[l]; }); }
+    // best path (Viterbi): state C = no voice
+    const S=C+1, bk=new Int8Array(T*S); let prev=new Float64Array(S).fill(1e9); prev[C]=0;
+    for(let t=0;t<T;t++){ const cur=new Float64Array(S).fill(1e9), uv=e[t]<gate?.05:.62;
+      for(let s=0;s<S;s++){ if(s<C&&s>=cnt[t]) continue; let b=1e18, bi=C;
+        for(let q=0;q<S;q++){ if(prev[q]>=1e9) continue; let tr; if(s===C) tr=q===C?0:.18; else if(q===C) tr=.18; else { const d=Math.abs(pit[t*C+s]-pit[(t-1)*C+q]); tr=d<1?.06*d:Math.min(.95,.06+.12*(d-1)); }
+          if(prev[q]+tr<b){ b=prev[q]+tr; bi=q; } }
+        cur[s]=b+(s===C?uv:cst[t*C+s]+(e[t]<gate?.5:0)); bk[t*S+s]=bi; } prev=cur; }
+    const p=new Float32Array(T), q=new Float32Array(T); let s=0; for(let k=1;k<S;k++) if(prev[k]<prev[s]) s=k;
+    for(let t=T-1;t>=0;t--){ if(s<C){ p[t]=pit[t*C+s]; q[t]=clamp(1-(cst[t*C+s]-.2),0,1); } s=bk[t*S+s]; }
+    return {p,q};
+  }
+
+  /* ---- how loud each overtone of the voice is, moment by moment. A new "doo" dips in all of them at once; an echoey room only in some ---- */
+  function overtones(x,rate,p){
+    const T=p.length, n=512, H=n>>1, hop=rate*HOP, win=new Float64Array(n), mag=new Float32Array(T*H), HN=10; for(let i=0;i<n;i++) win[i]=.5-.5*Math.cos(2*Math.PI*(i+.5)/n);
+    for(let t=0;t<T;t+=2){ const re=new Float64Array(n), im=new Float64Array(n), a=Math.round(t*hop)-H, b=Math.round((t+1)*hop)-H; for(let i=0;i<n;i++){ re[i]=(x[a+i]||0)*win[i]; im[i]=t+1<T?(x[b+i]||0)*win[i]:0; } fft(re,im);
+      for(let k=1;k<H;k++){ const r1=(re[k]+re[n-k])/2, i1=(im[k]-im[n-k])/2, r2=(im[k]+im[n-k])/2, i2=(re[n-k]-re[k])/2; mag[t*H+k]=dB(Math.sqrt(r1*r1+i1*i1)); if(t+1<T) mag[(t+1)*H+k]=dB(Math.sqrt(r2*r2+i2*i2)); } }
+    const fl=new Float32Array(H); for(let k=1;k<H;k++){ const v=[]; for(let t=0;t<T;t+=3) v.push(mag[t*H+k]); fl[k]=pct(v,.08); }
+    const f0=new Float32Array(T); let last=0; for(let t=0;t<T;t++){ if(p[t]) last=p[t]; f0[t]=last; } last=0; const bw=new Float32Array(T); for(let t=T-1;t>=0;t--){ if(p[t]) last=p[t]; bw[t]=last; } let d=1e9; const fd=new Float32Array(T); for(let t=0;t<T;t++){ d=p[t]?0:d+1; fd[t]=d; } d=1e9; for(let t=T-1;t>=0;t--){ d=p[t]?0:d+1; if(!f0[t]||(bw[t]&&d<fd[t])) f0[t]=bw[t]; }
+    const lv=new Float32Array(T*HN).fill(-200), nf=new Float32Array(T*HN).fill(-200), bin=rate/n;
+    for(let t=0;t<T;t++) if(f0[t]){ const f=440*Math.pow(2,(f0[t]-69)/12)/bin, w=Math.max(1,Math.round(f*.22)); for(let h=1;h<=HN;h++){ const c=Math.round(h*f); if(c+w>=H-2) break; let m=-200, q=-200; for(let k=Math.max(1,c-w);k<=c+w;k++){ if(mag[t*H+k]>m) m=mag[t*H+k]; if(fl[k]>q) q=fl[k]; } lv[t*HN+h-1]=m; nf[t*HN+h-1]=q; } }
+    return (a,b)=>{   // one loudness curve for the stretch a..b, averaged over the overtones that stand clear of the noise
+      const med=[]; for(let h=0;h<HN;h++){ const v=[], z=[]; for(let t=a;t<b;t++) if(p[t]&&lv[t*HN+h]>-199){ v.push(lv[t*HN+h]); z.push(nf[t*HN+h]); } med.push(v.length>(b-a)*.4?[pct(v,.6),pct(z,.5)]:[-200,0]); }
+      const top=Math.max(...med.map(m=>m[0])), on=[]; med.forEach((m,h)=>{ if(m[0]>m[1]+11&&m[0]>top-38) on.push(h); }); if(!on.length) med.forEach((m,h)=>{ if(m[0]===top) on.push(h); });
+      const c=new Float32Array(b-a); for(let t=a;t<b;t++){ let s=0; on.forEach(h=>{ s+=Math.max(lv[t*HN+h],nf[t*HN+h]+3,med[h][0]-30); }); c[t-a]=s/on.length; } const o=new Float32Array(b-a); for(let i=0;i<o.length;i++) o[i]=(c[Math.max(0,i-1)]+2*c[i]+c[Math.min(o.length-1,i+1)])/4; return {c:o,k:on.length}; };
+  }
+
+  /* ---- 4. notes: the steadiest set of held pitches that explains the voice ---- */
+  function toNotes(p,q,e,ov,gate,loud,quiet=.06){
+    const T=p.length, vo=[]; for(let t=0;t<T;t++) if(p[t]) vo.push(p[t]); if(vo.length<6) return [];
+    const lo=Math.floor(pct(vo,.005))-1, hi=Math.ceil(pct(vo,.995))+1, st=.25, B=Math.round((hi-lo)/st)+1, SIL=B;
+    const w=new Float32Array(T); for(let t=0;t<T;t++) if(p[t]){ const a=p[t-3]||p[t-2]||p[t], b=p[t+3]||p[t+2]||p[t], sl=Math.abs(b-a)/.06; w[t]=.25+.75/(1+(sl/14)**2); }   // sliding moments count less than held ones
+    let prev=new Float64Array(B+1).fill(0); for(let b=0;b<B;b++) prev[b]=6; const bk=new Int16Array(T*(B+1)), LAM=12, IN=5, OUT=3, near=Math.round(1.5/st);
+    const pf=new Float64Array(B), pi=new Int16Array(B), sf=new Float64Array(B), si=new Int16Array(B);
+    for(let t=0;t<T;t++){ const cur=new Float64Array(B+1);
+      for(let b=0;b<B;b++){ if(b&&pf[b-1]<=prev[b]){ pf[b]=pf[b-1]; pi[b]=pi[b-1]; } else { pf[b]=prev[b]; pi[b]=b; } }
+      for(let b=B-1;b>=0;b--){ if(b<B-1&&sf[b+1]<=prev[b]){ sf[b]=sf[b+1]; si[b]=si[b+1]; } else { sf[b]=prev[b]; si[b]=b; } }
+      const hard=e[t]>gate*2.5, k=Math.floor(t*(B+1));
+      for(let b=0;b<B;b++){ let v=prev[b], from=b, z=prev[SIL]+IN; if(z<v){ v=z; from=SIL; }
+        if(b>=near&&(z=pf[b-near]+LAM)<v){ v=z; from=pi[b-near]; } if(b+near<B&&(z=sf[b+near]+LAM)<v){ v=z; from=si[b+near]; }
+        for(let d=1;d<near;d++){ const ex=LAM+(d*st<.7?22:d*st<1.2?8:2); if(b-d>=0&&(z=prev[b-d]+ex)<v){ v=z; from=b-d; } if(b+d<B&&(z=prev[b+d]+ex)<v){ v=z; from=b+d; } }
+        const u=p[t]?p[t]-(lo+b*st):0; cur[b]=v+(p[t]?w[t]*Math.min(u*u/.4,3.6):hard?.5:1.1); bk[k+b]=from; }
+      let v=prev[SIL], from=SIL; const m=pf[B-1]+OUT; if(m<v){ v=m; from=pi[B-1]; } cur[SIL]=v+(p[t]?(hard?2.2:.9):0); bk[k+SIL]=from; prev=cur; }
+    const path=new Int16Array(T); let s=0; for(let b=1;b<=B;b++) if(prev[b]<prev[s]) s=b; for(let t=T-1;t>=0;t--){ path[t]=s; s=bk[t*(B+1)+s]; }
+    let N=[]; for(let t=0;t<T;){ let u=t; while(u<T&&path[u]===path[t]) u++; if(path[t]!==SIL) N.push({a:t,b:u}); t=u; }
+    // trim silence at both ends of each note
+    N.forEach(n=>{ while(n.a<n.b&&!p[n.a]) n.a++; while(n.b>n.a&&!p[n.b-1]) n.b--; }); N=N.filter(n=>n.b>n.a);
+    const E=new Float32Array(T); for(let t=0;t<T;t++){ let a=0,k=0; for(let j=Math.max(0,t-1);j<=Math.min(T-1,t+1);j++){ a+=e[j]; k++; } E[t]=dB(a/k); }
+    const held=n=>{ const L=n.b-n.a, a=n.a+Math.min(7,Math.floor(L*.3)), b=n.b-Math.min(4,Math.floor(L*.2)), v=[]; for(let t=a;t<b;t++) if(p[t]) v.push([p[t],w[t]*(.3+q[t])]); if(!v.length) for(let t=n.a;t<n.b;t++) if(p[t]) v.push([p[t],1]);
+      v.sort((x,y)=>x[0]-y[0]); let h=v.reduce((s,x)=>s+x[1],0)/2; for(const x of v){ h-=x[1]; if(h<=0) return x[0]; } return v[v.length-1][0]; };
+    const flat=n=>{ let best=0, run=0; for(let t=n.a+1;t<n.b;t++){ if(p[t]&&p[t-1]&&Math.abs(p[t]-p[t-1])<.1&&Math.abs(p[t]-n.m)<.35) run++; else run=0; best=Math.max(best,run); } return best; };   // longest truly steady stretch, in frames
+    // a new "doo" on the same pitch = every overtone dips, then comes back quickly. 1 or more = a new note
+    const need=k=>k>=4?5.2:k===3?5.8:k===2?K.n2:K.n1, dipAt=(c,k)=>{ let l=-300,r=-300,m=c[k]; for(let t=Math.max(0,k-28);t<k;t++) l=Math.max(l,c[t]); for(let t=k+1;t<Math.min(c.length,k+17);t++) r=Math.max(r,c[t]); return Math.min(l-m,r-m); };
+    const attack=k=>{ const a=Math.max(0,k-28), b=Math.min(T,k+17), o=ov(a,b); let best=0; for(let t=k-4;t<=k+4;t++) if(t>a+1&&t<b-2) best=Math.max(best,dipAt(o.c,t-a)); return best/need(o.k); };
+    N.forEach(n=>{ n.m=held(n); });
+    // slides and scoops are not notes
+    for(let guard=0;guard<4;guard++){ let hit=false;
+      for(let i=0;i<N.length;i++){ const n=N[i], pr=N[i-1]&&n.a-N[i-1].b<4?N[i-1]:null, nx=N[i+1]&&N[i+1].a-n.b<4?N[i+1]:null, L=n.b-n.a; if(L>=22||(!pr&&!nx)) continue;
+        const lvl=z=>{ let m=0; for(let t=z.a;t<z.b;t++) m=Math.max(m,E[t]+200); return m; }, faint=L<13&&pr&&nx&&lvl(n)<Math.min(lvl(pr),lvl(nx))-3.5; if(faint){ nx.a=n.a; N.splice(i,1); hit=true; break; }
+        const sub=d=>[12,19.02,24,27.86,31.02].some(v=>Math.abs(d-v)<.5); if(L<(nx&&Math.abs(nx.m-n.m-12)<.5?22:15)&&((nx&&sub(nx.m-n.m))||(pr&&sub(pr.m-n.m)))){ if(nx) nx.a=n.a; else pr.b=n.b; N.splice(i,1); hit=true; break; }   // two notes ringing together sound like one far below
+        if(L>=15) continue; const plate=flat(n)>=5, onA=pr&&attack(n.a)>=1, onB=nx&&attack(nx.a)>=1;
+        if(pr&&nx&&(n.m-pr.m)*(nx.m-n.m)>0&&!(plate&&(onA||onB||L>=10))){ const c=(n.a+n.b)>>1; pr.b=c; nx.a=c; N.splice(i,1); hit=true; break; }
+        if(nx&&!pr&&!onB&&!(plate&&L>=11)&&Math.abs(nx.m-n.m)<5){ nx.a=n.a; N.splice(i,1); hit=true; break; }
+        if(pr&&!nx&&!onA&&!(plate&&L>=11)&&Math.abs(pr.m-n.m)<5){ pr.b=n.b; N.splice(i,1); hit=true; break; }
+        if(L<8&&!onA&&!onB){ if(pr&&(!nx||Math.abs(pr.m-n.m)<=Math.abs(nx.m-n.m))) pr.b=n.b; else nx.a=n.a; N.splice(i,1); hit=true; break; } }
+      // one held note that sags or wobbles is still one note
+      for(let i=1;i<N.length;i++){ const a=N[i-1], b=N[i]; if(b.a-a.b>=4) continue; const d=Math.abs(a.m-b.m); if(d>=1.45||attack(b.a)>=1) continue;
+        let u=b.a; while(u>a.a&&!(p[u]&&Math.abs(p[u]-a.m)<.3)) u--; let v=b.a; while(v<b.b-1&&!(p[v]&&Math.abs(p[v]-b.m)<.3)) v++; const slow=v-u, sh=Math.min(a.b-a.a,b.b-b.a);
+        if(d<.62||slow>22||(sh<16&&d<1.1)){ a.b=b.b; a.m=held(a); N.splice(i,1); hit=true; break; } }
+      if(!hit) break; }
+    // repeated notes on one pitch
+    const R=[]; N.forEach(n=>{ const L=n.b-n.a, cuts=[]; let a=0; if(L>=14){ const o=ov(n.a,n.b), c=o.c, th=need(o.k);
+        for(let k=K.mn;k<L-K.mn;k++){ if(k-a<K.mn+1) continue; let mn=true; for(let j=k-5;j<=k+5;j++) if(c[j]<c[k]||(c[j]===c[k]&&j<k)){ mn=false; break; } if(!mn) continue;
+          let gap=0; for(let j=k-3;j<=k+3;j++) if(!p[n.a+j]) gap++; let lo=0; { const f=(x,y)=>{ const v=[]; for(let j=Math.max(0,x);j<Math.min(L,y);j++) if(p[n.a+j]) v.push(p[n.a+j]); return v; }, z=f(k-2,k+7), y=[...f(k-20,k-4),...f(k+9,k+25)]; if(z.length&&y.length>8) lo=pct(y,.5)-Math.min(...z); }   // a fresh start often scoops up from below
+          const d=dipAt(c,k), sc=d/th+(gap>=4&&d>3?.35:0)+(lo>.7&&d>2.5?.25:0); if(sc>=1){ cuts.push({k,d}); a=k; } }
+        // even, shallow pulsing is vibrato, not new notes
+        if(cuts.length>=3){ const g=cuts.slice(1).map((c,i)=>c.k-cuts[i].k), mg=g.reduce((s,x)=>s+x,0)/g.length, sd=Math.sqrt(g.reduce((s,x)=>s+(x-mg)**2,0)/g.length); if(mg<24&&sd<mg*.22&&pct(cuts.map(c=>c.d),.5)<9) cuts.length=0; }
+        n.cv=c; }
+      let s0=n.a; cuts.forEach(({k})=>{ let r=k; const c=n.cv, pk=Math.max(...c.slice(k,Math.min(L,k+15))); while(r<L-1&&c[r]<pk-6) r++; R.push({a:s0,b:n.a+k,re:s0!==n.a}); s0=n.a+Math.max(k,r-1); }); R.push({a:s0,b:n.b,re:s0!==n.a}); });
+    R.forEach(n=>{ while(n.a<n.b&&!p[n.a]) n.a++; while(n.b>n.a&&!p[n.b-1]) n.b--; });
+    let O=R.filter(n=>n.b-n.a>=6); O.forEach(n=>{ n.m=held(n); let mx=0; for(let t=n.a;t<n.b;t++) mx=Math.max(mx,e[t]); n.v=mx; });
+    O=O.filter(n=>n.v>Math.max(gate*1.4,loud*quiet)&&(n.b-n.a>=8||n.v>loud*.25));
+    // where does the note really begin? the moment the sound rises, not when the pitch settles
+    O.forEach((n,i)=>{ const lim=i?O[i-1].b:0; let a=n.a; const th=dB(n.v)-14; while(a>lim&&a>n.a-9&&E[a-1]>th&&E[a-1]<E[a]+3) a--; n.a=a; });
+    return O.map(n=>({a:n.a*HOP,b:n.b*HOP,m:n.m,v:n.v}));
+  }
+
+  function live(x,sr){   // one quick guess for the moving dots while you hum: [note, how sure 0..1]
+    const s=shrink(x,sr), d=highpass(s.x,s.rate,60), r=s.rate, W=Math.round(r*.032), maxL=Math.min(Math.floor(r/62),d.length-W-2), minL=Math.max(3,Math.floor(r/1900)), c=new Float32Array(maxL+2), o=d.length-W-maxL-2; let run=0, best=-1; c[0]=1;
+    for(let l=1;l<=maxL+1;l++){ let v=0; for(let i=o,z=o+W;i<z;i++){ const k=d[i]-d[i+l]; v+=k*k; } run+=v; c[l]=v*l/(run||1); }
+    let bv=9; for(let l=minL;l<=maxL;l++) if(c[l]<c[l-1]&&c[l]<=c[l+1]){ const q=c[l-1]-2*c[l]+c[l+1], v=Math.max(0,q>0?c[l]-(c[l-1]-c[l+1])**2/(8*q):c[l])+.05*Math.log2(l); if(v<bv){ bv=v; best=l; } }
+    if(best<0) return [0,0]; const a=c[best-1], b=c[best], e=c[best+1], q=a-2*b+e; return [midi(r/(best+(q>0?clamp((a-e)/(2*q),-1,1):0))),1-b];
+  }
+
+  async function listen(pcm,sr,opt={}){
+    const s=shrink(pcm,sr); let x=highpass(highpass(s.x,s.rate,45),s.rate,45), cut=0, raw=null, est=null, delay=0;
+    if(opt.ref){ const r=shrink(opt.ref,sr); await breathe(); const u=unbleed(x,highpass(highpass(r.x,r.rate,45),r.rate,45),s.rate); x=u.x; raw=u.raw; est=u.est; cut=u.cut; delay=u.delay; await breathe(); }
+    const T=Math.floor(x.length/(s.rate*HOP)), e=level(x,s.rate,T,.03), from=Math.floor((opt.from||0)/HOP);
+    const body=e.slice(from), loud=pct(body,.93), floor=Math.max(pct(e,.06),1e-7), gate=clamp(floor*2.4,loud*.035,loud*.16);
+    if(loud<2e-5) return {notes:[],p:new Float32Array(T),q:new Float32Array(T),e,loud,floor,gate:0,cut,delay};
+    const {p,q}=await pitchTrack(x,s.rate,e,gate), skip=Math.max(from,cut>.3?Math.ceil((delay+.08)/HOP):0); for(let t=0;t<Math.min(T,skip);t++) p[t]=0;   // the first moment can hold speaker sound from before recording began
+    let ov=overtones(x,s.rate,p); if(raw){ const o1=ov, o2=overtones(raw,s.rate,p); ov=(a,b)=>{ const u=o1(a,b), w=o2(a,b), mu=pct(u.c,.6), mw=pct(w.c,.6); return {c:u.c.map((v,i)=>Math.max(v-mu,(w.c[i]-mw)*K.mr)),k:u.k}; }; }   // cleaning can dent a held note: a new note must show before and after cleaning
+    const N=toNotes(p,q,e,ov,gate,loud,cut>.4?.1:.06), sure=n=>{ let v=0,k=0; for(let t=Math.round(n.a/HOP);t<n.b/HOP;t++){ v+=q[t]||0; k++; } return v/Math.max(1,k); };
+    const notes=N.length<3?N:N.filter((n,i)=>n.b-n.a>=.3||sure(n)>=.62||(i&&n.a-N[i-1].b<.5)||(N[i+1]&&N[i+1].a-n.b<.5));   // a lone, short, unclear blip is a bump or a breath, not the start of the tune
+    return {notes:est?notes.filter(n=>(n.vs=versus(raw,est,s.rate,n))>K.vs):notes,p,q,e,loud,floor,gate,cut,delay};
+  }
+
+  /* ---- 5. tune: which key was it, and which note of the key was each one ---- */
+  const SC={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10]};
+  const PROF={major:[6.35,2.23,3.48,2.33,4.38,4.09,2.52,5.19,2.39,3.66,2.29,2.88],minor:[6.33,2.68,3.52,5.38,2.6,3.53,2.54,4.75,3.98,2.69,3.34,3.17]};
+  const mod=(a,n)=>((a%n)+n)%n;
+  function fit(N,root,scale,o0,o1,prior,pull=0,at=0){   // follow a voice that is a bit flat or sharp, or slowly drifts, while snapping to the key
+    const inS=new Uint8Array(12); SC[scale].forEach(d=>{ inS[(d+root)%12]=1; }); const st=.1, pad=1.5, lo=o0-pad, B=Math.round((o1-o0+2*pad)/st)+1; let prev=new Float64Array(B), bk=[];
+    for(let b=0;b<B;b++){ const o=lo+b*st; prev[b]=o<o0-1e-9||o>o1+1e-9?1e9:prior(o); }
+    const pick=[]; N.forEach((n,i)=>{ const dip=i&&i<N.length-1&&Math.abs(N[i-1].m-n.m-1)<.45&&Math.abs(N[i+1].m-n.m-1)<.45?K.nb:1, w=clamp((n.b-n.a)/.3,.35,1.5), cur=new Float64Array(B), kb=new Int16Array(B), ks=new Int16Array(B);
+      for(let b=0;b<B;b++){ const o=lo+b*st, y=n.m-o, s0=Math.round(y); let c=1e9, cs=s0; for(let s=s0-1;s<=s0+1;s++){ const d=y-s, v=w*Math.min(d*d/K.sig,4)+(inS[mod(s,12)]?0:K.acc*clamp(w,.6,1)*dip); if(v<c){ c=v; cs=s; } }
+        let v=prev[b], from=b; if(i) for(let d=-4;d<=4;d++){ const z=b+d; if(d&&z>=0&&z<B){ const t=prev[z]+(d*st/K.dr)**2/2; if(t<v){ v=t; from=z; } } } cur[b]=v+c+(pull?pull*w*(o-at)**2:0); kb[b]=from; ks[b]=cs; }
+      bk.push(kb); pick.push(ks); prev=cur; });
+    let b=0; for(let k=1;k<B;k++) if(prev[k]<prev[b]) b=k; const cost=prev[b], s=new Array(N.length), of=new Array(N.length); for(let i=N.length-1;i>=0;i--){ s[i]=pick[i][b]; of[i]=lo+b*st; b=bk[i][b]; }
+    return {cost,s,of};
+  }
+  function profile(N,s,root,scale){   // how much these notes feel like home in this key
+    const h=new Float64Array(12); N.forEach((n,i)=>{ h[mod(s[i]-root,12)]+=Math.min(1.2,n.b-n.a)+.08; }); const P=PROF[scale], mh=h.reduce((a,b)=>a+b)/12, mp=P.reduce((a,b)=>a+b)/12; let a=0,b=0,c=0; for(let i=0;i<12;i++){ a+=(h[i]-mh)*(P[i]-mp); b+=(h[i]-mh)**2; c+=(P[i]-mp)**2; } return a/(Math.sqrt(b*c)||1);
+  }
+  function stepOf(s,root,scale){ const r=s-48-root, o=Math.floor(r/12), pc=r-12*o, S=SC[scale]; let i=S.indexOf(pc); return o*7+(i>=0?i:S.indexOf(pc-1)+.5); }   // .5 = the black key above that step
+  function tune(N,opt={}){   // opt.key = {root,scale} keeps the song's key and moves the tune into it; without it, the key comes from the tune
+    if(!N.length) return null; let best=null;
+    if(opt.key){ const {root,scale}=opt.key, live=opt.live;   // live = hummed along with the loop, so it is most likely already in key
+      for(let t=-6;t<=5;t++){ const r=fit(N,root,scale,t-.5,t+.5,o=>.5*(o-t)**2,live?K.pull:.1,t), pf=profile(N,r.s,root,scale); let c=r.cost+(live?(t?3+.5*Math.abs(t):0):.18*Math.abs(t))-(live?1:4)*pf;
+        if(opt.chordAt){ let g=0,k=0; N.forEach((n,i)=>{ const ch=opt.chordAt(i); if(ch){ const w=Math.min(1,n.b-n.a); k+=w; g+=ch.includes(mod(r.s[i],12))?w:0; } }); if(k) c-=(live?1:4)*g/k; }
+        if(!live&&mod(r.s[N.length-1]-root,12)===0) c-=.8; if(!best||c<best.c) best={c,root,scale,s:r.s,of:r.of,shift:-t}; } }
+    else for(let root=0;root<12;root++) for(const scale of ['major','minor']){ const r=fit(N,root,scale,-.5,.5,o=>.5*o*o), pf=profile(N,r.s,root,scale), last=mod(r.s[N.length-1]-root,12), first=mod(r.s[0]-root,12);
+      const c=r.cost+K.nd*(r.of[N.length-1]-r.of[0])**2-K.prof*pf-(last===0?K.last:last===7||last===4||last===3?.3:0)-(first===0||first===7?.3:0)+(scale==='minor'?K.minor:0); if(!best||c<best.c) best={c,root,scale,s:r.s,of:r.of,shift:0}; }
+    best.deg=best.s.map(s=>stepOf(s,best.root,best.scale)); return best;
+  }
+
+  /* ---- 6. rhythm: find your beat, even if it speeds up or slows down a little ---- */
+  const KC=k=>({1:K.k1,2:K.k2,3:K.k3,4:0,5:4,6:K.k6,7:4,8:K.k8,10:2.2,12:.8,14:2.2,16:.7,20:1.6,24:1.3,28:1.8,32:1.5})[k]??(k%4?5:2.2);
+  const KM=(m,k)=>{ m=mod(m,16); const o=m%2; return KC(k)+(o&&k%2===0?K.odd:0)+(k===3&&m%4!==0&&m%8!==3?K.k3x:0)+(k===4&&m%4===2?K.k4s:0); };
+  const MC=p=>{ p=mod(p,16); return p===0?0:p===8?.05:p%4===0?K.m4:p%2===0?K.m2:K.m1; };
+  function rhythm(N,opt={}){   // returns every start and length in 16ths of the beat, and the speed
+    const ctr=opt.tempo||104, n=N.length, on=N.map(x=>x.a), P=[]; for(let b=200;b>=50;b/=1.03) P.push(60/b/4); const Q=P.length, M=16, KX=48, KT=[]; for(let m=0;m<M;m++){ KT.push([0]); for(let k=1;k<=KX;k++) KT[m].push(KM(m,k)); }
+    if(n<2) return {tempo:ctr,g:[0],u:60/ctr/4,len:[clamp(Math.round((N[0].b-N[0].a)/(60/ctr/4)),1,16)]};
+    const spread=opt.spread||K.tp; let prev=new Float64Array(Q*M); for(let q=0;q<Q;q++){ const bpm=15/P[q], tp=(Math.log2(bpm/ctr)/spread)**2/2*(1+K.tn*Math.min(n,24)); for(let m=0;m<M;m++) prev[q*M+m]=tp+(m===0?0:m%4===0?1:m%2===0?2.2:5); }
+    const bk=[]; for(let i=1;i<n;i++){ const d=on[i]-on[i-1], rest=Math.max(0,on[i]-N[i-1].b), sg=Math.sqrt(K.ts**2+(K.tr*d)**2+(rest>.35?(.12*rest)**2:0)), cur=new Float64Array(Q*M).fill(1e9), kb=new Int32Array(Q*M);
+      for(let q=0;q<Q;q++){ const u=P[q], k0=Math.max(1,Math.floor((d-3.2*sg)/u)), k1=Math.min(KX,Math.max(k0,Math.ceil((d+3.2*sg)/u)));
+        const bp=new Float64Array(M).fill(1e9), bi=new Int32Array(M); for(let z=Math.max(0,q-3);z<=Math.min(Q-1,q+3);z++){ const tc=((z-q)*.0296/K.tq)**2/2; for(let m=0;m<M;m++){ const v=prev[z*M+m]+tc; if(v<bp[m]){ bp[m]=v; bi[m]=z*M+m; } } }
+        for(let k=k0;k<=k1;k++){ const er=(d-k*u)/sg, c=Math.min(er*er/2,14), kw=rest>.35?.5:1; for(let m=0;m<M;m++){ const m2=(m+k)%M, v=bp[m]+c+KT[m][k]*kw+MC(m2); if(v<cur[q*M+m2]){ cur[q*M+m2]=v; kb[q*M+m2]=bi[m]*64+k; } } } }
+      bk.push(kb); prev=cur; }
+    let s=0; for(let i=1;i<Q*M;i++) if(prev[i]<prev[s]) s=i; const ks=[], us=new Array(n); us[n-1]=P[Math.floor(s/M)]; for(let i=n-2;i>=0;i--){ const v=bk[i][s]; ks[i]=v%64; s=Math.floor(v/64); us[i]=P[Math.floor(s/M)]; }
+    const g=[s%M]; ks.forEach(k=>g.push(g[g.length-1]+k));
+    let a=0,b=0,mg=0,mt=0; g.forEach((v,i)=>{ mg+=v/n; mt+=on[i]/n; }); g.forEach((v,i)=>{ a+=(v-mg)*(on[i]-mt); b+=(v-mg)**2; }); const u=a/b;
+    return {tempo:15/u,g,u,us,len:lengths(N,g,i=>us[i])};
+  }
+  function lengths(N,g,uAt){ return N.map((x,i)=>{ const u=uAt(i), next=i+1<N.length?g[i+1]-g[i]:1e9, gap=i+1<N.length?N[i+1].a-x.b:9; let L=Math.max(1,Math.round((x.b-x.a)/u)); if(gap<Math.max(.13,u*1.3)) L=next; return Math.min(L,next); }); }
+  function onLoop(N,tempo,opt={}){   // hummed over the loop: x.a is already in song time (seconds from the top of the loop)
+    const u=15/tempo, st=.25, L0=-2.5, B=27, G=[-1,0,1], S=B*3; let prev=null, bk=[], gs=[];
+    N.forEach((x,i)=>{ const pos=x.a/u, cur=new Float64Array(S), kb=new Int16Array(S), gg=new Int32Array(S); for(let b=0;b<B;b++){ const L=L0+b*st; for(let j=0;j<3;j++){ const g=Math.max(0,Math.round(pos-L)+G[j]), er=(pos-L-g)*u/.042, id=b*3+j; let v=1e9, from=0;
+          if(!i) v=(L/1.1)**2/2; else for(let z=0;z<B;z++){ const tc=((z-b)*st/.3)**2/2; if(tc>8) continue; for(let y=0;y<3;y++){ const id2=z*3+y, k=g-gs[i-1][id2]; if(k<1) continue; const c=prev[id2]+tc+.45*KM(gs[i-1][id2],Math.min(k,48)); if(c<v){ v=c; from=id2; } } }
+          cur[id]=v+Math.min(er*er/2,12)+1.15*MC(g); kb[id]=from; gg[id]=g; } } bk.push(kb); gs.push(gg); prev=cur; });
+    let s=0; for(let i=1;i<S;i++) if(prev[i]<prev[s]) s=i; const g=[]; let lag=0; for(let i=N.length-1;i>=0;i--){ g[i]=gs[i][s]; lag+=(L0+Math.floor(s/3)*st)/N.length; s=bk[i][s]; }
+    return {tempo,g,u,lag:lag*u,len:lengths(N,g,()=>u)};
+  }
+  return {K,live,listen,tune,rhythm,onLoop,shrink,unbleed,pitchTrack,stepOf,midi,HOP};
+})();
+/* HUM-ENGINE-END */
+/* ================= hum a tune: record first, work it out after. No countdown, no key to hit, no speed to keep ================= */
 (()=>{
   const dlg=$('humDlg'); if(!dlg) return;
-  const cv=$('humCv'), cx=cv.getContext('2d');
-  let stream=null, an=null, src=null, buf=null, frames=[], timer=null, phase='idle', backup=null, recStart=0, n=16, raf=0, keep=null, hT=null;
-  const st=m=>{ $('humStat').textContent=m; };
-  const btns=h=>{ $('humBtns').innerHTML=h; };
-  let dsBuf=null;
-  function pitchOf(d,sr){   // YIN-style: returns [hz, clarity, rms]
-    if(sr>30000){ const n=d.length>>1; if(!dsBuf||dsBuf.length!==n) dsBuf=new Float32Array(n); // lowpass [.25 .5 .25] + decimate by 2: ~4x cheaper, same accuracy for 70-1000 Hz
-      for(let i=0;i<n;i++){ const j=2*i; dsBuf[i]=.25*(j?d[j-1]:d[j])+.5*d[j]+.25*d[j+1]; } d=dsBuf; sr/=2; }
-    let rms=0; for(let i=0;i<d.length;i++) rms+=d[i]*d[i]; rms=Math.sqrt(rms/d.length); if(rms<.008) return [0,0,rms];
-    const W=d.length>>1, minL=Math.floor(sr/1000), maxL=Math.min(Math.floor(sr/55),d.length-W-1), df=new Float32Array(maxL+2);
-    for(let l=1;l<=maxL+1&&l<d.length-W;l++){ let s=0; for(let i=0;i<W;i++){ const x=d[i]-d[i+l]; s+=x*x; } df[l]=s; }
-    let run=0, best=-1, gl=-1; const c=new Float32Array(maxL+2); c[0]=1;
-    for(let l=1;l<=maxL;l++){ run+=df[l]; c[l]=df[l]*l/(run||1); }   // normalise from lag 1, else short lags (high voices) are skewed
-    for(let l=minL;l<=maxL;l++){ if(gl<0||c[l]<c[gl]) gl=l; if(best<0&&c[l]<.15){ best=l; for(let k=l+1;k<=maxL&&k<l*1.15&&c[k]<.3;k++) if(c[k]<c[best]) best=k; } }   // true bottom of the dip, not the first noise wiggle
-    if(best<0){ if(gl<0||c[gl]>.35) return [0,0,rms]; best=gl; }
-    const a=c[best-1], b=c[best], e=best+1<=maxL?c[best+1]:b, den=a-2*b+e, sh=den>0?(a-e)/(2*den):0;
-    return [sr/(best+Math.max(-1,Math.min(1,sh))), 1-b, rms];
-  }
-  const midiOf=hz=>69+12*Math.log2(hz/440);
-  function stepOf(m){ // octave-aware scale step (degree + 7 per octave), so higher hums stay higher
-    const sc=SCALES[G.scale], x=m-G.root, o=Math.floor(x/12), pc=x-o*12; let best=0, bo=o, bd=99;
-    sc.forEach((v,i)=>{ [[v,o],[v+12,o+1]].forEach(([vv,oo])=>{ const d=Math.abs(pc-vv); if(d<bd){ bd=d; best=i; bo=oo; } }); }); return bo*7+best; }
-  function degOf(m){ // nearest scale degree (0-6) to this pitch, in the song's key
-    const sc=SCALES[G.scale], pc=((m-G.root)%12+12)%12; let best=0, bd=99;
-    sc.forEach((v,i)=>{ const d=Math.min(Math.abs(pc-v),12-Math.abs(pc-v)); if(d<bd){ bd=d; best=i; } }); return best;
-  }
-  function draw(){
-    const W=cv.width, H=cv.height; cx.clearRect(0,0,W,H);
-    const col=T().color||'#a78bfa';
-    if(phase==='rec'||phase==='done'){ // beat grid
-      cx.strokeStyle='#ffffff14'; for(let b=0;b<=n;b++){ const x=b/n*W; cx.lineWidth=b%4?1:2; cx.beginPath(); cx.moveTo(x,0); cx.lineTo(x,H); cx.stroke(); }
-      if(phase==='rec'){ const x=Math.min(1,(nowBeats()-recStart)/n)*W; cx.fillStyle='#ffffff10'; cx.fillRect(0,0,x,H); cx.fillStyle='#fff'; cx.fillRect(x-1,0,2,H); }
-    }
-    const fr=phase==='rec'||phase==='done'?frames:frames.slice(-120), lo=36, hi=84;
-    for(let k=lo;k<=hi;k++){ const pc=((k-G.root)%12+12)%12; if(!SCALES[G.scale].includes(pc)) continue; const y=H-(k-lo)/(hi-lo)*H; cx.fillStyle=pc?'#ffffff0b':'#ffffff22'; cx.fillRect(0,y-.5,W,1); }
-    cx.fillStyle=col;
-    fr.forEach((f,i)=>{ if(!f.m) return; const x=phase==='rec'||phase==='done'?f.b/n*W:i/120*W, y=H-(f.m-lo)/(hi-lo)*H; cx.globalAlpha=.35+.65*f.c; cx.fillRect(x-1.5,y-1.5,3,3); });
-    cx.globalAlpha=1;
-    if(keep){ keep.forEach(([deg,a,b,m],i)=>{ const y=H-(m-lo)/(hi-lo)*H; cx.fillStyle=col; cx.beginPath(); cx.roundRect(a/n*W+1,y-6,Math.max(4,(b-a)/n*W-2),12,5); cx.fill(); if(i===selI){ cx.strokeStyle='#fff'; cx.lineWidth=3; cx.stroke(); } }); }
-    if(phase==='wait'){ const cd=/(\d)$/.exec($('humStat').textContent); if(cd){ cx.fillStyle='#fff'; cx.globalAlpha=.85; cx.font='600 72px system-ui,-apple-system,sans-serif'; cx.textAlign='center'; cx.textBaseline='middle'; cx.fillText(cd[1],W/2,H/2); cx.globalAlpha=1; cx.textAlign='start'; cx.textBaseline='alphabetic'; } }
-    raf=requestAnimationFrame(draw);
-  }
-  let sm=0, shown=null;
-  function sample(){
-    an.getFloatTimeDomainData(buf); const [hz,c,rms]=pitchOf(buf,ctx.sampleRate);
-    const m=hz>55&&hz<1000&&c>.7?midiOf(hz):0;
-    if(m){ sm=sm&&Math.abs(m-sm)<2?sm+.35*(m-sm):m; if(shown==null||Math.abs(sm-shown)>.7) shown=Math.round(sm); } else sm=0;
-    $('humNote').textContent=m?NOTES[((shown%12)+12)%12]:'–';
-    const lat=(ctx.baseLatency||0)+(ctx.outputLatency||0)+.06;   // you hear the beat late and the mic hears you late
-    const b=phase==='rec'?nowBeats()-recStart-lat/(60/G.tempo):0;
-    if(phase!=='done') frames.push({b,m,c,rms});
-    if(phase!=='rec'&&frames.length>400) frames.splice(0,200);
-  }
-  async function open(){
-    const t=T(); if(t.kind==='drums'){ flash('Pick a synth track to hum on (Melody works best).'); return; }
-    ensure(); $('humTrk').textContent='· '+t.name; phase='idle'; keep=null; frames=[];
-    btns('<button class="btn big" id="humGo">● Start</button>'); $('humGo').onclick=start; st(''); dlg.showModal(); cancelAnimationFrame(raf); draw();
-    try{
-      try{ if(navigator.audioSession) navigator.audioSession.type='play-and-record'; }catch(_){}   // iOS refuses the mic silently in 'playback' mode
-      const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:false}});
-      if(!dlg.open){ s.getTracks().forEach(x=>x.stop()); return; }
-      if(stream) stream.getTracks().forEach(x=>x.stop()); stream=s;
-      if(ctx.state!=='running') ctx.resume().catch(()=>{});
-      src=ctx.createMediaStreamSource(stream); an=ctx.createAnalyser(); an.fftSize=2048; buf=new Float32Array(an.fftSize);
-      const hp1=ctx.createBiquadFilter(), hp2=ctx.createBiquadFilter(); [hp1,hp2].forEach(f=>{ f.type='highpass'; f.frequency.value=55; f.Q.value=.707; }); // kill 50/60 Hz mains hum + rumble
-      src.connect(hp1); hp1.connect(hp2); hp2.connect(an);
-      clearInterval(timer); timer=setInterval(sample,20); st('Hum "doo doo" on one note at a time: you should see dots move. Press Start, hum after the 4 clicks, and don\'t worry about timing, it gets snapped to the beat.');
-    }catch(e){ const framed=window.top!==window.self;
-      if(framed||!navigator.mediaDevices){ $('humStat').innerHTML='The mic is blocked in this preview. <a href="https://randalfs.github.io/chord-synth/" target="_blank" rel="noopener" style="color:var(--ink);text-decoration:underline">Open Chord Synth in its own tab</a> to hum.'; }
-      else { const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
-        const msg=e&&e.name==='NotAllowedError'
-          ? (ios?'The mic is switched off for this site. In Safari tap <b>aA</b> (left of the address) → <b>Website Settings</b> → <b>Microphone → Allow</b>. Using the Home Screen app? Open <b>Settings → Apps → Safari → Microphone → Allow</b>. Then tap the button below.'
-                :'Mic blocked. Click the 🔒 next to the web address, allow Microphone, then tap the button below.')
-          : 'No mic found. Check your sound settings, then tap the button below.';
-        $('humStat').innerHTML=msg;
-        btns('<button class="btn big" id="humAllow">🎤 Allow microphone</button>'); $('humAllow').onclick=()=>{ close(); open(); }; } }
-  }
-  function start(){
-    if(!an){ st('No mic access yet.'); return; }
-    if(ctx.state!=='running') ctx.resume().catch(()=>{});
-    const t=hT=T(); n=lenBeats(); backup=t.events.slice(); keep=null; selI=-1; editBar();
-    if(!t.mute){ t.mute=true; applyTrack(t); t._humMuted=true; }
-    const others=TRACKS.some(o=>o!==t&&!o.mute&&o.events.length);
-    btns('<button class="btn" id="humStop">Cancel</button>'); $('humStop').onclick=cancel;
-    const go=()=>{ phase='rec'; frames=[]; recOn(); recStart=nowBeats(); if(clock.state==='run'&&others){ const top=Math.round(recStart/n)*n; if(Math.abs(recStart-top)<1) recStart=top; } st('Recording… hum now!'); const end=()=>{ if(phase!=='rec') return; if(nowBeats()-recStart>=n) finish(); else setTimeout(end,30); }; end(); };
-    if(clock.state==='run'&&others){ // wait for the top of the loop, counting the last 4 beats
-      phase='wait'; let prevLeft=1e9; const tick=()=>{ if(phase!=='wait') return; const tb=nowBeats(), left=n-(tb%n);
-        if(left<=.02||left>prevLeft){ go(); return; } prevLeft=left; st(left<=4?'Get ready… '+Math.ceil(left):'Starts at the top of the loop…'); setTimeout(tick,15); }; tick();
-    } else { // count in 4 clicks, then start the loop
-      if(clock.state!=='idle') stopAll(); phase='wait'; const bm=beatMs(); let k=0;
-      const cnt=()=>{ if(phase!=='wait') return; if(k<4){ click(k===0); st('Get ready… '+(4-k)); k++; setTimeout(cnt,bm); } else { startClock(); go(); } }; cnt();
-    }
-  }
-  function finish(){
-    phase='done'; const t=T(), sl=n*2, slots=[];   // 8th-note grid
-    take={v:1,ua:navigator.userAgent,root:G.root,scale:G.scale,tempo:G.tempo,beats:n,sr:ctx.sampleRate,lat:(ctx.baseLatency||0)+(ctx.outputLatency||0),frames:frames.map(f=>[+f.b.toFixed(3),+(+f.m).toFixed(2),+f.c.toFixed(2),+f.rms.toFixed(4)]),heard:null,blob:null}; recOff(take); $('humSave').disabled=false;
-    { // speaker bleed: frames not clearly louder than the backing floor (quiet 20% of the take) are not voice
-      const r=frames.map(f=>f.rms).sort((p,q)=>p-q), q=p=>r[Math.min(r.length-1,Math.floor(p*r.length))]||0;
-      const thr=Math.min(q(.2)*2.2,q(.9)*.5); frames.forEach(f=>{ if(f.m&&f.rms<thr) f.m=0; }); }
-    let off=0; { const sc=SCALES[G.scale], vm=frames.filter(f=>f.m); if(vm.length>=10){ let bs=1e9; // nobody hums at exactly A440: find the +-half-step shift that best fits the key
-      for(let o=-.5;o<=.501;o+=.05){ let s2=vm.length*o*o*.1; vm.forEach(f=>{ const pc=((f.m-o-G.root)%12+12)%12; let d=99; sc.forEach(x=>{ d=Math.min(d,Math.abs(pc-x),12-Math.abs(pc-x)); }); s2+=d*d; }); if(s2<bs){ bs=s2; off=o; } } } }
-    { // learn this take's lead/lag: shift all frames so note onsets sit closest to the 8th grid (max ~90ms)
-      const ons=[]; for(let i=1;i<frames.length-1;i++){ const p=frames[i-1], f=frames[i], q=frames[i+1];
-        if(f.m&&(!p.m||Math.abs(f.m-p.m)>.7)&&q.m&&Math.abs(q.m-f.m)<.5) ons.push(f.b); }
-      if(ons.length>=3){ const w=.5, lim=w*.48; let bs=0, be=1e9;   // fix my timing: up to ~a quarter beat early or late
-       
-        for(let s=-lim;s<=lim+1e-9;s+=w/40){ let e=ons.length*(s*.15)**2; ons.forEach(o=>{ const r=((o+s)%w+w)%w; e+=Math.min(r,w-r)**2; }); if(e<be){ be=e; bs=s; } }
-        frames.forEach(f=>{ f.b+=bs; }); }
-    }
-    // smooth over ~1 vibrato period (9 frames), ignoring octave jumps; then down-weight frames still moving (scoops, glides)
-    const pv=frames.map(x=>x.m), sm=pv.map((m,i)=>{ if(!m) return 0; let s=0,k=0; for(let j=i-4;j<=i+4;j++) if(pv[j]&&Math.abs(pv[j]-m)<2.5){ s+=pv[j]; k++; } return s/k; });
-    const wt=sm.map((m,i)=>{ if(!m) return 0; const p=sm[i-3]||m, q=sm[i+3]||m; return 1/(1+4*Math.abs(q-p)); });
-    for(let i=0;i<sl;i++){ const a=i/2, b=a+.5, idx=[]; frames.forEach((x,j)=>{ if(x.b>=a&&x.b<b) idx.push(j); }); const vi=idx.filter(j=>sm[j]);
-      if(idx.length&&vi.length>=3&&vi.length/idx.length>=.3){ const ps=vi.map(j=>[sm[j],wt[j]]).sort((p,q)=>p[0]-q[0]); let half=ps.reduce((s,p)=>s+p[1],0)/2, m=ps[0][0]; for(const p of ps){ half-=p[1]; m=p[0]; if(half<=0) break; }
-        slots.push({m,deg:stepOf(m-off),on:false,r:Math.max(...idx.map(j=>frames[j].rms))}); } else slots.push(null); }
-    let pk=0, lo=1e9, dip=false; for(const x of frames){ // loudness valley then voiced recovery = new attack ("doo doo doo")
-      if(!dip&&pk>.012&&x.rms<pk*.45){ dip=true; lo=x.rms; }
-      if(dip){ lo=Math.min(lo,x.rms); if(x.m&&x.rms>lo*2&&x.rms>pk*.6){ const i=Math.round(x.b*2); if(slots[i]) slots[i].on=true; dip=false; pk=x.rms; } continue; }
-      pk=Math.max(pk*.96,x.rms); }
-    for(let i=1;i<sl;i++){ const p=slots[i-1], s=slots[i]; if(s&&p&&s.deg===p.deg&&s.r>p.r*1.8) s.on=true; } // re-attack on the same note
-    { // forgiving: a held note that wobbles (drifts a step or two without a new attack) is ONE note at its steadiest pitch
-      let i=0; while(i<sl){ if(!slots[i]){ i++; continue; } let j=i+1; while(j<sl&&slots[j]&&!slots[j].on&&Math.abs(slots[j].m-slots[i].m)<=2.6) j++;
-        if(j-i>1){ const ms=slots.slice(i,j).map(x=>x.m).sort((p,q)=>p-q), m=ms[Math.floor(ms.length/2)], d=stepOf(m-off); for(let k=i;k<j;k++){ slots[k].m=m; slots[k].deg=d; } }
-        i=j; } }
-    keep=[]; for(let i=0;i<sl;i++){ const s=slots[i]; if(!s) continue; const prev=keep[keep.length-1];
-      if(prev&&prev[2]===i/2&&prev[0]===s.deg&&!s.on){ prev[2]=(i+1)/2; } else keep.push([s.deg,i/2,(i+1)/2,s.m]); }
-    keep=keep.filter(k=>k[2]-k[1]>=.25||keep.length<3);
-    if(keep.length){ // keep every note's real name and the tune's shape: only move the whole tune by full octaves so it sits in this track's range (two octaves wide)
-      const st=keep.map(k=>k[0]), mid=(Math.min(...st)+Math.max(...st))/2, base=7*Math.round((mid-3)/7);
-      keep.forEach(k=>{ let d=k[0]-base; while(d>13) d-=7; while(d<-7) d+=7; k[0]=d; }); }
-    take.heard=keep.map(k=>[k[0],k[1],k[2],+k[3].toFixed(2)]); selI=-1;
-    if(!keep.length){ editBar(); st("Didn't catch any notes. Try a bit louder, closer to the mic."); btns('<button class="btn big" id="humGo">● Try again</button>'); $('humGo').onclick=()=>{ restore(); start(); }; return; }
-    writeNotes(t); t.auto=false;
-    if(t._humMuted){ t.mute=false; applyTrack(t); t._humMuted=false; }
-    renderLanes(); updateUI(); if(clock.state!=='run') startClock();
-    st(keep.length+' notes: '+keep.map(k=>chordName(t,k[0])).join(' ')+'. Playing it back. Wrong note? Tap it, then fix it.'); editBar();
-    const prevTake=dlg._lastTake; dlg._lastTake=t.events.slice();
-    btns('<button class="btn" id="humRe">↺ Try again</button>'+(prevTake?'<button class="btn" id="humPrev">◀ Previous take</button>':'')+'<button class="btn big" id="humKeep">✓ Keep it</button>');
-    if(prevTake) $('humPrev').onclick=()=>{ t.events=prevTake.slice(); dlg._lastTake=t.events.slice(); renderLanes(); updateUI(); st('Back to your previous take. Keep it or try again.'); };
-    $('humKeep').onclick=()=>{ backup=null; commit('hummed tune'); flash('Tune saved on '+t.name+' ✓'); close(); };
-    $('humRe').onclick=()=>{ restore(); start(); };
-  }
-  /* ---- fix the notes by hand: tap a note, then move, join or delete it (or drag it up and down) ---- */
-  let selI=-1, dragY=null, take=null, takeN=0, mr=null;
-  function writeNotes(t){ t.events=[]; keep.forEach(([deg,a,b])=>{ t.events.push({beat:a,type:'down',deg,cycle:-1},{beat:Math.min(n-.01,b-.02),type:'up',deg,cycle:-1}); }); t.events.sort((p,q)=>p.beat-q.beat); }
-  function applyEdit(){ const t=hT||T(); writeNotes(t); dlg._lastTake=t.events.slice(); renderLanes(); updateUI(); editBar(); }
-  function editBar(){ const e=$('humEdit'), on=phase==='done'&&keep&&keep.length>0; e.style.display=on?'flex':'none'; if(!on) return; e.querySelectorAll('button').forEach(b=>{ b.disabled=selI<0; }); $('humJoin').disabled=selI<0||selI>=keep.length-1; }
-  function move(d){ const k=keep[selI]; if(!k) return; const nd=k[0]+d; if(nd<-7||nd>13){ st('That is the '+(d>0?'highest':'lowest')+' note this track can play here.'); return; }
-    const sc=SCALES[G.scale], val=i=>sc[((i%sc.length)+sc.length)%sc.length]+12*Math.floor(i/sc.length); k[3]+=val(nd)-val(k[0]); k[0]=nd; applyEdit();
-    try{ const t=hT||T(); voice(t,chordNotes(t,nd)[0],.3); }catch(e){} st('Note '+(selI+1)+' is now '+chordName(hT||T(),nd)+'.'); }
-  $('humUp').onclick=()=>move(1); $('humDn').onclick=()=>move(-1);
-  $('humDel').onclick=()=>{ if(selI<0) return; keep.splice(selI,1); selI=-1; applyEdit(); st('Note deleted.'); };
-  $('humJoin').onclick=()=>{ const k=keep[selI], nx=keep[selI+1]; if(!k||!nx) return; k[2]=nx[2]; keep.splice(selI+1,1); applyEdit(); st('Joined into one longer note.'); };
-  cv.addEventListener('pointerdown',e=>{ if(phase!=='done'||!keep||!keep.length) return; const r=cv.getBoundingClientRect(), bx=(e.clientX-r.left)/r.width*n; let bi=-1, bd=1e9;
-    keep.forEach((k,i)=>{ const d=bx<k[1]?k[1]-bx:bx>k[2]?bx-k[2]:0; if(d<bd){ bd=d; bi=i; } }); selI=bd<1?bi:-1; dragY=e.clientY; try{ cv.setPointerCapture(e.pointerId); }catch(_){} editBar(); if(selI>=0) st('Note '+(selI+1)+' picked. Drag it up or down, or use the buttons.'); });
-  cv.addEventListener('pointermove',e=>{ if(dragY==null||selI<0) return; const dy=dragY-e.clientY; if(Math.abs(dy)>=14){ move(dy>0?1:-1); dragY=e.clientY; } });
-  ['pointerup','pointercancel'].forEach(ev=>cv.addEventListener(ev,()=>{ dragY=null; }));
-  /* ---- save a take: your real voice + what the tool heard + your fixes, in one file ---- */
-  function recOn(){ mr=null; try{ if(!window.MediaRecorder||!stream) return; const ty=['audio/webm;codecs=opus','audio/mp4','audio/webm'].find(x=>MediaRecorder.isTypeSupported(x)); const m=new MediaRecorder(stream,ty?{mimeType:ty}:undefined), ch=[]; m.ondataavailable=e=>{ if(e.data&&e.data.size) ch.push(e.data); }; m._ch=ch; m.start(); mr=m; }catch(e){ mr=null; } }
-  function recOff(tk){ const m=mr; mr=null; if(!m) return; try{ m.onstop=()=>{ if(tk) tk.blob=new Blob(m._ch,{type:m.mimeType||'audio/webm'}); }; m.stop(); }catch(e){} }
-  $('humSave').onclick=async()=>{ if(!take) return; const o={...take,fixed:keep?keep.map(k=>[k[0],k[1],k[2]]):null}; delete o.blob;
-    if(take.blob){ const a=new Uint8Array(await take.blob.arrayBuffer()); let b=''; for(let i=0;i<a.length;i+=0x8000) b+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000)); o.audio=btoa(b); o.audioType=take.blob.type; }
-    saveBlob(new Blob([JSON.stringify(o)],{type:'application/json'}),'hum-take-'+(++takeN)+'.json'); st('Take saved as hum-take-'+takeN+'.json. Send that file to Claude.'); };
-  function restore(){ const t=T(); if(backup){ t.events=backup; backup=null; renderLanes(); updateUI(); } if(t._humMuted){ t.mute=false; applyTrack(t); t._humMuted=false; } }
-  function cancel(){ phase='idle'; recOff(null); restore(); keep=null; selI=-1; editBar(); btns('<button class="btn big" id="humGo">● Start</button>'); $('humGo').onclick=start; st('Cancelled.'); }
-  function close(){ recOff(null); if(phase!=='done'||backup) restore(); phase='idle'; selI=-1; editBar(); clearInterval(timer); cancelAnimationFrame(raf); try{ src&&src.disconnect(); }catch(e){} if(stream) stream.getTracks().forEach(x=>x.stop()); stream=an=src=null; if(dlg.open) dlg.close(); try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(_){} }
+  const cv=$('humCv'), cx=cv.getContext('2d'), DMIN=-7, DMAX=13.5, IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  let phase='off', mic=null, opening=null, rec=null, take=null, prev=null, base=null, target=3, withLoop=true, sel=-1, raf=0, live=[], floor=0, shown=null, saves=0, openT=0;
+  const say=(m,html)=>{ const e=$('humStat'); if(html) e.innerHTML=m; else e.textContent=m; };
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms)), med=a=>{ const s=a.slice().sort((x,y)=>x-y); return s[s.length>>1]; };
+  const nameOf=i=>i===3&&/^Track \d$/.test(TRACKS[3].name)?'Melody':TRACKS[i].name;
+
+  /* ---- the song as it was, so "try again" and "throw away" always bring it back exactly ---- */
+  const grab=()=>({G:{...G},SEL,prog:songProg,spec:songSpec,en:songEnergy,run:clock.state==='run',tr:TRACKS.map(t=>{ const o={}; TRK_KEYS.forEach(k=>o[k]=t[k]); o.events=t.events.map(e=>({...e})); o.auto=t.auto; return o; })});
+  function put(b){ const run=clock.state==='run', tb=run?nowBeats():0; releaseLoops(); Object.assign(G,b.G); songProg=b.prog; songSpec=b.spec; songEnergy=b.en;
+    b.tr.forEach((o,i)=>{ const t=TRACKS[i]; TRK_KEYS.forEach(k=>{ t[k]=o[k]; }); t.events=o.events.map(e=>({...e})); t.auto=o.auto; applyTrack(t); }); SEL=b.SEL;
+    if(run){ clock.t0=performance.now()-tb*beatMs(); clock.lastPos=tb%lenBeats(); clock.lastTb=null; } applyGlobal(); syncSong(); syncControls(); updateUI(); markGenre(); }
+  const rest=()=>TRACKS.filter((t,i)=>i!==target&&t.events.length), audible=()=>rest().filter(t=>!t.mute);
+
+  /* ---- microphone: raw sound, exactly as it comes in, next to a copy of what the app itself is playing ---- */
+  const WL="class HumTap extends AudioWorkletProcessor{constructor(){super();this.z();this.port.onmessage=()=>{this.end=1}}z(){this.a=new Float32Array(1024);this.b=new Float32Array(1024);this.n=0}process(I){const i=I[0],l=i[0],r=i[1],k=l?l.length:128;for(let j=0;j<k;j++){if(!this.n)this.t=currentTime+j/sampleRate;this.a[this.n]=l?l[j]:0;this.b[this.n++]=r?r[j]:0;if(this.n===1024){this.port.postMessage([this.t,this.a,this.b],[this.a.buffer,this.b.buffer]);this.z()}}return !this.end}}registerProcessor('hum-tap',HumTap)";
+  async function tapNode(ac){
+    try{ if(!ac._hum) ac._hum=ac.audioWorklet.addModule(URL.createObjectURL(new Blob([WL],{type:'text/javascript'}))); await ac._hum;
+      const n=new AudioWorkletNode(ac,'hum-tap',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1],channelCount:2,channelCountMode:'explicit',channelInterpretation:'discrete'}); n.port.onmessage=e=>onBuf(...e.data); return n; }
+    catch(e){ ac._hum=null; const n=ac.createScriptProcessor(1024,2,1); n.onaudioprocess=e=>{ const b=e.inputBuffer; onBuf(ac.currentTime-b.duration,b.getChannelData(0).slice(),b.getChannelData(1).slice()); }; return n; } }
+  function openMic(){ if(mic) return Promise.resolve(true); if(opening) return opening;
+    return opening=(async()=>{ let s=null;
+      try{
+        if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) throw {name:'NoApi'};
+        ensure(); try{ if(navigator.audioSession) navigator.audioSession.type='play-and-record'; }catch(_){}   // iOS refuses the mic silently in 'playback' mode
+        const want={echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1}; let id=null; try{ id=localStorage.getItem('chordsynth.mic'); }catch(_){} if(id) want.deviceId={ideal:id};
+        s=await navigator.mediaDevices.getUserMedia({audio:want}); if(!dlg.open){ s.getTracks().forEach(x=>x.stop()); return false; }
+        if(ctx.state!=='running') await Promise.race([ctx.resume().catch(()=>{}),sleep(600)]);
+        let ac=ctx, src=null; try{ src=ctx.createMediaStreamSource(s); }
+        catch(_){ const g=s.getAudioTracks()[0].getSettings().sampleRate; for(const r of [g,48000,44100,16000,32000,24000,8000]){ if(!r) continue; let c=null; try{ c=new (window.AudioContext||window.webkitAudioContext)({sampleRate:r}); src=c.createMediaStreamSource(s); ac=c; break; }catch(e){ if(c) c.close().catch(()=>{}); } } if(!src) throw {name:'NoMix'}; }   // Firefox: mic and page run at different rates
+        const node=await tapNode(ac), mix=ac.createChannelMerger(2), end=ac.createGain(); let tap=null; end.gain.value=0; src.connect(mix,0,0); if(ac===ctx&&window._outNode){ tap=ac.createGain(); window._outNode.connect(tap); tap.connect(mix,0,1); window._clickTap=tap; }
+        mix.connect(node); node.connect(end); end.connect(ac.destination);
+        const tr=s.getAudioTracks()[0]; mic={s,ac,src,node,tap,end,sr:ac.sampleRate,label:tr.label||'',id:(tr.getSettings&&tr.getSettings().deviceId)||'',any:false,t0:performance.now(),skew:1e9,ring:new Float32Array(4096)}; floor=1; live=[];
+        tr.onended=()=>{ if(!mic||mic.s!==s) return; if(phase==='rec'&&rec.n) finish(); else { closeMic(); if(phase==='ready') trouble({name:'Lost'}); } };
+        listMics(); return true;
+      }catch(e){ if(s) s.getTracks().forEach(x=>x.stop()); trouble(e||{}); return false; } finally{ opening=null; } })(); }
+  function closeMic(){ const m=mic; mic=null; window._clickTap=null; if(m){ try{ if(m.node.port){ m.node.port.onmessage=null; m.node.port.postMessage(0); } else m.node.onaudioprocess=null; }catch(_){} try{ m.src.disconnect(); m.node.disconnect(); m.end.disconnect(); }catch(_){} try{ if(m.tap) window._outNode.disconnect(m.tap); }catch(_){}
+      m.s.getTracks().forEach(x=>{ x.onended=null; x.stop(); }); if(m.ac!==ctx) m.ac.close().catch(()=>{}); } try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(_){} }
+  async function listMics(){ const o=$('humMicO'), s=$('humMic'); o.style.display='none'; try{ const L=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==='audioinput'&&d.deviceId&&d.deviceId!=='communications'); if(!mic||L.length<2) return; s.innerHTML=''; L.forEach((d,i)=>s.add(new Option((d.label||'Microphone '+(i+1)).replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)$/i,''),d.deviceId))); if(L.some(d=>d.deviceId===mic.id)) s.value=mic.id; o.style.display=''; }catch(_){} }
+  function trouble(e){ const n=e&&e.name; closeMic(); if(!dlg.open) return; phase='ready'; let m;
+    if(n==='NoApi'||(n==='NotAllowedError'&&window.top!==window.self)) m='The mic is blocked in this preview. <a href="https://randalfs.github.io/chord-synth/" target="_blank" rel="noopener">Open Chord Synth in its own tab</a> to hum.';
+    else if(n==='NotAllowedError') m=IOS?'The mic is switched off for this site. In Safari tap <b>aA</b> left of the address, then <b>Website Settings</b>, then <b>Microphone: Allow</b>. Using the Home Screen app? Open <b>Settings, Apps, Safari, Microphone: Allow</b>.':'Your browser is blocking the mic for this site. Click the icon left of the web address, allow the microphone, then press the button below.';
+    else if(n==='NotFoundError') m='I can’t find a microphone. Plug one in or check your sound settings, then press the button below.';
+    else if(n==='NotReadableError') m='Another app is using the mic. Close it, then press the button below.';
+    else if(n==='Lost') m='The mic was disconnected. Press the button below to pick it up again.';
+    else m='The mic didn’t start. Press the button below to try again.';
+    say(m,true); btns([['humAllow','Turn on the mic','big',()=>ready()]]); }
+
+  /* ---- every ~20 ms of sound lands here ---- */
+  function onBuf(t,a,b){ if(!mic) return; const m=mic; m.skew=Math.min(m.skew,performance.now()/1000-m.ac.currentTime); m.ring.copyWithin(0,a.length); m.ring.set(a,m.ring.length-a.length);
+    let e=0, pk=0; for(let i=0;i<a.length;i++){ const v=a[i]; e+=v*v; if(v>pk) pk=v; else if(-v>pk) pk=-v; } const lv=Math.sqrt(e/a.length), sec=a.length/m.sr; if(pk>1e-6) m.any=true; floor=Math.min(floor*1.0025,Math.max(lv,1e-7));
+    let on=false, nt=0; if(lv>Math.max(floor*2.2,1.5e-5)){ const [n,c]=HUM.live(m.ring,m.sr); if(c>.72&&n>33&&n<100){ on=true; nt=n; } }
+    live.push({t:t+sec,m:nt,lv}); if(live.length>3000) live.splice(0,1000);
+    if(on){ shown=shown!=null&&Math.abs(nt-shown)<.7?shown:Math.round(nt); m.heard=(m.heard||0)+sec; } $('humNote').textContent=on&&phase!=='done'&&phase!=='work'?NOTES[((shown%12)+12)%12]:'';
+    if(phase!=='rec'||!rec) return; const R=rec; if(R.t0==null) R.t0=t; R.mic.push(a); R.ref.push(b); R.n+=a.length; const now=R.n/m.sr; R.pk=Math.max(R.pk*.9995,lv); if(on) R.v+=sec; if(on||lv>R.pk*.3) R.last=now;
+    if(R.loop){ if(now>=R.max) finish(); return; }
+    const quiet=now-R.last; if(R.v>.45&&quiet>2.8) finish(); else if(now>=R.max) finish();
+    else if(R.v>.45&&quiet>1.5) R.msg='Finished? I’ll stop in a moment. Keep humming to carry on.'; else if(R.v>.2) R.msg='Got you. Press Done when you’re finished, or just stop humming.'; else if(now>3.5) R.msg=m.any?'I can’t hear a tune yet. Hum a bit louder, or move closer to the mic.':SILENT; else R.msg=null;
+    if(R.msg&&R.msg!==R.was){ R.was=R.msg; say(R.msg); } }
+  const SILENT=/Mac/.test(navigator.platform||'')&&!IOS?'The mic is on but sends pure silence. On a Mac, open System Settings, Privacy & Security, Microphone, and switch on your browser.':'The mic is on but sends pure silence. Check that it isn’t muted, or pick another one below.';
+
+  /* ---- window ---- */
+  function btns(list){ const b=$('humBtns'); b.innerHTML=''; list.forEach(([id,label,cls,fn])=>{ const x=document.createElement('button'); x.className='btn '+(cls||''); x.id=id; x.textContent=label; x.onclick=fn; b.appendChild(x); }); const m=b.querySelector('.big'); if(m) try{ m.focus({preventScroll:true}); }catch(_){} }
+  const mark=(id,v)=>{ $(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); };
+  function opts(){ const s=$('humTrk'), lp=audible().length>0; s.innerHTML=''; TRACKS.forEach((t,i)=>{ if(t.kind!=='drums') s.add(new Option(nameOf(i)+((base?base.tr[i].events.length:t.events.length)&&i!==target?' (replaces it)':''),i)); }); s.value=target;
+    const idle=phase==='ready'||phase==='done'; $('humOpts').style.visibility=idle?'':'hidden'; $('humMode').style.display=phase==='ready'&&lp?'':'none'; mark('humMode',withLoop?'loop':'free'); $('humTime').style.display=phase==='done'?'':'none'; if(take) mark('humTime',take.raw?'raw':'grid'); $('humSave').style.display=take&&phase==='done'||take&&take.fail?'':'none'; editBar(); }
+  const useLoop=()=>withLoop&&audible().length>0;
+  async function open(){ TRACKS.forEach(endRec); releaseAllLive(); const t=T(); target=t.kind!=='drums'&&t.ctype==='root'?SEL:3; base=take=prev=null; sel=-1; withLoop=true; live=[]; $('humMicO').style.display='none'; if(!dlg.open) dlg.showModal(); cancelAnimationFrame(raf); draw(); await ready(); }
+  async function ready(){ phase='ready'; openT=performance.now(); intro(); opts(); btns([['humGo','● Start','big',start]]); say(mic?hint():'Asking for your mic…'); if(await openMic()&&phase==='ready'){ intro(); say(hint()); } }
+  const intro=()=>{ $('humSub').textContent=useLoop()?'Your loop plays and you hum along. Join in whenever you like: it goes round until you press Done.':'Hum, whistle or sing any tune, in any key, at your own speed. It comes back as notes you can play.'; };
+  const hint=()=>/airpod|bluetooth|hands-?free|headset/i.test(mic?mic.label:'')&&!IOS?'You’re on a Bluetooth mic, which makes music sound muffled. Your computer’s own mic works better: pick it below.':useLoop()?'Headphones help, but aren’t needed.':'Try it: hum a note and you’ll see it move on the screen.';
+
+  /* ---- recording ---- */
+  async function start(){ if(phase==='rec'||phase==='work'||phase==='wait') return; phase='wait'; if(take&&!take.fail) prev=take; take=null; sel=-1; if(base) put(base); opts(); btns([['humWait','One second…','big',()=>{}]]);
+    if(!await openMic()){ return; } if(!dlg.open||phase!=='wait') return; if(ctx.state!=='running') await Promise.race([ctx.resume().catch(()=>{}),sleep(600)]);
+    if(!base) base=grab(); const loop=useLoop(), t=TRACKS[target];
+    if(loop){ t.mute=true; applyTrack(t); releaseLoops(t); if(clock.state!=='run') startClock(); if(ctx) master.gain.setTargetAtTime(G.vol*.5*.7,ctx.currentTime,.05); renderLanes(); } else if(clock.state!=='idle') stopAll();
+    rec={mic:[],ref:[],t0:null,n:0,v:0,last:0,pk:0,loop,max:loop?Math.min(120,Math.max(40,3*lenBeats()*60/G.tempo,(32+lenBeats())*60/G.tempo+5)):50,songT0:clock.t0,was:null}; live=[]; phase='rec'; opts();
+    btns([['humDone','■ Done','big stop',finish],['humStop','Cancel','',cancel]]); say(loop?'Your loop is playing. Hum along, then press Done.':'I’m listening. Hum your tune.'); }
+  function cancel(){ const run=base&&base.run; rec=null; if(base){ put(base); if(!run&&clock.state!=='idle') stopAll(); } base=null; if(prev){ take=prev; prev=null; use(); return; } ready(); }
+  const join=(L,n)=>{ const o=new Float32Array(n); let k=0; L.forEach(a=>{ o.set(a,k); k+=a.length; }); return o; };
+  async function finish(){ if(phase!=='rec'||!rec) return; const R=rec, m=mic; rec=null; phase='work'; opts(); btns([['humWait','Turning it into notes…','big',()=>{}]]); say(''); const sr=m.sr, lat=(ctx.baseLatency||0)+(ctx.outputLatency||0)+.02, skew=m.skew, any=m.any, label=m.label; if(clock.state!=='idle') stopAll(); applyGlobal(); if(IOS) closeMic();
+    const pcm=join(R.mic,R.n), ref=join(R.ref,R.n); let er=0; for(let i=0;i<ref.length;i+=3) er=Math.max(er,Math.abs(ref[i])); await new Promise(r=>{ const k=setTimeout(r,120); requestAnimationFrame(()=>setTimeout(()=>{ clearTimeout(k); r(); },0)); });
+    let r=null; try{ r=await HUM.listen(pcm,sr,er>2e-4?{ref}:{}); }catch(e){ console.error(e); } if(!dlg.open||phase!=='work') return;
+    let N=r?r.notes:[]; if(R.loop&&N.length>3){ const lv=med(N.map(x=>x.v)); N=N.filter(x=>x.v>lv*.16); }
+    take={pcm,ref:er>2e-4?ref:null,sr,N,p:r?r.p:[],loop:R.loop,t0:R.t0,skew,lat,songT0:R.songT0,cut:r?r.cut:0,delay:r?r.delay:0,loud:r?r.loud:0,label,raw:prev?prev.raw:false};
+    if(!N.length){ take.fail=true; phase='ready'; const lost=!any||(r&&r.loud<2e-5); opts(); say(lost?SILENT:R.v<.2?'That was too quiet for me to make out. Move closer to the mic and try again.':'I heard you, but couldn’t find a tune in it. Try “doo doo doo”, one note at a time.');
+      const run=base.run; put(base); if(run) startClock(); btns([['humGo','● Try again','big',start],...(prev?[['humPrev','◀ Previous take','',swap]]:[])]); return; }
+    try{ work(take); use(); }catch(e){ console.error(e); take.fail=true; phase='ready'; put(base); opts(); say('Something went wrong with that take. Please try again.'); btns([['humGo','● Try again','big',start]]); } }
+
+  /* ---- from what was heard to notes in the song. Alone, the tune decides the key, speed and length. With other tracks, it fits into them ---- */
+  function work(k){ put(base); const N=k.N, n=N.length, others=rest(), tonal=others.filter(t=>t.kind!=='drums'), song={root:G.root,scale:G.scale,tempo:G.tempo,bars:G.bars,own:!others.length}; let g,len,ra,rb,f=1;
+    if(k.loop){ const bt=60/G.tempo, P=lenBeats()*bt, L=k.cut>.3?k.delay:k.lat, off=k.t0+k.skew-k.songT0/1000-L; let S=N.map(x=>({...x,a:x.a+off,b:x.b+off})); const bs=Math.floor((S[0].a+.35*bt)/P)*P; S=S.map(x=>({...x,a:x.a-bs,b:x.b-bs})); const q=HUM.onLoop(S,G.tempo); g=q.g; len=q.len; ra=S.map(x=>(x.a-q.lag)/bt); rb=S.map(x=>(x.b-q.lag)/bt); k.lag=q.lag; }
+    else { const r=others.length?HUM.rhythm(N,{tempo:G.tempo,spread:.25}):HUM.rhythm(N), g0=r.g[0]; g=r.g.map(v=>v-g0); len=r.len; ra=N.map(x=>(x.a-N[0].a)*r.tempo/60); rb=N.map(x=>(x.b-N[0].a)*r.tempo/60); k.speed=r.tempo;
+      if(!others.length){ let tp=r.tempo; const end=g[n-1]+Math.min(3,len[n-1]); while(end*f>128&&tp/2>=50){ tp/=2; f/=2; } song.tempo=Math.max(50,Math.min(200,Math.round(tp))); } }
+    const need=(g[n-1]+Math.min(3,len[n-1]))*f/16, fits=b=>[1,2,4,8].find(x=>x>=b&&x>=need-1e-6)||8; let wrap=false;
+    if(song.own) song.bars=fits(1); else if(need>G.bars){ if(k.loop&&(g[n-1]+Math.min(3,len[n-1])-g[0])/16<=G.bars) wrap=true; else song.bars=fits(G.bars); }
+    const ch=tonal.find(t=>t.ctype!=='root'), bl=ch?blocksOf(ch):null, nb=lenBeats(), at=i=>{ const b=(g[i]*f/4+.02)%nb, h=bl.find(x=>b>=x[1]-.05&&b<x[2]); return h?chordNotes(ch,h[0]).map(v=>v%12):null; };
+    const tu=HUM.tune(N,{key:tonal.length?{root:G.root,scale:G.scale}:null,live:k.loop,chordAt:bl?at:null}); if(!tonal.length){ song.root=tu.root; song.scale=tu.scale; }
+    const E=song.bars*4, W=v=>wrap?((v%E)+E)%E:v; k.song=song; k.shift=tonal.length?tu.shift:0; k.lost=0;
+    k.keep=N.map((x,i)=>{ const a=W(g[i]*f/4), r0=wrap?W(ra[i]):Math.max(0,ra[i]*f); return {st:HUM.stepOf(tu.s[i],song.root,song.scale),s:tu.s[i],a,b:Math.min(E,a+len[i]*f/4),ra:r0,rb:Math.min(E,r0+(rb[i]-ra[i])*f),i}; }).filter(x=>{ if(x.a<E-.05) return true; k.lost++; return false; }).sort((x,y)=>x.a-y.a);
+    k.dots=[]; k.keep.forEach(x=>{ const q=N[x.i], T0=Math.round(q.a*100), T1=Math.round(q.b*100); for(let t=T0;t<T1;t+=2) if(k.p[t]){ const w=(t-T0)/Math.max(1,T1-T0); k.dots.push([w,x,k.p[t]-q.m]); } }); k.oct=null; }
+  function seat(){ const t=TRACKS[target], fresh=/^Track \d$/.test(t.name), g=PRESETS[DEFAULTS[target].preset]; if(fresh&&t.ctype!=='root'){ if(target===3) t.name='Melody'; if(Object.keys(g).every(x=>t[x]===g[x])) Object.assign(t,PRESETS['Soft Lead'],{oct:1,vol:.8}); }
+    t.ctype='root'; t.style='pad'; t.attack=Math.min(t.attack,.06); t.release=Math.min(t.release,1.2); if(t.vol<.45) t.vol=.7; t.mute=false; t.auto=false; applyTrack(t); return t; }   // a tune is one note at a time, and has to be heard
+  function grow(nb){ const n=lenBeats(), c=nb/G.bars; if(c<=1) return; TRACKS.forEach((t,i)=>{ if(i===target) return; const ev=t.events; t.events=[]; for(let k=0;k<c;k++) ev.forEach(e=>t.events.push({...e,beat:e.beat+k*n,cycle:-1})); }); if(songProg){ let c2=[]; for(let k=0;k<c;k++) c2=c2.concat(songProg.chords); songProg={...songProg,chords:c2,bars:nb}; } G.bars=nb; }
+  function use(){   // put this take into the song and play it
+    if(!base) base=grab(); if(clock.state!=='idle') stopAll(); put(base); const k=take, S=k.song; if(S.own){ songProg=songSpec=null; G.tempo=S.tempo; G.bars=S.bars; } else grow(S.bars); G.root=S.root; G.scale=S.scale; const t=seat();
+    { const st=k.keep.map(x=>x.st-7*t.oct), m=med(k.keep.map(x=>x.s)), want=t.oct<0?43:66; let best=1e9; for(let o=-4;o<=4;o++){ const bad=st.filter(d=>d+7*o<DMIN||d+7*o>DMAX).length, c=bad*100+Math.abs(m+12*o-want); if(c<best){ best=c; k.oct=o; } } }   // whole octaves only, so the tune keeps its shape
+    phase='done'; sel=-1; applyGlobal(); syncSong(); write(); syncControls(); markGenre(); opts(); ensure(); startClock();
+    btns([['humRe','↺ Try again','',start],...(prev?[['humPrev','◀ Previous take','',swap]]:[]),['humKeep','✓ Keep it','big',()=>keepIt()]]);
+    const c=k.keep.length, up=((k.shift%12)+12)%12, how=up>6?12-up+' half steps down':up+' half steps up'; say((c===1?'Got 1 note':'Got '+c+' notes')+(S.own?' in '+NOTES[S.root]+' '+(S.scale==='major'?'major':'minor'):'')+'. Playing it now. '+(k.lost?'A loop holds 8 bars, so the last '+k.lost+' didn’t fit. ':'')+(up&&!k.loop?'I moved it '+how+' to match your song. ':'')+'A note’s wrong? Tap it to fix it.'); }
+  const degOf=x=>{ let d=x.st-7*TRACKS[target].oct+7*(take.oct||0); while(d>DMAX) d-=7; while(d<DMIN) d+=7; return d; };
+  function write(){ const t=TRACKS[target], n=lenBeats(), raw=take.raw, K=take.keep.slice().sort((x,y)=>raw?x.ra-y.ra:x.a-y.a), ev=[]; K.forEach((x,i)=>{ const a=Math.max(0,raw?x.ra:x.a), nx=K[i+1], e=Math.min(n,raw?x.rb:x.b,nx?(raw?nx.ra:nx.a):n)-.03, b=Math.min(n-.01,Math.max(a+.07,e)), d=degOf(x); if(b-a<.05) return; ev.push({beat:a,type:'down',deg:d,cycle:-1},{beat:b,type:'up',deg:d,cycle:-1}); });
+    t.events=ev.sort((p,q)=>p.beat-q.beat||(p.type==='up'?-1:1)); releaseLoops(t); renderLanes(); updateUI(); }
+  function swap(){ const k=take; if(!prev) return; take=prev; prev=k&&!k.fail?k:null; use(); say('That’s your '+(prev?'other':'previous')+' take. Keep it, or switch back.'); }
+  function shut(){ phase='off'; rec=take=prev=base=null; sel=-1; cancelAnimationFrame(raf); closeMic(); if(dlg.open) dlg.close(); }
+  function keepIt(m){ const t=TRACKS[target], c=take.keep.length; SEL=target; shut(); syncControls(); updateUI(); commit('hummed tune'); flash(m||(c===1?'Note':'Tune')+' saved on '+t.name); }
+  function close(){ if(phase==='done'&&take&&base){ keepIt('Tune kept on '+TRACKS[target].name+'. Press Undo if you don’t want it.'); return; } const run=base&&base.run; if(base){ put(base); if(!run&&clock.state!=='idle') stopAll(); } applyGlobal(); shut(); }
+
+  /* ---- fix the notes by hand: tap one, then move, split, join or delete it. Drag works too ---- */
+  let drag=null;
+  function editBar(){ const e=$('humEdit'), on=phase==='done'&&take&&sel>=0&&take.keep[sel]; e.style.display=on?'flex':'none'; if(on) $('humJoin').disabled=sel>=take.keep.length-1; }
+  const redo=m=>{ write(); editBar(); if(m) say(m); }, label=x=>chordName(TRACKS[target],degOf(x));
+  function move(d){ const x=take&&take.keep[sel]; if(!x) return; const st=d>0?Math.floor(x.st)+1:Math.ceil(x.st)-1, nd=degOf(x)+(st-x.st); if(nd<DMIN||nd>DMAX){ say('That’s the '+(d>0?'highest':'lowest')+' note this track can play.'); return; } const o=scaleNote({oct:0},x.st); x.st=st; x.s+=scaleNote({oct:0},st)-o; redo('Now it’s '+label(x)+'.'); try{ voice(TRACKS[target],scaleNote(TRACKS[target],degOf(x)),.3); }catch(_){} }
+  function slide(q){ const x=take.keep[sel], n=lenBeats(), L=x.b-x.a, a=Math.max(0,Math.min(n-.25,x.a+q*.25)); if(a===x.a) return; const D=a-x.a; x.a=a; x.b=Math.min(n,a+L); x.ra=Math.max(0,x.ra+D); x.rb=Math.min(n,x.rb+D); take.keep.sort((p,r)=>p.a-r.a); sel=take.keep.indexOf(x); redo(); }
+  function join2(){ const x=take.keep[sel], y=take.keep[sel+1]; if(!y) return; x.b=Math.max(x.b,y.b); x.rb=Math.max(x.rb,y.rb); take.keep.splice(sel+1,1); redo('Joined into one longer note.'); }
+  function split(){ const x=take.keep[sel]; if(!x) return; const h=Math.max(.125,Math.round((x.b-x.a)*2)/4); if(x.b-x.a<=.25){ say('That note is already as short as it gets.'); return; } const w=(x.b-x.a)/2===h?h:Math.min(h,x.b-x.a-.125), rw=(x.rb-x.ra)/2, y={...x,a:x.a+w,ra:x.ra+rw}; x.b=x.a+w; x.rb=x.ra+rw; take.keep.splice(sel+1,0,y); redo('Split into two notes.'); }
+  function del(){ if(sel<0) return; take.keep.splice(sel,1); sel=-1; redo('Note deleted.'); }
+  $('humUp').onclick=()=>move(1); $('humDn').onclick=()=>move(-1); $('humJoin').onclick=join2; $('humSplit').onclick=split; $('humDel').onclick=del;
+  const view=()=>{ const s=take.keep.map(x=>x.s), lo=Math.min(...s), hi=Math.max(...s), pad=Math.max(2.5,(13-(hi-lo))/2); return [lo-pad,hi+pad]; };
+  cv.addEventListener('pointerdown',e=>{ if(phase!=='done'||!take||!take.keep.length) return; const r=cv.getBoundingClientRect(), n=lenBeats(), [lo,hi]=view(), px=e.clientX-r.left, py=e.clientY-r.top; let bi=-1, bd=1e9; take.keep.forEach((x,i)=>{ const a=(take.raw?x.ra:x.a)/n*r.width, b=(take.raw?x.rb:x.b)/n*r.width, y=r.height*(1-(x.s-lo)/(hi-lo)), dx=px<a?a-px:px>b?px-b:0, d=Math.hypot(dx,(py-y)*.6); if(d<bd){ bd=d; bi=i; } });
+    sel=bd<34?bi:-1; editBar(); if(sel<0){ say('Tap a note to fix it.'); return; } drag={x:e.clientX,y:e.clientY,w:r.width/n/4,h:Math.max(9,r.height/(hi-lo)*1.7)}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} say(label(take.keep[sel])+' picked. Drag it, or use the buttons.'); try{ voice(TRACKS[target],scaleNote(TRACKS[target],degOf(take.keep[sel])),.3); }catch(_){} });
+  cv.addEventListener('pointermove',e=>{ if(!drag||sel<0) return; const dy=drag.y-e.clientY, dx=e.clientX-drag.x; if(Math.abs(dy)>=drag.h){ move(dy>0?1:-1); drag.y=e.clientY; drag.x=e.clientX; } else if(Math.abs(dx)>=Math.max(9,drag.w)){ slide(Math.sign(dx)*Math.max(1,Math.round(Math.abs(dx)/drag.w))); drag.x=e.clientX; } });
+  ['pointerup','pointercancel'].forEach(v=>cv.addEventListener(v,()=>{ drag=null; }));
+
+  /* ---- the picture: your voice as moving dots, then the notes it became ---- */
+  function draw(){ raf=requestAnimationFrame(draw); const d=Math.min(2,window.devicePixelRatio||1), w=cv.clientWidth, h=cv.clientHeight; if(!w) return; if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){ cv.width=Math.round(w*d); cv.height=Math.round(h*d); } cx.setTransform(d,0,0,d,0,0); cx.clearRect(0,0,w,h); const col=TRACKS[target].color||'#a78bfa';
+    if(phase==='done'&&take&&take.keep){ const n=lenBeats(), [lo,hi]=view(), X=b=>b/n*w, Y=m=>h*(1-(m-lo)/(hi-lo)), bh=Math.max(7,Math.min(15,h/(hi-lo)*.9)); for(let b=0;b<=n;b++){ cx.fillStyle=b%4?'#ffffff0d':'#ffffff26'; cx.fillRect(X(b)-.5,0,1,h); }
+      const now=clock.state==='run'?(nowBeats()%n):-1; take.keep.forEach((x,i)=>{ const a=X(take.raw?x.ra:x.a), b=X(take.raw?x.rb:x.b), y=Y(x.s), on=now>=(take.raw?x.ra:x.a)&&now<(take.raw?x.rb:x.b); cx.globalAlpha=on||i===sel?1:.72; cx.fillStyle=on?'#fff':col; cx.beginPath(); cx.roundRect(a+1,y-bh/2,Math.max(5,b-a-2),bh,Math.min(5,bh/2)); cx.fill(); if(i===sel){ cx.strokeStyle='#fff'; cx.lineWidth=2; cx.stroke(); } if(b-a>24){ cx.globalAlpha=.9; cx.fillStyle='#cfcfca'; cx.font='600 10.5px system-ui,sans-serif'; cx.fillText(label(x),a+3,y-bh/2-4); } });
+      cx.globalAlpha=.55; cx.fillStyle='#fff'; take.dots.forEach(([u,x,o])=>{ const a=take.raw?x.ra:x.a, b=take.raw?x.rb:x.b; cx.fillRect(X(a+(b-a)*u)-.75,Y(x.s+Math.max(-1.6,Math.min(1.6,o)))-.75,1.5,1.5); }); cx.globalAlpha=1; if(now>=0){ cx.fillStyle='#fff'; cx.fillRect(X(now)-1,0,2,h); } return; }
+    const L=live, SP=6, end=L.length?L[L.length-1].t:0, V=L.filter(q=>q.m&&q.t>end-SP).map(q=>q.m).sort((a,b)=>a-b), mid=V.length?V[V.length>>1]:60, c=draw.c=draw.c==null||!V.length?mid:draw.c+(mid-draw.c)*.06, lo=c-10, hi=c+10; for(let k=Math.ceil(lo);k<=hi;k++){ const y=h*(1-(k-lo)/(hi-lo)); cx.fillStyle=k%12===0?'#ffffff24':'#ffffff0c'; cx.fillRect(0,y,w,1); }
+    let pk=2e-4; for(let i=Math.max(0,L.length-600);i<L.length;i++) pk=Math.max(pk,L[i].lv); const x0=t=>w*.92-(end-t)/SP*w; for(let i=L.length-1;i>=0;i--){ const q=L[i], x=x0(q.t); if(x<-4) break; const v=Math.sqrt(q.lv/pk)*h*.17; cx.fillStyle='#ffffff1c'; cx.fillRect(x-2,h-v,3,v); if(q.m){ cx.fillStyle=col; cx.beginPath(); cx.arc(x,h*(1-(Math.max(lo,Math.min(hi,q.m))-lo)/(hi-lo)),3,0,7); cx.fill(); } }
+    if(phase==='rec'){ cx.fillStyle='#f0381f'; cx.globalAlpha=.55+.45*Math.sin(performance.now()/220); cx.beginPath(); cx.arc(w-18,18,6,0,7); cx.fill(); cx.globalAlpha=1; if(rec){ cx.fillStyle='#cfcfca'; cx.font='600 12px system-ui,sans-serif'; cx.textAlign='right'; cx.fillText(Math.floor(rec.n/(mic?mic.sr:48000))+' s',w-32,22); cx.textAlign='start'; } } }
+
+  /* ---- one file with your voice, what was heard and your fixes ---- */
+  const b64=x=>{ const o=new Int16Array(x.length); for(let i=0;i<x.length;i++) o[i]=Math.max(-32768,Math.min(32767,Math.round(x[i]*32767))); const u=new Uint8Array(o.buffer); let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); };
+  $('humSave').onclick=()=>{ const k=take; if(!k) return; let pk=1e-9; for(let i=0;i<k.pcm.length;i++) pk=Math.max(pk,Math.abs(k.pcm[i])); const g=.98/pk; saveBlob(new Blob([JSON.stringify({v:2,ua:navigator.userAgent,mic:k.label,sr:k.sr,gain:g,loop:k.loop,t0:k.t0,skew:k.skew,lat:k.lat,songT0:k.songT0,cut:k.cut,delay:k.delay,song:base?base.G:G,result:k.song||null,heard:k.N,notes:k.keep?k.keep.map(x=>[x.s,x.a,x.b]):null,voice:b64(k.pcm.map(v=>v*g)),app:k.ref?b64(k.ref):null})],{type:'application/json'}),'hum-take-'+(++saves)+'.json'); say('Saved as hum-take-'+saves+'.json. Send me that file and I can fix the tool on your real voice.'); };
+
+  $('humMode').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; withLoop=b.dataset.v==='loop'; mark('humMode',b.dataset.v); intro(); say(hint()); };
+  $('humTime').onclick=e=>{ const b=e.target.closest('button'); if(!b||!take) return; take.raw=b.dataset.v==='raw'; mark('humTime',b.dataset.v); write(); say(take.raw?'Exactly as you timed it.':'Lined up with the beat.'); };
+  $('humTrk').onchange=e=>{ target=+e.target.value; e.target.blur(); if(phase==='done'){ use(); } else { intro(); opts(); } };
+  $('humMic').onchange=async e=>{ try{ localStorage.setItem('chordsynth.mic',e.target.value); }catch(_){} e.target.blur(); closeMic(); if(phase==='ready') await ready(); };
   $('bHum').onclick=open; $('humClose').onclick=close; dlg.addEventListener('cancel',e=>{ e.preventDefault(); close(); });
-  window._hum={pitchOf,degOf,stepOf,get take(){ return take; }};
+  addEventListener('keydown',e=>{ if(!dlg.open) return; e.stopImmediatePropagation(); if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key, f=e.target&&e.target.closest?e.target.closest('button,select,input'):null;   // the piano keys rest while this window is open
+    if(k===' '&&!f){ e.preventDefault(); if(e.repeat) return; if(phase==='done'){ if(clock.state==='run') stopAll(); else startClock(); } else { const b=$('humBtns').querySelector('.big'); if(b) b.click(); } }
+    else if(phase==='done'&&sel>=0&&!(f&&f.tagName==='SELECT')){ if(k==='ArrowUp'){ e.preventDefault(); move(1); } else if(k==='ArrowDown'){ e.preventDefault(); move(-1); } else if(k==='ArrowLeft'){ e.preventDefault(); slide(-1); } else if(k==='ArrowRight'){ e.preventDefault(); slide(1); } else if(k==='Delete'||k==='Backspace'){ e.preventDefault(); del(); } } },true);
+  window._hum={HUM,get take(){ return take; },get phase(){ return phase; },get mic(){ return mic; },get rec(){ return rec; }};
 })();
 
 if('serviceWorker' in navigator && location.protocol==='https:') addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));

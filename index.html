@@ -444,6 +444,17 @@
   body.phone #phoneBar { border:0; border-radius:24px; padding:7px; background:color-mix(in srgb,var(--sheet) 90%,transparent); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); box-shadow:0 0 0 1px var(--line2),0 16px 40px #0006; transition:transform .3s var(--ease),opacity .3s; } body.phone.devin #phoneBar { transform:translateY(140%); opacity:0; pointer-events:none; } #phoneBar button { border-radius:17px; font:500 11px/1.3 var(--font); letter-spacing:0; text-transform:none; } #phoneBar #pbPlay.on { background:var(--ink); color:var(--bg); } #phoneBar #pbRec .i { color:var(--rec); } #phoneBar .i .ic { width:20px; height:20px; }
   body.phone .panel { border-radius:0; } .device.hwon { margin-top:-4.2%; margin-bottom:-1.5%; } @media (max-width:719px) { .device.hwon { margin-top:-6%; margin-bottom:0; } .top { position:relative; z-index:2; } } body.phone .device.hwon { margin-top:-6%; margin-bottom:0; } .top { position:relative; z-index:2; }
   @media (min-width:720px) { body.phone main { max-width:480px; } }
+  /* MIX-CSS-START  what you use all the time, in plain sight around the synth */
+  .steps { display:flex; flex-wrap:wrap; margin:16px 4px 0; padding:0; gap:6px 22px; font:500 13.5px/1.4 var(--font); color:var(--mute); } .steps li, .steps li.cur { border:0; background:none; border-radius:0; padding:0; box-shadow:none; } .steps b, .steps li.cur b { display:inline-grid; place-items:center; width:21px; height:21px; margin-right:8px; border:0; border-radius:50%; background:transparent; box-shadow:inset 0 0 0 1.5px var(--line2); color:var(--mute); font:600 11.5px/1 var(--font); } .steps li.cur { color:var(--ink); } .steps li.cur b { background:var(--ink); color:var(--bg); box-shadow:none; }
+  .styleRow { display:flex; align-items:baseline; gap:8px 16px; margin:16px 4px 0; } .styleRow .t { flex:none; color:var(--mute); font:500 13.5px/1 var(--font); } .styleRow .chips { margin:0; }
+  #voxTray { padding-top:22px; } .stage { display:grid; grid-template:"dev" auto "und" auto "trk" auto / minmax(0,1fr); margin-bottom:30px; } .stage .device { grid-area:dev; } .stage .under { grid-area:und; margin:0 4px 10px; } .stage .trk { grid-area:trk; } .device:not(.hwon) .lb { display:none; } .stage .device.hwon { width:min(100%,max(640px,104vh)); }
+  .trk { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; } .tk { display:flex; align-items:center; gap:8px; padding:9px 6px 9px 12px; border-radius:14px; border:0; } .tk.sel { background:color-mix(in srgb,var(--tc) 15%,transparent); } .tk .tn { all:unset; flex:1; min-width:0; display:flex; align-items:center; gap:10px; cursor:pointer; font:600 15.5px/1.2 var(--font); color:var(--ink); } .tk .tn:focus-visible { outline:2px solid var(--ink); outline-offset:4px; border-radius:6px; } .tk .tn i { flex:none; width:13px; height:13px; border-radius:4px; background:var(--tc); } .tk small { color:var(--mute); font:500 12.5px/1 var(--font); }
+  .tk .tb { display:flex; gap:5px; } .tk .btn, .tk .btn:hover, .tk .btn:active { min-height:36px; padding:6px 11px; font-size:13px; } .tk .tn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .tk .btn.on, .tk .btn.on:hover { background:var(--ink); color:var(--bg); box-shadow:none; } .tk .rec::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--rec); } .tk .btn.rec { gap:6px; } .tk .btn.rec.on, .tk .btn.rec.on:hover { background:var(--rec); color:#fff; } .tk .btn.rec.on::before { background:#fff; border-radius:2px; } .tk.muted .tn { opacity:.5; }
+  @media (min-width:1120px) { body:not(.phone) .stage { grid-template:"dev trk" auto "und und" auto / minmax(0,1fr) 276px; gap:0 16px; align-items:center; } body:not(.phone) .trk { gap:6px; } body:not(.phone) .tk { flex-wrap:wrap; padding:11px 10px 11px 13px; gap:9px; } body:not(.phone) .tk .btn { padding:6px 10px; } body:not(.phone) .tk .tn { flex:1 1 100%; } body:not(.phone) .tk small { margin-left:auto; } }
+  @media (max-width:719px) { .steps { display:none; } .styleRow { display:block; margin-top:12px; } .styleRow .t { display:none; } .styleRow .chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0 -14px; padding:2px 14px; } .styleRow .chip { flex:none; } .tk { padding:6px 6px 6px 10px; } .tk small { display:none; } .tk .btn, .tk .btn:hover, .tk .btn:active { min-height:40px; padding:6px 9px; } }
+  body.phone .steps, body.phone .styleRow .t { display:none; } body.phone .styleRow { display:block; margin-top:12px; } body.phone .styleRow .chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0 -14px; padding:2px 14px; } body.phone .styleRow .chip { flex:none; } body.phone .tk { padding:6px 6px 6px 10px; } body.phone .tk small { display:none; } body.phone .tk .btn, body.phone .tk .btn:hover, body.phone .tk .btn:active { min-height:40px; padding:6px 9px; }
+  @media (max-width:374px) { .tk, body.phone .tk { gap:6px; padding:6px 4px 6px 8px; } .tk .tn { gap:8px; font-size:14.5px; } .tk .tb { gap:4px; } .tk .btn, .tk .btn:hover, .tk .btn:active, body.phone .tk .btn, body.phone .tk .btn:hover, body.phone .tk .btn:active { padding:6px 7px; font-size:12.5px; } .tk .btn.rec { gap:5px; } }
+  /* MIX-CSS-END */
   /* HUM-CSS-START */
   #humDlg { width:min(620px,94vw); max-height:94vh; overflow:auto; }
   .humTop { display:flex; align-items:center; justify-content:space-between; gap:12px; } .humX { border:0; background:none; color:var(--mute); font:500 18px/1 var(--font); width:40px; height:40px; margin:-8px -10px -8px 0; border-radius:50%; cursor:pointer; } .humX:hover { color:var(--ink); }
@@ -587,6 +598,9 @@
   </div>
   <div class="notice" id="notice" hidden><span id="noticeText"></span><span id="noticeExtra" style="display:contents"></span><button class="btn x" id="noticeX" title="Close">✕</button></div>
 
+  <ol class="steps"><li><b>1</b>Pick a track</li><li><b>2</b>Choose its sound</li><li><b>3</b>Press Rec and play, or press Fill</li><li><b>4</b>Add more tracks. Everything keeps looping!</li></ol>
+  <div class="styleRow"><span class="t">Pick a style</span><div class="chips" id="genres"></div></div>
+  <div class="stage">
   <!-- THE INSTRUMENT: see HW in the script. Controls here are real; the render is painted behind them. -->
   <section class="device" id="edit" aria-label="Chord Synth">
     <h1>Chord Synth <span>play full chords with one key, then layer loops</span></h1>
@@ -596,6 +610,8 @@
     <div class="pads" id="pads"></div>
   </section>
   <div class="under"><span id="rstat" role="status"></span><span class="keys"><span id="firstHint"></span><span id="ename" hidden></span><kbd>A</kbd>–<kbd>J</kbd> play &nbsp; <kbd>Space</kbd> start, stop &nbsp; <kbd>R</kbd> record &nbsp; <kbd>1</kbd>–<kbd>5</kbd> track</span></div>
+  <div class="trk" id="trk" role="group" aria-label="Tracks"></div>
+  </div>
 
   <!-- VOCALS -->
   <section class="panel" id="voxTray">
@@ -606,8 +622,6 @@
   <div class="trays">
   <section class="panel" id="songTray">
     <h2>Song</h2>
-    <label class="lbl">Start from a style</label>
-    <div class="chips" id="genres"></div>
     <label class="lbl">A song from your name</label>
     <div class="seedrow"><input id="seedIn" maxlength="40" placeholder="Type your name or @handle" autocomplete="off" spellcheck="false"><button class="btn" id="seedGo" title="The same name always makes the same song">Hear it</button><button class="btn" id="seedShare" title="Copy a link to your sound and post it" disabled>Share it</button></div>
     <div class="tweak"><span class="t">Change the whole song</span>
@@ -859,6 +873,7 @@ function buildGraph(c){   // same signal chain for live playback and offline exp
 }
 /* iPhone sound unlock: play through the silent switch, and wake audio on the first tap */
 try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+{ const C=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype; if(C&&!C.roundRect) C.roundRect=function(x,y,w,h,r){ r=Math.max(0,Math.min(+r||0,w/2,h/2)); this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r); this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r); this.closePath(); }; }   // older iPhones
 let _unlocked=false;
 function unlockAudio(){
   try{ const hd=document.querySelector('#humDlg[open],#voxDlg[open]'); if(navigator.audioSession&&!hd) navigator.audioSession.type='playback'; }catch(e){}
@@ -1177,7 +1192,13 @@ function renderLanes(){   // lanes are built once and updated in place, so hover
     });
     if(!t.events.length){ const m=document.createElement('div'); m.className='empty'; m.textContent=t.id===0&&!hasEvents()?'your loops appear on this screen':''; L.tl.insertBefore(m,L.ph); }
   });
-  PH=laneEls.map(L=>L.ph);
+  PH=laneEls.map(L=>L.ph); trackRow();
+}
+let tkAsk=-1, tkT=0;   // Fill asks once before it replaces something you played yourself
+const tkEls=[], tname=t=>/^Track \d$/.test(t.name)?['Pads','Arpeggio','Bass','Melody','Drums'][t.id]:t.name;   // the names painted on the synth
+function trackRow(){   // each track's own buttons, next to the synth
+  TRACKS.forEach((t,i)=>{ let k=tkEls[i]; if(!k){ const el=document.createElement('div'); el.className='tk'; el.style.setProperty('--tc',t.color); el.innerHTML='<button class="tn" title="Pick this track"><i></i><span></span><small></small></button><div class="tb"><button class="btn rec" title="Record into this track">Rec</button><button class="btn fil" title="Writes a part for this track that fits the song. Press again for a new one">Fill</button><button class="btn mut" title="Silence this track">Mute</button><button class="btn clr" title="Erase this track\'s loop">Clear</button></div>'; $('trk').appendChild(el); const q=c=>el.querySelector(c); k=tkEls[i]={el,n:q('.tn span'),s:q('small'),r:q('.rec'),f:q('.fil'),m:q('.mut'),c:q('.clr')}; q('.tn').onclick=()=>selectTrack(t.id); k.r.onclick=()=>laneEls[i].rec.click(); k.f.onclick=()=>{ selectTrack(t.id); fillTrack(t); clearTimeout(tkT); tkAsk=replaceArmed===t.id?t.id:-1; if(tkAsk>=0) tkT=setTimeout(()=>{ tkAsk=-1; trackRow(); },3000); trackRow(); }; k.m.onclick=()=>laneEls[i].mute.click(); k.c.onclick=()=>clearTrack(t); }
+    k.el.classList.toggle('sel',t.id===SEL); k.el.classList.toggle('muted',!!t.mute); k.n.textContent=tname(t); k.s.textContent=t.mute?'Muted':t.events.length||t.rec?statusText(t).replace(/^[^A-Za-z]+/,''):'Empty'; k.r.classList.toggle('on',!!t.rec); k.r.textContent=t.rec?'Stop':'Rec'; k.f.classList.toggle('on',tkAsk===t.id); k.f.textContent=tkAsk===t.id?'Sure?':'Fill'; k.m.classList.toggle('on',!!t.mute); k.m.textContent=t.mute?'Unmute':'Mute'; k.c.classList.toggle('dis',!t.events.length); });
 }
 function updateUI(){
   const running=clock.state!=='idle', can=hasEvents()||running;
@@ -1280,7 +1301,7 @@ KNOBS.forEach(([k,label,min,max,step,fmt,log])=>{
 function syncControls(){
   const t=T();
   document.documentElement.style.setProperty('--tc',t.color);
-  $('ename').textContent=t.name; $('ename2').textContent=t.name;
+  $('ename').textContent=$('ename2').textContent=tname(t);
   ['ctype','style','pattern','oct','wave','engine'].forEach(k=>setSeg(k,t[k]||'va'));
   const dr=t.kind==='drums';
   $('chordCtl').style.display=dr?'none':''; $('presetRow').style.display=dr?'none':''; $('waveRow').style.display=dr?'none':''; $('drumHint').hidden=!dr;
@@ -1481,7 +1502,7 @@ Object.keys(GENRES).forEach(k=>{
   const b=document.createElement('button'); b.className='chip'; b.textContent=GENRES[k].label; b.title=GENRES[k].desc; b.dataset.k=k;
   b.onclick=()=>makeSong(k); genresEl.appendChild(b);
 });
-function markGenre(){ [...genresEl.children].forEach(b=>b.classList.toggle('on',!!songSpec&&songSpec.key===b.dataset.k)); }
+function markGenre(){ let on=null; [...genresEl.children].forEach(b=>{ const k=!!songSpec&&songSpec.key===b.dataset.k; b.classList.toggle('on',k); if(k) on=b; }); if(on&&genresEl.scrollWidth>genresEl.clientWidth+1){ const a=genresEl.getBoundingClientRect(), b=on.getBoundingClientRect(); genresEl.scrollTo({left:genresEl.scrollLeft+b.left-a.left-(a.width-b.width)/2,behavior:'smooth'}); } }
 let seedName=null, seeding=false;
 function makeSong(key){
   seedName=null; ensure(); stashCurrent(); stopAll(); songEnergy=1; const sung=!seeding&&window.VOICES&&VOICES.any(), was={...G}; if(!sung) voxTo([]);

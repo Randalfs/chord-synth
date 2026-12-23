@@ -1,0 +1,54 @@
+# secrets: never in Git (this repository is public)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.mobileprovision
+*credentials*.json
+*service-account*.json
+.npmrc
+.netrc
+.claude/settings.local.json
+CLAUDE.local.md
+
+# heavy workshop folders: film frames, 3D renders, old experiments
+/film2/
+/humlab/
+/drafts/
+
+# films, recordings, renders and archives, wherever they are
+*.mp4
+*.mov
+*.webm
+*.wav
+*.aif
+*.aiff
+*.caf
+*.flac
+*.m4a
+*.blend
+*.blend1
+*.exr
+*.psd
+*.zip
+*.mp3
+# the app's own choir sounds are the exception
+!/samples/**/*.mp3
+
+# loose pictures and pages at the top of the folder
+/*.png
+/*.jpg
+/choir-samples.html
+/you-hum.html
+
+# made by the tests
+/tests/clips/
+/tests/out/
+
+# copies for parallel sessions, and computer clutter
+/.claude/worktrees/
+node_modules/
+.DS_Store
+*.log

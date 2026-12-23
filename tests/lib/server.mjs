@@ -1,0 +1,7 @@
+// a small web server for this folder, on whatever port is free, so two sessions can test at the same time
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+export const ROOT=path.resolve(import.meta.dirname,'../..'), OUT=path.join(ROOT,'tests/out/'), CLIPS=path.join(ROOT,'tests/clips/');
+const PAGE=process.env.PAGE&&path.resolve(process.env.PAGE);   // PAGE=tests/out/old.html: test another version of the page
+const TYPES={html:'text/html; charset=utf-8',js:'text/javascript',mjs:'text/javascript',json:'application/json',webmanifest:'application/manifest+json',css:'text/css',webp:'image/webp',png:'image/png',jpg:'image/jpeg',svg:'image/svg+xml',mp3:'audio/mpeg',wav:'audio/wav'};
+export const serve=()=>new Promise(ok=>{ const s=http.createServer((q,r)=>{ let f=path.join(ROOT,decodeURIComponent(new URL(q.url,'http://x').pathname)); if(!f.startsWith(ROOT)){ r.writeHead(403); r.end(); return; } if(f.endsWith(path.sep)) f+='index.html'; if(PAGE&&f===path.join(ROOT,'index.html')) f=PAGE; fs.readFile(f,(e,b)=>{ r.writeHead(e?404:200,{'Content-Type':TYPES[path.extname(f).slice(1)]||'application/octet-stream','Cache-Control':'no-store'}); r.end(e?'':b); }); }); s.listen(0,'127.0.0.1',()=>ok({url:`http://127.0.0.1:${s.address().port}/`,close:()=>s.close()})); });
+let mine=null; export const base=async()=>process.env.BASE||(mine??=await serve()).url;   // run.mjs starts one server for all tests; a test on its own starts its own

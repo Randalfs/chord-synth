@@ -375,32 +375,130 @@
   #phoneBar button:active { background:var(--tc); transform:none; } #phoneBar #pbRec.on .i { color:var(--rec); } #phoneBar #pbPlay.on { background:var(--ink); color:var(--bg); }
   @media (max-width:640px) { .panel { border-radius:10px; } .pad { border-radius:8px; box-shadow:0 4px 0 var(--key); } .pad.on, .pad:active { transform:translateY(3px); }
     #jumpPads { background:var(--ink); color:var(--bg); border:1.5px solid var(--key); border-radius:8px; backdrop-filter:none; -webkit-backdrop-filter:none; box-shadow:none; font:600 15px var(--font); } }
+
+  /* ===================== THE INSTRUMENT =====================
+     The page is one physical object on a studio backdrop. Everything you play lives on it; settings sit in two trays below.
+     Materials: --m1/--m2 metal, --c1/--c2 key plastic, --cs key side, --well the black gap around every key. */
+  :root { --bg:#cfd2d3; --card:#e3e5e5; --m1:#f0f1f1; --m2:#cdd0d1; --edge:#a5a9ab; --edge2:#7f8486; --c1:#ffffff; --c2:#e9ebe9; --cs:#bcbfbe; --well:#0c0d0f; --hi:#ffffff; --line:#1112141f; --line2:#1112143d; --field:#f6f7f6; --groove:#b9bdbe;
+          --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E"); }
+  @media (prefers-color-scheme:dark){ :root:not([data-theme="light"]) { --bg:#0e0f10; --card:#1d1f21; --m1:#34373a; --m2:#1f2123; --edge:#131416; --edge2:#050506; --c1:#4a4d51; --c2:#36393c; --cs:#1d1f21; --hi:#ffffff2b; --line:#ffffff14; --line2:#ffffff2e; --field:#141618; --groove:#0d0e0f; --mute:#b9bcbf; --faint:#979a9e; } }
+  :root[data-theme="dark"] { --bg:#0e0f10; --card:#1d1f21; --m1:#34373a; --m2:#1f2123; --edge:#131416; --edge2:#050506; --c1:#4a4d51; --c2:#36393c; --cs:#1d1f21; --hi:#ffffff2b; --line:#ffffff14; --line2:#ffffff2e; --field:#141618; --groove:#0d0e0f; --mute:#b9bcbf; --faint:#979a9e; }
+  html { background:var(--bg); scroll-behavior:auto; }
+  body { background:radial-gradient(120% 760px at 50% -60px,color-mix(in srgb,var(--bg) 45%,var(--m1)),var(--bg) 78%) no-repeat var(--bg); padding:26px 28px 80px; }
+  main { max-width:1200px; gap:0; }
+  .ic { width:17px; height:17px; fill:currentColor; flex:none; }
+
+  /* small keys: toolbar and trays */
+  .btn { display:inline-flex; align-items:center; gap:8px; min-height:36px; border:0; border-radius:9px; padding:7px 14px 8px; font:600 13.5px/1.2 var(--font); color:var(--ink); background:linear-gradient(var(--c1),var(--c2)); box-shadow:inset 0 1px 0 var(--hi),0 2px 0 var(--cs),0 0 0 1px var(--line2),0 6px 10px -5px #0006; transition:transform .09s,box-shadow .09s,background .2s; }
+  .btn:hover { background:linear-gradient(var(--c1),var(--c1)); border:0; }
+  .btn:active { transform:translateY(2px); box-shadow:inset 0 1px 2px #0002,0 0 0 var(--cs),0 0 0 1px var(--line2); }
+  .btn.big, .btn.big:hover { color:#f4f5f4; background:linear-gradient(#3a3d41,#1a1c1e); box-shadow:inset 0 1px 0 #ffffff3d,0 2px 0 #000,0 0 0 1px #000,0 8px 14px -6px #0009; transform:none; }
+  .btn.big:hover { background:linear-gradient(#484b50,#232528); } .btn.big:active { transform:translateY(2px); box-shadow:inset 0 1px 3px #000a,0 0 0 1px #000; }
+  .btn.x { background:none; box-shadow:none; }
+  .top { align-items:center; margin:0 0 20px; flex-wrap:wrap; } .topbtns { flex-wrap:wrap; gap:8px; }
+
+  /* the body: bead-blasted metal with a real thickness */
+  .device { position:relative; border-radius:30px; padding:30px 34px 34px; background:var(--grain),radial-gradient(90% 120% at 22% -10%,var(--hi) 0,transparent 46%),linear-gradient(168deg,var(--m1),var(--m2)); background-blend-mode:overlay,normal,normal;
+    box-shadow:inset 0 1.5px 0 var(--hi),inset 0 0 0 1px #ffffff2e,inset 0 -2px 3px #0000001f,0 2px 0 var(--edge),0 13px 0 var(--edge),0 15px 0 var(--edge2),0 34px 34px -14px #00000070,0 70px 90px -30px #00000066; margin-bottom:46px; }
+  .face { display:grid; grid-template-columns:1fr minmax(180px,250px) auto; gap:20px 40px; align-items:center; margin-bottom:24px; }
+  .device h1 { margin:0; font:800 clamp(46px,6.2vw,78px)/.86 var(--display); font-stretch:75%; letter-spacing:-.028em; text-wrap:nowrap; }
+  .device h1 span { margin:12px 0 0; font:500 11.5px/1.3 var(--mono); letter-spacing:.035em; color:var(--mute); -webkit-text-fill-color:var(--mute); text-wrap:wrap; }
+  .tempoBox .lbl { margin-bottom:12px; } .ticks { display:block; height:9px; margin-top:5px; opacity:.45; background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px calc((100% - 1px)/16)); }
+  input[type=range]::-webkit-slider-runnable-track { height:6px; border-radius:3px; background:var(--well); box-shadow:inset 0 1px 2px #000,0 1px 0 var(--hi); }
+  input[type=range]::-moz-range-track { height:6px; border-radius:3px; background:var(--well); box-shadow:inset 0 1px 2px #000,0 1px 0 var(--hi); }
+  input[type=range]::-webkit-slider-thumb { width:18px; height:30px; margin-top:-12px; border:0; border-radius:5px; background:linear-gradient(90deg,transparent calc(50% - 1px),#111214 0 calc(50% + 1px),transparent 0),linear-gradient(#fff,#d9dbda); box-shadow:inset 0 1px 0 #fff,0 2px 0 #a9acab,0 5px 7px #0007; }
+  input[type=range]::-moz-range-thumb { width:18px; height:30px; border:0; border-radius:5px; background:linear-gradient(90deg,transparent calc(50% - 1px),#111214 0 calc(50% + 1px),transparent 0),linear-gradient(#fff,#d9dbda); box-shadow:inset 0 1px 0 #fff,0 2px 0 #a9acab,0 5px 7px #0007; }
+  input[type=range]:hover::-webkit-slider-thumb, input[type=range]:active::-webkit-slider-thumb { background:linear-gradient(90deg,transparent calc(50% - 1px),#111214 0 calc(50% + 1px),transparent 0),linear-gradient(#fff,#ecedec); box-shadow:inset 0 1px 0 #fff,0 2px 0 #a9acab,0 5px 9px #0009; }
+
+  /* Play and Rec: caps in black wells */
+  .transport { display:flex; gap:14px; }
+  .capkey { all:unset; box-sizing:border-box; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:9px; min-width:112px; height:58px; padding:0 18px; border-radius:13px; font:600 18px/1 var(--font); color:#f1f2f1; background:linear-gradient(#36393d,#1b1d1f); user-select:none; -webkit-tap-highlight-color:transparent;
+    box-shadow:inset 0 1.5px 0 #ffffff45,inset 0 -2px 4px #0006,0 6px 0 #08090a,0 6px 0 4px var(--well),0 0 0 4px var(--well),0 7px 0 5px var(--hi); transition:transform .07s,box-shadow .07s,background .2s; }
+  .capkey:active, .capkey.on { transform:translateY(5px); box-shadow:inset 0 1px 0 #ffffff38,0 1px 0 #08090a,0 1px 0 4px var(--well),0 -5px 0 4px var(--well),0 2px 0 5px var(--hi); }
+  .capkey.rec { background:linear-gradient(#ff6a45,#e63a17); color:#fff; box-shadow:inset 0 1.5px 0 #ffffff80,inset 0 -2px 4px #7a120055,0 6px 0 #96230b,0 6px 0 4px var(--well),0 0 0 4px var(--well),0 7px 0 5px var(--hi); }
+  .capkey.rec:active, .capkey.rec.on { box-shadow:inset 0 1px 0 #ffffff70,0 1px 0 #96230b,0 1px 0 4px var(--well),0 -5px 0 4px var(--well),0 0 46px 2px #ff4a22c0; } .capkey.rec.on { animation:recpulse 1s ease-in-out infinite alternate; } @keyframes recpulse { to { filter:brightness(1.22); } }
+  .capkey:focus-visible { outline:3px solid var(--ink); outline-offset:7px; } .capkey.dis { opacity:1; } .capkey.dis .tri { opacity:.45; }
+  .tri { width:0; height:0; border-left:13px solid currentColor; border-top:8px solid transparent; border-bottom:8px solid transparent; } .sq { width:13px; height:13px; background:currentColor; border-radius:2px; } .rd { width:12px; height:12px; border-radius:50%; background:currentColor; }
+
+  /* five tracks, one sheet of glass */
+  #lanes { --lw:236px; position:relative; display:grid; gap:0; margin:0; padding:0; isolation:isolate; }
+  #lanes::before { content:""; position:absolute; z-index:-1; inset:0 0 0 var(--lw); border-radius:16px; background:#07080a; box-shadow:0 0 0 5px var(--well),0 0 0 6px var(--hi),0 -1px 0 6px #0003; }
+  #lanes::after { content:""; position:absolute; inset:0 0 0 var(--lw); border-radius:16px; pointer-events:none; background:linear-gradient(102deg,#ffffff1c 0,#ffffff0a 24%,transparent 24.2%),linear-gradient(#ffffff12,transparent 22%); box-shadow:inset 0 1px 0 #ffffff2e,inset 0 0 40px #0009; }
+  .lane, .lane:hover, .lane.sel { display:grid; grid-template-columns:var(--lw) 1fr; gap:0; align-items:stretch; padding:0; margin:0; border:0; border-radius:0; background:none; box-shadow:none; min-height:66px; opacity:1; }
+  .lh { position:relative; display:grid; grid-template-columns:1fr; align-content:center; padding:0 22px 0 0; min-width:0; } .lt { display:flex; align-items:center; gap:14px; font:700 21px/1 var(--display); font-stretch:87%; letter-spacing:-.01em; }
+  .lane .dot { flex:none; width:32px; height:32px; border:0; border-radius:8px; background:linear-gradient(color-mix(in srgb,var(--tc) 82%,#fff),var(--tc)); box-shadow:inset 0 1px 0 #ffffffa6,0 4px 0 color-mix(in srgb,var(--tc) 62%,#000),0 4px 0 3px var(--well),0 0 0 3px var(--well); transition:transform .1s,box-shadow .1s,filter .3s; }
+  .lane.sel .dot { transform:translateY(3px); box-shadow:inset 0 1px 0 #ffffffa6,0 1px 0 color-mix(in srgb,var(--tc) 62%,#000),0 1px 0 3px var(--well),0 -3px 0 3px var(--well),0 0 26px 3px var(--tc); }
+  .lane:not(.sel) .ln { opacity:.62; } .lane:hover .ln { opacity:1; } .lane.muted .dot { filter:saturate(.15) brightness(.8); } .lane.muted .tl { opacity:.28; }
+  .ls { position:absolute; left:46px; top:calc(50% + 13px); font:500 10.5px/1 var(--mono); letter-spacing:.02em; color:var(--mute); } .lane .ln { transition:transform .2s var(--ease); }
+  .lane.sel .ln, .lane:hover .ln, .lane:focus-within .ln { transform:translateY(-8px); } .lane .ls { opacity:0; transition:opacity .15s; } .lane.sel .ls, .lane:hover .ls { opacity:1; }
+  .lb { position:absolute; left:46px; right:16px; top:calc(50% + 6px); display:flex; gap:4px; opacity:0; pointer-events:none; } .lane:hover .lb, .lane:focus-within .lb { opacity:1; pointer-events:auto; } .lane:hover .ls, .lane:focus-within .ls { opacity:0; }
+  .lb button, .lb button:hover { min-height:0; padding:4px 9px; border:0; border-radius:5px; font:600 11.5px/1.2 var(--font); color:var(--ink); background:linear-gradient(var(--c1),var(--c2)); box-shadow:0 1.5px 0 var(--cs),0 0 0 1px var(--line2); } .lb button.lrec.on { box-shadow:0 0 0 1px #0003; }
+  .tl { position:relative; height:auto; border:0; border-radius:0; background-color:transparent; margin:0 14px; box-shadow:inset 0 -1px 0 #ffffff14; } .lane:last-child .tl { box-shadow:none; } .lane.sel .tl { background-color:color-mix(in srgb,var(--tc) 9%,transparent); }
+  .blk { border-radius:3px; color:#0b0c0e; font:500 9px/1 var(--mono); padding-left:4px; display:flex; align-items:center; background:var(--tc); transition:filter .25s,box-shadow .25s; } .blk.now { filter:brightness(1.25) saturate(1.05); box-shadow:0 0 18px 1px var(--tc); transition:none; }
+  .ph { width:2px; background:#fff; box-shadow:0 0 12px 1px #ffffffb0; } .empty { color:#a4a8ad; font:400 12px var(--mono); }
+  .seam { display:flex; justify-content:space-between; align-items:center; gap:20px; margin:22px 0 18px; padding-top:12px; border-top:1.5px solid var(--ink); font:500 11.5px/1.35 var(--mono); letter-spacing:.02em; color:var(--mute); min-height:30px; } #ename { font:700 16px/1 var(--display); font-stretch:87%; color:var(--ink); letter-spacing:0; } #ename::after { content:" keys"; }
+  #rstat { text-align:right; }
+
+  /* seven keys */
+  .pads { display:grid; grid-template-columns:repeat(7,1fr); gap:15px; margin:0; padding:4px 4px 12px; }
+  .pad, .pad:hover { position:relative; aspect-ratio:1/.98; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; border:0; border-radius:19px; color:#111214; background:radial-gradient(120% 90% at 50% 0,#fff,transparent 70%),linear-gradient(#fbfbfa,#e4e6e4); transition:transform .08s,box-shadow .08s,background .12s;
+    box-shadow:inset 0 2px 1px #fff,inset 0 -5px 9px #00000014,inset 0 0 0 1px #ffffff80,0 5px 0 #c3c6c4,0 11px 0 #15171a,0 11px 0 4px var(--well),0 0 0 4px var(--well),0 12px 0 5px var(--hi),0 18px 22px 2px #0004; }
+  .pad .name { font:700 clamp(17px,3vw,38px)/1 var(--display); font-stretch:87%; letter-spacing:-.025em; } .pad .num { font:400 13px/1 var(--mono); color:#55595e; } .pad .key { font:500 11px/1 var(--mono); color:#33363a; border:1.3px solid #1112144d; border-radius:5px; padding:3px 7px; }
+  .pad.on, .pad:active { transform:translateY(9px); color:#111214; background:radial-gradient(120% 90% at 50% 0,color-mix(in srgb,var(--tc) 72%,#fff),transparent 75%),var(--tc);
+    box-shadow:inset 0 2px 1px #ffffff8c,inset 0 -4px 9px #0000001f,0 2px 0 color-mix(in srgb,var(--tc) 70%,#000),0 2px 0 4px var(--well),0 -9px 0 4px var(--well),0 3px 0 5px var(--hi),0 0 60px 4px color-mix(in srgb,var(--tc) 75%,transparent); }
+  .pad:focus-visible { outline:3px solid var(--ink); outline-offset:8px; }
+  .under { margin:0 0 40px; text-align:center; font:400 12.5px/1.9 var(--font); color:var(--mute); } kbd { border:0; border-radius:5px; padding:2px 7px; background:linear-gradient(var(--c1),var(--c2)); box-shadow:0 2px 0 var(--cs),0 0 0 1px var(--line2); }
+
+  /* trays */
+  .trays { display:grid; grid-template-columns:1fr 1fr; gap:24px; margin-bottom:24px; align-items:start; }
+  .panel, .panel.edit { border:0; border-radius:22px; padding:26px 28px; overflow:visible; background:linear-gradient(180deg,color-mix(in srgb,var(--card) 60%,var(--m1)),var(--card)); box-shadow:inset 0 1px 0 var(--hi),0 0 0 1px var(--line),0 3px 0 var(--edge),0 22px 34px -20px #0006; min-width:0; }
+  .panel h2 { font:800 28px/1 var(--display); font-stretch:80%; letter-spacing:-.02em; margin:0 0 20px; gap:12px; } .panel h2 .dot { width:20px; height:20px; border:0; border-radius:5px; background:var(--tc); box-shadow:inset 0 1px 0 #fff9,0 2px 0 color-mix(in srgb,var(--tc) 62%,#000); } .panel h2 #ename2 { margin-right:-5px; }
+  label.lbl, .tweak .t { font:600 12.5px/1 var(--font); letter-spacing:0; text-transform:none; color:var(--mute); margin-bottom:10px; } .device label.lbl { font:500 11px/1 var(--mono); letter-spacing:.03em; text-transform:uppercase; }
+  .panel > .chips, .panel > .seedrow, .panel > .tweak, .panel > .row, .panel > #chordCtl { margin:0 0 24px; } .panel > .row.end { margin:18px 0 0; gap:10px; } #chordCtl .row { gap:20px 24px; } .panel details.more { margin:0; } .panel .piano { margin-top:22px; }
+  .chips { gap:8px; } .chip, .chip:hover { border:0; border-radius:8px; padding:8px 13px; font:500 13.5px/1.2 var(--font); background:color-mix(in srgb,var(--field) 72%,transparent); box-shadow:0 0 0 1px var(--line2); } .chip:hover { background:var(--field); box-shadow:0 0 0 1.5px var(--ink); } .chip.on, .songChips .chip.on { background:var(--ink); color:var(--bg); box-shadow:none; }
+  .tweak { display:flex; flex-wrap:wrap; gap:8px; align-items:center; } .tweak .t { flex-basis:100%; margin-bottom:2px; }
+  .seg { border:0; border-radius:10px; padding:3px; background:var(--groove); box-shadow:inset 0 1px 3px #00000059,0 1px 0 var(--hi); } .seg button { border-radius:7px; padding-top:8px; padding-bottom:8px; } .seg .thumb { top:3px; bottom:3px; border-radius:7px; background:var(--ink); } :root .seg button:not(.on) { color:color-mix(in srgb,var(--ink) 78%,transparent); }
+  select, input[type=text], .seedrow input, .songMeta input { border:0; border-radius:9px; min-height:38px; background-color:var(--field); box-shadow:inset 0 1px 3px #00000038,0 0 0 1px var(--line2); } .seedrow input:focus, select:focus, input[type=text]:focus { box-shadow:0 0 0 2px var(--ink); }
+  details.more { border-top:1px solid var(--line2); padding-top:14px; } details > summary { font:600 13.5px/1.4 var(--font); letter-spacing:0; text-transform:none; color:var(--ink); } details.fold.panel > summary { font:800 28px/1 var(--display); font-stretch:80%; letter-spacing:-.02em; }
+  .piano { border:0; border-radius:8px; overflow:hidden; box-shadow:0 0 0 4px var(--well),0 0 0 5px var(--hi); }
+  #songDlg, #humDlg, #rtDlg, #vidDlg, #welDlg { border:0; border-radius:24px; background:linear-gradient(var(--m1),var(--card)); box-shadow:inset 0 1px 0 var(--hi),0 6px 0 var(--edge),0 40px 90px #000a; } #songDlg::backdrop, #humDlg::backdrop, #rtDlg::backdrop, #vidDlg::backdrop, #welDlg::backdrop { background:#0a0b0cb8; }
+  .welPick button, .welPick button.rec { border:0; border-radius:16px; background:linear-gradient(#fff,#e6e8e6); color:#111214; box-shadow:inset 0 1px 0 #fff,0 6px 0 #17191b,0 0 0 1px #0004; } .welPick button.rec { background:linear-gradient(color-mix(in srgb,var(--tc) 80%,#fff),var(--tc)); } .welPick .ic { width:44px; height:44px; margin:0 auto; display:block; } .welPick small { color:#3d4145; }
+  .notice { border:0; border-radius:12px; margin-bottom:16px; box-shadow:0 0 0 1px var(--line2); } #phoneBar .i .ic { width:20px; height:20px; }
+  .srow { border:0; box-shadow:0 0 0 1px var(--line2); }
+
+  @media (max-width:980px) { .trays { grid-template-columns:1fr; } #lanes { --lw:176px; } .device { padding:24px 22px 28px; border-radius:26px; } .face { grid-template-columns:1fr auto; } .tempoBox { grid-column:1/-1; order:3; } .pads { gap:12px; } }
+  /* phone: the same object, held upright */
+  @media (max-width:640px) { body { padding-left:10px; padding-right:10px; } .under { display:none; } .top { margin-bottom:14px; } }
+  @media (max-width:640px) { body:not(.phone) .topbtns:not(.lead) { flex-wrap:nowrap; overflow-x:auto; padding:3px 3px 8px; } body:not(.phone) .topbtns .btn { flex:none; } }
+  body.phone .top { gap:10px; } body.phone .topbtns { padding:3px 3px 9px; max-width:100%; } body.phone .topbtns.lead, body.phone .ticks { display:none; } body.phone .under { display:none; }
+  body.phone .device, body.phone .panel { border-radius:22px; }
+  body.phone .device { padding:20px 16px 24px; margin-bottom:38px; } body.phone .device h1, .device h1 { font-size:clamp(44px,6.2vw,78px); } body.phone .device h1 span { font-size:10px; margin-top:9px; }
+  body.phone .panel { padding:20px 18px; } body.phone .face { grid-template-columns:1fr; gap:16px; margin-bottom:18px; } body.phone .transport { display:none; }
+  body.phone #lanes { --lw:58px; } body.phone .lane { grid-template-columns:var(--lw) 1fr; min-height:54px; gap:0; padding:0; } body.phone .lh { padding:0; } body.phone .lt { gap:0; } body.phone .lane .ln, body.phone .lane .ls, body.phone .lane .lb { display:none; } body.phone .tl { margin:0 8px; }
+body.phone #lanes { margin-bottom:62px; } body.phone .lane, body.phone .lh { position:static; } body.phone .lane { min-height:48px; } body.phone .lane .lb { display:none; } body.phone .lane.sel .lb { display:flex; position:absolute; left:-2px; right:-2px; top:calc(100% + 20px); opacity:1; pointer-events:auto; gap:8px; } body.phone .lane.sel .lb button { flex:1; min-height:42px; border-radius:9px; font-size:14px; }
+  body.phone .pads { grid-template-columns:repeat(4,1fr); gap:20px 13px; padding-bottom:12px; } body.phone .pad { height:78px; border-radius:16px; } body.phone .pad .name { font-size:23px; } body.phone .seam { margin:18px 0 16px; } body.phone .hint#rstat { display:inline; }
+  @media (max-width:640px) { body:not(.phone) .device { padding:18px 14px 22px; } body:not(.phone) .face { grid-template-columns:1fr; gap:16px; } body:not(.phone) #lanes { --lw:104px; } body:not(.phone) .lt { gap:9px; font-size:15px; } body:not(.phone) .lane .dot { width:22px; height:22px; } body:not(.phone) .lb { display:none; } body:not(.phone) .lane .ls { display:none; } body:not(.phone) .lane .ln { transform:none !important; } body:not(.phone) .pads { gap:9px; padding:4px 3px 10px; } body:not(.phone) .pad { border-radius:11px; aspect-ratio:auto; height:74px; } body:not(.phone) .pad .name { font-size:16px; } .capkey { flex:1; } .panel, .panel.edit { padding:20px 16px; } }
+  body.phone #phoneBar { border:0; border-radius:20px; padding:7px; background:linear-gradient(var(--m1),var(--m2)); box-shadow:inset 0 1px 0 var(--hi),0 0 0 1px var(--line2),0 4px 0 var(--edge),0 16px 30px #0007; } #phoneBar button { border-radius:14px; } #phoneBar #pbPlay.on { background:var(--well); color:#fff; } #phoneBar #pbRec .i { color:var(--rec); }
+  body.phone .tempoBox { display:grid; grid-template-columns:auto 1fr; gap:14px; align-items:center; } body.phone .tempoBox .lbl { margin:0; display:flex; gap:10px; align-items:center; } body.phone .tempoBox .lbl { font-size:0; } body.phone .tempoBox .val { font-size:12px; float:none; }
+  .panel > #presetRow { margin-bottom:24px !important; } #ename { white-space:nowrap; }
+  body.phone #lanes { margin-bottom:74px; } body.phone .seam { border-top:0; padding-top:0; } body.phone .blk { font-size:0; } body.phone #chordCtl .row > div { flex:1 1 100%; } body.phone #chordCtl .seg button { flex:1; padding-left:6px; padding-right:6px; font-size:12.5px; } body.phone .seg { display:flex; flex-wrap:nowrap; } body.phone #engine, body.phone #bars { flex-wrap:wrap; }
+  #songDlg .rtbig { margin-bottom:14px; } #songDlg .songCovBtns { margin-top:12px; }
 </style>
 </head>
 <body>
-<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
   <div class="top">
-    <div>
-      <span class="badge"><b>New</b>Real choir sounds, hum to notes &amp; 16 song genres</span>
-      <h1>Chord Synth <span>play full chords with one key, then layer loops</span></h1>
-      <ol class="steps">
-        <li><b>1</b>Pick a track</li>
-        <li><b>2</b>Choose its sound</li>
-        <li><b>3</b>Press the red <span style="color:#ff4d5e">●&nbsp;Rec</span> button and play chords</li>
-        <li><b>4</b>Pick another track and add more. Everything keeps looping!</li>
-      </ol>
-    </div>
+    <div class="topbtns lead"><button class="btn big" id="bAuto" title="Builds a whole new song on all 5 tracks. Press again for a different one!"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l1.9 5.1L17 9l-5.1 1.9L10 16l-1.9-5.1L3 9l5.1-1.9z"/></svg>Make me a song</button></div>
     <div class="topbtns">
-      <button class="btn dis" id="bUndo" title="Undo your last change (Ctrl or Cmd + Z)">↶ Undo</button>
-      <button class="btn dis" id="bRedo" title="Redo (Ctrl or Cmd + Shift + Z)">↷ Redo</button>
+      <button class="btn dis" id="bUndo" title="Undo your last change (Ctrl or Cmd + Z)">Undo</button>
+      <button class="btn dis" id="bRedo" title="Redo (Ctrl or Cmd + Shift + Z)">Redo</button>
+      <button class="btn" id="bHum" title="Hum or sing a tune and it becomes notes on the selected track">Hum</button>
+      <button class="btn" id="bSong" title="Turn your loops into a full arranged song (intro, build-up, drop, outro) and download it">Full song</button>
+      <button class="btn" id="bVid" title="Record a video of your song with animated visuals, ready to post">Video</button>
+      <button class="btn" id="bRing" title="Turn your song into a phone ringtone">Ringtone</button>
       <button class="btn" id="bDl" title="Download your song as an audio file (.wav)">Download</button>
-      <button class="btn" id="bSong" title="Turn your loops into a full arranged song (intro, build-up, drop, outro) and download it">🎵 Full song</button>
       <button class="btn" id="bShare" title="Make a link to your song that anyone can open">Share</button>
-      <button class="btn" id="bMode" title="Switch between the phone and computer layouts">📱 Phone view</button>
-      <button class="btn" id="bHum" title="Hum or sing a tune and it becomes notes on the selected track">🎤 Hum</button>
-      <button class="btn" id="bRing" title="Turn your song into a phone ringtone">📱 Ringtone</button>
-      <button class="btn" id="bVid" title="Record a video of your song with animated visuals, ready to post">🎬 Video</button>
+      <button class="btn" id="bMode" title="Switch between the phone and computer layouts">Phone view</button>
     </div>
     <dialog id="songDlg">
       <h3>Make it a full song</h3>
@@ -425,12 +523,12 @@
       <div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn" id="songClose">Close</button></div>
     </dialog>
     <dialog id="welDlg">
-      <h3>Welcome to Chord Synth 🎹</h3>
+      <h3>Welcome to Chord Synth</h3>
       <p>Make a whole song in seconds. Where are you playing?</p>
-      <div class="welPick"><button data-m="phone"><span class="ic">📱</span><b>Phone</b><small>Big buttons, one thumb</small></button><button data-m="pc"><span class="ic">💻</span><b>Computer</b><small>Everything, plus keyboard keys</small></button></div>
+      <div class="welPick"><button data-m="phone"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="5.5" y="1.5" width="9" height="17" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.7 16h2.6" stroke="currentColor" stroke-width="1.5"/></svg><b>Phone</b><small>Big buttons, one thumb</small></button><button data-m="pc"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="9.5" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M1 16.4h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><b>Computer</b><small>Everything, plus keyboard keys</small></button></div>
       <p class="welNote">You can switch any time with the view button at the top.</p>
     </dialog>
-    <div id="phoneBar" role="toolbar" aria-label="Quick controls"><button id="pbPlay"><span class="i">▶</span>Play</button><button id="pbAuto"><span class="i">✨</span>New song</button><button id="pbRec"><span class="i">●</span>Rec</button><button id="pbPads"><span class="i">🎹</span>Pads</button><button id="pbHum"><span class="i">🎤</span>Hum</button></div>
+    <div id="phoneBar" role="toolbar" aria-label="Quick controls"><button id="pbPlay"><span class="i">▶</span>Play</button><button id="pbAuto"><span class="i"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l1.9 5.1L17 9l-5.1 1.9L10 16l-1.9-5.1L3 9l5.1-1.9z"/></svg></span>New song</button><button id="pbRec"><span class="i">●</span>Rec</button><button id="pbPads"><span class="i"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="5" width="4.6" height="10" rx="1.2"/><rect x="7.7" y="5" width="4.6" height="10" rx="1.2"/><rect x="13.4" y="5" width="4.6" height="10" rx="1.2"/></svg></span>Pads</button><button id="pbHum"><span class="i"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2" width="6" height="10" rx="3"/><path d="M4 9.5a6 6 0 0012 0M10 15.5V18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>Hum</button></div>
     <dialog id="humDlg">
       <h3>Hum a tune <span id="humTrk" style="color:var(--mute);font-weight:500"></span></h3>
       <p class="rtsub" id="humSub">Hum or sing along with the loop. It turns your voice into notes in the song's key, snapped to the beat.</p>
@@ -476,36 +574,37 @@
   </div>
   <div class="notice" id="notice" hidden><span id="noticeText"></span><span id="noticeExtra" style="display:contents"></span><button class="btn x" id="noticeX" title="Close">✕</button></div>
 
-  <!-- YOUR SONG -->
-  <section class="panel">
-    <h2 style="justify-content:space-between;flex-wrap:wrap">Your song <span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn big" id="bAuto" title="Builds a whole new song on all 5 tracks. Press again for a different one!">Make me a song</button><button class="btn" id="bStarter" title="Fills the selected track with a new loop every time you press it">Fill this track</button></span></h2>
-    <p class="hint" style="margin-top:0">New here? Press Make me a song, then press it again for a different one. Each track remembers its own sound and loop. Click a track to edit it.</p>
-    <label class="lbl" style="margin:12px 0 0">…or pick a style (each click makes a new song in that style)</label>
+  <!-- THE INSTRUMENT: wordmark, transport, five tracks on one screen, seven keys -->
+  <section class="device" id="edit" aria-label="Chord Synth">
+    <header class="face">
+      <h1>Chord Synth <span>play full chords with one key, then layer loops</span></h1>
+      <div class="tempoBox"><label class="lbl" for="tempo">Tempo (speed) <span class="val" id="tempoV"></span></label><input type="range" id="tempo" min="50" max="200" step="1"><i class="ticks" aria-hidden="true"></i></div>
+      <div class="transport"><button class="capkey" id="bPlay">Play</button><button class="capkey rec" id="bRec">Rec</button></div>
+    </header>
+    <div id="lanes"></div>
+    <div class="seam"><span id="ename"></span><span id="rstat" role="status"></span></div>
+    <div class="pads" id="pads"></div>
+  </section>
+  <p class="under"><span id="firstHint"></span>Play with <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd> · <kbd>Space</kbd> play · <kbd>R</kbd> record · <kbd>1</kbd>–<kbd>5</kbd> pick a track</p>
+
+  <div class="trays">
+  <section class="panel" id="songTray">
+    <h2>Song</h2>
+    <label class="lbl">Start from a style</label>
     <div class="chips" id="genres"></div>
-    <div class="seedrow"><span class="lbl" style="margin:0">Your sound</span><input id="seedIn" maxlength="40" placeholder="Type your name or @handle" autocomplete="off" spellcheck="false"><button class="btn" id="seedGo" title="The same name always makes the same song">Hear my sound</button><button class="btn" id="seedShare" title="Copy a link to your sound and post it" disabled>Share my sound</button></div>
-    <div class="tweak"><span class="t">Tweak the whole song:</span>
+    <label class="lbl">A song from your name</label>
+    <div class="seedrow"><input id="seedIn" maxlength="40" placeholder="Type your name or @handle" autocomplete="off" spellcheck="false"><button class="btn" id="seedGo" title="The same name always makes the same song">Hear it</button><button class="btn" id="seedShare" title="Copy a link to your sound and post it" disabled>Share it</button></div>
+    <div class="tweak"><span class="t">Change the whole song</span>
       <button class="chip" id="bBusier" title="Adds more notes and rhythm to the generated tracks">Busier</button>
       <button class="chip" id="bCalmer" title="Fewer notes, more space">Calmer</button>
       <button class="chip" id="bBrighter" title="Makes every track sound brighter">Brighter</button>
       <button class="chip" id="bSofter" title="Makes every track sound softer and warmer">Softer</button></div>
-    <div id="lanes"></div>
-  </section>
-
-  <!-- SONG SETTINGS -->
-  <section class="panel">
     <div class="row">
       <div><label class="lbl">Key (home note)</label><select id="root"></select></div>
       <div><label class="lbl">Mood</label>
         <div class="seg" id="scale"><button data-v="major" class="on">Happy</button><button data-v="minor">Sad</button></div></div>
-      <div style="width:170px"><label class="lbl">Tempo (speed) <span class="val" id="tempoV"></span></label><input type="range" id="tempo" min="50" max="200" step="1"></div>
       <div><label class="lbl">Genre speed</label><select id="tempoGenre" title="Jump to a typical speed for a style of music"><option value="">Pick a genre…</option><option value="66">Ballad · 66</option><option value="75">Reggae · 75</option><option value="80">Lo-fi · 80</option><option value="90">Hip-hop · 90</option><option value="100">R&amp;B · 100</option><option value="110">Rock · 110</option><option value="116">Pop · 116</option><option value="124">House · 124</option><option value="130">Techno · 130</option><option value="138">Trance · 138</option><option value="140">Dubstep · 140</option><option value="150">Trap · 150</option><option value="174">Drum &amp; Bass · 174</option></select></div>
-      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn big" id="bPlay">▶ Play loops</button>
-        <button class="btn" id="bClearAll">Clear all</button>
-        <button class="btn" id="bNew">New song</button>
-      </div>
     </div>
-    <p class="hint">Changing the key or mood re-tunes all your loops so they always sound good together.</p>
     <details class="more"><summary>More song options (volume, loop length, save as audio, piano keyboard)</summary>
       <div class="row">
         <div style="width:140px"><label class="lbl">Volume <span class="val" id="mvolV"></span></label><input type="range" id="mvol" min="0" max="1" step="0.01"></div>
@@ -526,24 +625,18 @@
       <p class="hint" id="midiStat" style="margin:6px 0 0;color:var(--ink)"></p>
       <p class="hint" id="barsHint">Shortcuts: <kbd>Space</kbd> play/stop · <kbd>R</kbd> record · <kbd>1</kbd>–<kbd>5</kbd> pick track · <kbd>Ctrl/Cmd+Z</kbd> undo</p>
     </details>
+    <div class="row end"><button class="btn" id="bClearAll">Clear all</button><button class="btn" id="bNew">New song</button></div>
   </section>
 
-  <!-- EDITOR -->
-  <section class="panel edit" id="edit">
-    <div class="ehead">
-      <h2><span class="dot"></span> Editing: <span id="ename"></span></h2>
-      <div style="display:flex;align-items:center;gap:12px"><span class="hint" id="rstat" style="margin:0"></span><button class="btn big" id="bRec" style="background:#ff4d5e;color:#fff">● Rec</button></div>
+  <section class="panel edit" id="soundTray">
+    <h2><span class="dot"></span><span id="ename2"></span> sound</h2>
+    <p class="hint" id="drumHint" hidden>This is the drum track: every key is a different drum.</p>
+    <div class="row" id="presetRow" style="margin-bottom:6px">
+      <div><label class="lbl">Start from a preset</label><select id="preset"></select></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bStarter" title="Fills the selected track with a new loop every time you press it">Fill this track</button><button class="btn" id="bSurprise" title="Random sound and chord style for this track">Surprise me</button></div>
     </div>
-    <p class="hint" style="margin-top:0">Anything you change below only changes this track, even while it loops, and even the notes you already recorded.</p>
-    <p class="hint" id="drumHint" hidden style="color:var(--ink)">This is the drum track: every pad is a different drum.</p>
-
-    <div class="pads" id="pads"></div>
-    <p class="hint" id="firstHint" style="color:var(--ink)">Press any pad (or the <kbd>A</kbd> key) to hear a sound.</p>
-    <p class="hint">Click the pads or press <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> <kbd>H</kbd> <kbd>J</kbd>. Hold several at once.</p>
-    <div class="piano" id="piano"></div>
 
     <div id="chordCtl">
-      <div class="sub">How the chords play</div>
       <div class="row">
         <div><label class="lbl">Chord flavour</label>
           <div class="seg" id="ctype"><button data-v="triad" class="on">Simple</button><button data-v="7th">Jazzy</button><button data-v="9th">Dreamy</button><button data-v="sus">Open</button><button data-v="root" title="One note at a time: great for bass and melodies">Single note</button></div></div>
@@ -556,11 +649,7 @@
       </div>
     </div>
 
-    <div class="sub">Sound</div>
-    <div class="row" id="presetRow" style="margin-bottom:6px">
-      <div><label class="lbl">Start from a preset</label><select id="preset"></select></div>
-      <div><button class="btn" id="bSurprise" title="Random sound and chord style for this track">Surprise me</button></div>
-    </div>
+
     <details class="more" id="fineFold"><summary>Fine-tune the sound (optional)</summary>
       <div class="row" id="waveRow" style="margin-bottom:14px">
         <div><label class="lbl">Wave shape</label>
@@ -577,7 +666,9 @@
         <button class="btn" id="bPresetIn" style="padding:3px 10px;font-size:12px" title="Load sounds from a backup file">⬆ Restore</button>
         <input type="file" id="presetFile" accept=".json,application/json" hidden></p>
     </details>
+    <div class="piano" id="piano"></div>
   </section>
+  </div>
 
   <!-- MY SONGS -->
   <details class="panel fold" id="songsFold"><summary>My songs <span class="hint" style="margin:0;font-weight:400">save, open and back up</span></summary>
@@ -1007,7 +1098,8 @@ setInterval(loopTick,15);
 let PH=[];
 let flashMsg='', flashUntil=0;
 function flash(m){ flashMsg=m; flashUntil=Date.now()+3000; updateUI(); setTimeout(updateUI,3100); }
-function playhead(f){ PH.forEach(p=>{ p.style.display=clock.state==='run'?'block':'none'; p.style.left=(f*100)+'%'; }); }
+function playhead(f){ PH.forEach(p=>{ p.style.display=clock.state==='run'?'block':'none'; p.style.left=(f*100)+'%'; });
+  const run=clock.state==='run'; laneEls.forEach((L,i)=>{ const live=run&&!TRACKS[i].mute; (L.hot||[]).forEach(h=>{ const on=live&&f>=h.a&&f<h.b; if(on!==h.on){ h.on=on; h.el.classList.toggle('now',on); } }); }); }
 function blocksOf(t){
   const out=[], start={}, n=lenBeats();
   for(const e of t.events){
@@ -1018,17 +1110,17 @@ function blocksOf(t){
   return out;
 }
 function statusText(t){
-  if(t.rec) return clock.state==='armed' ? '● Waiting for your first chord…' : '● Recording. Play chords now!';
+  if(t.rec) return clock.state==='armed' ? 'Waiting for a chord' : 'Recording';
   if(!t.events.length) return 'Empty';
   if(t.mute) return 'Muted';
-  return clock.state==='run' ? '♪ Looping' : 'Recorded (press Play)';
+  return clock.state==='run' ? 'Looping' : 'Ready';
 }
 const laneEls=[];
 function buildLane(t){
   const lane=document.createElement('div'); lane.className='lane'; lane.tabIndex=0; lane.setAttribute('role','button');
   lane.innerHTML=`<div class="lh"><div class="lt"><span class="dot"></span><span class="ln"></span></div>
       <div class="ls"></div>
-      <div class="lb"><button class="lrec" title="Record into this track">● Rec</button>
+      <div class="lb"><button class="lrec" title="Record into this track">Rec</button>
         <button class="lmute" title="Silence this track">Mute</button>
         <button class="lclr" title="Erase this track's loop">Clear</button></div></div>
       <div class="tl"></div>`;
@@ -1049,32 +1141,32 @@ function renderLanes(){   // lanes are built once and updated in place, so hover
     lane.classList.toggle('sel',t.id===SEL); lane.classList.toggle('muted',!!t.mute);
     L.ln.textContent=t.name; L.ls.textContent=statusText(t);
     L.rec.classList.toggle('on',!!t.rec); L.mute.classList.toggle('on',!!t.mute); L.mute.textContent=t.mute?'Unmute':'Mute';
-    const blocks=blocksOf(t).map(([deg,s,e])=>[deg,s,e,t.kind==='drums'?DRUM_NAMES[deg]:chordName(t,deg)]);
+    const blocks=blocksOf(t).map(([deg,s,e])=>[deg,s,e,t.kind==='drums'?'':chordName(t,deg)]);
     const sig=G.bars+'|'+n+'|'+JSON.stringify(blocks);
     if(sig===L.sig) return;
     const grew=blocks.length!==L.count; L.sig=sig; L.count=blocks.length;
     L.tl.style.setProperty('--bars',G.bars); L.tl.style.setProperty('--beats',n);
     [...L.tl.children].forEach(c=>{ if(c!==L.ph) c.remove(); });
+    L.hot=[];
     const dLo=Math.min(0,...blocks.map(x=>x[0])), dHi=Math.max(6,...blocks.map(x=>x[0])), rows=dHi-dLo+1;   // hummed tunes can reach above and below the 7 pads
     blocks.forEach(([deg,s,e,label])=>{
       const b=document.createElement('div'); b.className='blk'+(grew?' new':'');
       b.style.left=(s/n*100)+'%'; b.style.width=Math.max((e-s)/n*100,.8)+'%';
       b.style.top=((dHi-deg)/rows*100)+'%'; b.style.height=(91/rows)+'%'; b.textContent=label;
-      L.tl.insertBefore(b,L.ph);
+      L.tl.insertBefore(b,L.ph); L.hot.push({el:b,a:s/n,b:Math.max(e/n,s/n+.012),on:false});
     });
-    if(!t.events.length){ const m=document.createElement('div'); m.className='empty'; m.textContent='your loop will appear here'; L.tl.insertBefore(m,L.ph); }
+    if(!t.events.length){ const m=document.createElement('div'); m.className='empty'; m.textContent=t.id===0&&!hasEvents()?'your loops appear on this screen':''; L.tl.insertBefore(m,L.ph); }
   });
   PH=laneEls.map(L=>L.ph);
 }
 function updateUI(){
   const running=clock.state!=='idle', can=hasEvents()||running;
-  $('bPlay').textContent=running?'■ Stop':'▶ Play loops';
-  $('bPlay').style.background=running?'var(--rec)':''; $('bPlay').style.color=running?'#fff':'';
+  $('bPlay').innerHTML=running?'<i class="sq"></i>Stop':'<i class="tri"></i>Play'; document.body.classList.toggle('running',clock.state==='run');
   $('bPlay').classList.toggle('dis',!can);
   const t=T(), lock=hasEvents()||running;
   $('bars').classList.toggle('locked',lock);
-  $('bRec').textContent=t.rec?'■ Stop recording':'● Rec';
-  $('rstat').textContent = Date.now()<flashUntil ? flashMsg : t.rec ? (clock.state==='armed'?'Waiting… play a chord to start the loop':'● Recording…') : (t.events.length?'Press Rec again to add more layers':'');
+  $('bRec').innerHTML=t.rec?'<i class="sq"></i>Stop':'<i class="rd"></i>Rec'; $('bRec').classList.toggle('on',!!t.rec);
+  $('rstat').textContent = Date.now()<flashUntil ? flashMsg : t.rec ? (clock.state==='armed'?'Waiting… play a chord to start the loop':'● Recording…') : (!hasEvents()?'New here? Press “Make me a song”. Or press Rec and play the keys.':t.events.length?'Press Rec again to add more layers':'Press Rec, then play the keys');
   $('lockNote').style.display=lock?'':'none';
   [...document.querySelectorAll('.steps li')].forEach((li,i)=>li.classList.toggle('cur',i===(hasEvents()?3:2)));
   renderLanes(); refresh();
@@ -1167,7 +1259,7 @@ KNOBS.forEach(([k,label,min,max,step,fmt,log])=>{
 function syncControls(){
   const t=T();
   document.documentElement.style.setProperty('--tc',t.color);
-  $('ename').textContent=t.name;
+  $('ename').textContent=t.name; $('ename2').textContent=t.name;
   ['ctype','style','pattern','oct','wave','engine'].forEach(k=>setSeg(k,t[k]||'va'));
   const dr=t.kind==='drums';
   $('chordCtl').style.display=dr?'none':''; $('presetRow').style.display=dr?'none':''; $('waveRow').style.display=dr?'none':''; $('drumHint').hidden=!dr;
@@ -1812,54 +1904,14 @@ openSharedFromHash();
   });
 })();
 
-/* ================= rhythm visuals: every coloured track pulses to its own notes ================= */
-(function(){
-  const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!document.body||!document.body.prepend) return;
-  const cv=document.createElement('canvas'); cv.id='fx'; document.body.prepend(cv); const g=cv.getContext&&cv.getContext('2d'); if(!g) return;
-  let W=0,H=0,dpr=1; const GS=38, rip=[], lvl=TRACKS.map(()=>0), bars=TRACKS.map(()=>new Float32Array(12)), hue=TRACKS.map(t=>t.color);
-  function size(){ dpr=Math.min(2,window.devicePixelRatio||1); W=innerWidth; H=innerHeight; cv.width=W*dpr; cv.height=H*dpr; g.setTransform(dpr,0,0,dpr,0,0); }
-  size(); addEventListener('resize',size);
-  const rgb=h=>{ const n=parseInt(h.slice(1),16); return [n>>16,n>>8&255,n&255]; }, cols=hue.map(rgb);
-  let raf=0, last=0;
-  window.pulse=function(t,x,drum){
-    if(reduce) return; const i=TRACKS.indexOf(t); if(i<0) return;
-    lvl[i]=1; const L=laneEls[i]; 
-    const b=bars[i]; for(let k=0;k<b.length;k++) b[k]=Math.max(b[k],Math.random()*(drum?1:.8)*(.5+.5*(k<3||drum?1:.6)));
-    if(L){ const r=L.lane.getBoundingClientRect(); if(r.bottom>0&&r.top<innerHeight){
-      L.lane.animate([{boxShadow:'0 0 0 1px '+hue[i]+'cc, 0 0 34px -4px '+hue[i]},{boxShadow:'0 0 0 1px '+hue[i]+'00, 0 0 0 0 '+hue[i]+'00'}],{duration:drum?260:520,easing:'cubic-bezier(.2,.7,.2,1)'});
-      const px=r.left+r.width*(drum?.5+(x%3-1)*.12:.15+(((x%24)+24)%24)/24*.7), py=r.top+r.height/2;
-      if(rip.length<60) rip.push({x:px,y:py,c:i,t:performance.now(),d:drum?1100:1700,s:drum?1:.8}); } }
-    if(!raf) raf=requestAnimationFrame(draw);
-  };
-  function draw(now){
-    raf=0; const dt=Math.min(.05,(now-last)/1000||.016); last=now; g.clearRect(0,0,W,H);
-    let alive=false;
-    for(let j=rip.length-1;j>=0;j--){ if(now-rip[j].t>rip[j].d) rip.splice(j,1); } if(rip.length) alive=true;
-    // dot grid lights up around each live ripple, in that track's colour
-    if(rip.length){ for(let y=GS/2;y<H;y+=GS) for(let x=GS/2;x<W;x+=GS){ let r=0,gg=0,b=0,a=0;
-        for(const p of rip){ const age=Math.min(1,Math.max(0,(now-p.t)/p.d)), R=age*Math.max(W,H)*.34*p.s, d=Math.abs(Math.hypot(x-p.x,y-p.y)-R), k=Math.max(0,1-d/90)*(1-age)*(1-age); if(k>0){ const c=cols[p.c]; r+=c[0]*k; gg+=c[1]*k; b+=c[2]*k; a+=k; } }
-        if(a>.02){ const m=Math.min(1,a); g.fillStyle=`rgba(${Math.min(255,r/a)|0},${Math.min(255,gg/a)|0},${Math.min(255,b/a)|0},${.12+.6*m})`; g.beginPath(); g.arc(x,y,1.2+2.6*m,0,6.283); g.fill(); } }
-      g.lineWidth=1.5; for(const p of rip){ const age=Math.min(1,Math.max(0,(now-p.t)/p.d)), R=age*Math.max(W,H)*.34*p.s; g.strokeStyle=`rgba(${cols[p.c].join(',')},${.28*(1-age)})`; g.beginPath(); g.arc(p.x,p.y,R,0,6.283); g.stroke(); } }
-    // little equaliser in each lane header
-    TRACKS.forEach((t,i)=>{ const L=laneEls[i]; if(!L) return; let e=L.eq; if(!e){ e=L.eq=document.createElement('canvas'); e.className='eq'; e.width=128; e.height=44; L.lane.appendChild(e); e.g=e.getContext('2d'); }
-      const b=bars[i]; let any=false; e.g.clearRect(0,0,128,44); e.g.fillStyle=hue[i];
-      for(let k=0;k<12;k++){ b[k]=Math.max(0,b[k]-dt*2.2); if(b[k]>.01) any=true; const h=3+b[k]*38; e.g.globalAlpha=.35+.65*b[k]; e.g.beginPath(); e.g.roundRect(k*10.6,44-h,7,h,3); e.g.fill(); }
-      e.g.globalAlpha=1; if(any) alive=true; lvl[i]=Math.max(0,lvl[i]-dt*3); });
-    if(alive) raf=requestAnimationFrame(draw);
-  }
-})();
+/* ================= rhythm visuals: each track's cap flashes on its own notes ================= */
+window.pulse=(()=>{ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return null;
+  const at=[]; return (t,x,drum)=>{ const i=t.id, L=laneEls[i], now=performance.now(); if(!L||now-(at[i]||0)<45) return; at[i]=now; const d=L.lane.querySelector('.dot'); if(!d.animate) return;
+    d.animate([{filter:'brightness(1.3) saturate(1.15) drop-shadow(0 0 11px '+t.color+')'},{filter:'brightness(1) saturate(1) drop-shadow(0 0 0 '+t.color+'00)'}],{duration:drum?240:460,easing:'cubic-bezier(.2,.7,.2,1)'}); }; })();
 
-/* motion touches: numbers glide to their new value, main buttons lean toward the cursor */
+/* motion touches: main buttons lean toward the cursor */
 (function(){
   const reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const numRe=/^(-?\d+(?:\.\d+)?)(.*)$/;
-  function glide(el){ if(reduce||!window.MutationObserver) return; let last=el.textContent, raf=0, busy=false;
-    new MutationObserver(()=>{ if(busy) return; const next=el.textContent, a=numRe.exec(last), b=numRe.exec(next); last=next;
-      if(!a||!b||a[2]!==b[2]) return; const from=+a[1], to=+b[1]; if(from===to) return; const dec=(b[1].split('.')[1]||'').length, t0=performance.now(), dur=260; cancelAnimationFrame(raf);
-      const step=now=>{ const k=Math.min(1,(now-t0)/dur), e=1-Math.pow(1-k,3); busy=true; el.textContent=(from+(to-from)*e).toFixed(dec)+b[2]; busy=false; if(k<1) raf=requestAnimationFrame(step); else last=next; };
-      raf=requestAnimationFrame(step); }).observe(el,{childList:true,characterData:true,subtree:true}); }
-  ['tempoV','mvolV'].forEach(id=>{ const el=$(id); if(el) glide(el); }); document.querySelectorAll('#knobs .val').forEach(glide);
   if(!reduce) document.querySelectorAll('.btn.big').forEach(b=>{ b.classList.add('mag');
     b.addEventListener('pointermove',e=>{ if(e.pointerType==='touch') return; const r=b.getBoundingClientRect(); b.style.setProperty('--bx',Math.max(-7,Math.min(7,(e.clientX-r.left-r.width/2)*.12))+'px'); b.style.setProperty('--by',Math.max(-5,Math.min(5,(e.clientY-r.top-r.height/2)*.18))+'px'); });
     b.addEventListener('pointerleave',()=>{ b.style.setProperty('--bx','0px'); b.style.setProperty('--by','0px'); }); });
@@ -1873,7 +1925,7 @@ document.addEventListener('pointermove',e=>{ const p=e.target.closest&&e.target.
 hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
 (function(){ // phones: floating shortcut to the chord pads
   const ed=$('edit'); if(!ed||!document.body) return;
-  const b=document.createElement('button'); b.id='jumpPads'; b.type='button'; b.textContent='🎹 Play chords';
+  const b=document.createElement('button'); b.id='jumpPads'; b.type='button'; b.textContent='Play the keys';
   b.onclick=()=>ed.scrollIntoView({behavior:'smooth',block:'start'}); document.body.appendChild(b);
   const upd=()=>{ const r=ed.getBoundingClientRect(); b.classList.toggle('hide', r.top<innerHeight*.7 && r.bottom>0); };
   addEventListener('scroll',upd,{passive:true}); addEventListener('resize',upd); upd();
@@ -2362,7 +2414,7 @@ const GS = (()=>{
 (()=>{
   document.body.appendChild($('phoneBar'));
   const KEY='chordsynth.view', dlg=$('welDlg'), guess=(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<820)?'phone':'pc';
-  function setMode(m,save){ document.body.classList.toggle('phone',m==='phone'); $('bMode').textContent=m==='phone'?'💻 Computer view':'📱 Phone view'; if(save) try{ localStorage.setItem(KEY,m); }catch(e){} syncBar(); }
+  function setMode(m,save){ document.body.classList.toggle('phone',m==='phone'); $('bMode').textContent=m==='phone'?'Computer view':'Phone view'; if(save) try{ localStorage.setItem(KEY,m); }catch(e){} syncBar(); }
   function syncBar(){ const run=clock.state!=='idle'; $('pbPlay').classList.toggle('on',run); $('pbPlay').innerHTML='<span class="i">'+(run?'■':'▶')+'</span>'+(run?'Stop':'Play'); $('pbRec').classList.toggle('on',!!T().rec); }
   $('pbPlay').onclick=()=>{ $('bPlay').click(); syncBar(); };
   $('pbAuto').onclick=()=>{ $('bAuto').click(); setTimeout(syncBar,50); };

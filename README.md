@@ -10,7 +10,9 @@ A chord synth and loop station that runs in your browser. Press one key to play 
 
 - **Play chords with one key.** Seven pads (or the `A S D F G H J` keys) play chords that always sound good together in the key you pick.
 - **Layer loops.** Record on up to five tracks at once: pads, arpeggio, bass, melody and drums. Each track remembers its own sound and loop, and you can keep editing while everything plays.
-- **Make a song for you.** One button builds a full song. Pick a style (Lo-fi chill, Epic movie, Dreamy space, Happy pop, Dark & moody, Dance floor, Piano ballad, Hopeful sunrise) or let it surprise you, then make it busier, calmer, brighter or softer.
+- **Make a song for you.** One button builds a full song. Pick one of 16 styles (Lo-fi chill, Deep house, Dubby hip-hop, Synthwave, Piano ballad and more) or let it surprise you, then make it busier, calmer, brighter or softer.
+- **Add your voice.** Press Vocals and sing, hum or rap over your loops. It gets tuned to the song's key, then you pick a sound: clean, deep, radio, auto-tune, choir, dreamy, robot or chopped. It plays with the loop and comes along in every download, the full song and the video.
+- **Hum a tune.** Hum, sing or whistle a melody and it becomes notes on a track, fitted to your song.
 - **Undo and redo** (`Ctrl/Cmd + Z`) for almost everything.
 - **Export audio.** Download the whole song as a `.wav`, or each track separately as a `.zip`.
 - **Save and share.** Save songs and your own sounds in the browser, back them up to a file, or copy a share link.
@@ -31,7 +33,7 @@ A chord synth and loop station that runs in your browser. Press one key to play 
 
 It is a single `index.html` with no dependencies and no build step. Download it and open it in a browser, or serve the folder with any static server.
 
-Saved songs and sounds live in your browser's local storage, so they stay on the device you used.
+Saved songs, sounds and voice recordings live in your browser's own storage, so they stay on the device you used. Nothing is uploaded. Song files carry the recordings inside them; share links carry only the beat.
 
 ## License
 

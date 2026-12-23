@@ -1,7 +1,7 @@
 {
   "name": "Chord Synth",
   "short_name": "Chord Synth",
-  "description": "Play full chords with one tap, layer loops, hum melodies and make songs in seconds.",
+  "description": "Play full chords with one tap, layer loops, sing over them, hum melodies and make songs in seconds.",
   "start_url": "./",
   "scope": "./",
   "id": "./",

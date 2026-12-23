@@ -805,7 +805,8 @@ function unlockAudio(){
   if(ctx&&ctx.state!=='running') ctx.resume().catch(()=>{});
   if(_unlocked) return; _unlocked=true;
   try{ // a silent <audio> clip moves iOS into "media playback", which ignores the ring/silent switch
-    const a=new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='); a.setAttribute('playsinline',''); a.loop=true; a.volume=0.01; a.play().catch(()=>{ _unlocked=false; });
+    if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){   // only there: an empty looping clip locks up Chrome 160, so this one is half a second of real silence
+      const a=new Audio('data:audio/wav;base64,'+btoa('RIFF\xc4\x0f\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\xa0\x0f\0\0'+'\x80'.repeat(4000))); a.setAttribute('playsinline',''); a.loop=true; a.volume=0.01; a.play().catch(()=>{ _unlocked=false; }); }
   }catch(e){ _unlocked=false; }
   if(ctx){ try{ const b=ctx.createBuffer(1,1,22050), s=ctx.createBufferSource(); s.buffer=b; s.connect(ctx.destination); s.start(0); }catch(e){} }
 }

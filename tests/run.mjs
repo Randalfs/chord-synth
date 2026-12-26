@@ -7,12 +7,13 @@ import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'
 const ALL={ rules:[[]], songs:[[]],
   layout:[['clicks'],['buttons,phone,empty'],['widths,light,plain']],
   hum:[['A,B,C,D'],['E,F,G,H'],['I,J,K,L']],
-  vocals:[['pc','basics,sounds,rounds'],['pc','exports,genres,changes'],['pc','files,file2,mic,leak'],['pc','more,rap,voicefile,empty,keys'],['phone','basics,sounds,mic']],
+  vocals:[['pc','basics,sounds,rounds'],['pc','soft,extras,takes'],['phone','soft,takes'],['pc','exports,genres,changes'],['pc','files,file2,mic,leak'],['pc','more,rap,voicefile,empty,keys'],['phone','basics,sounds,mic']],
+  voice:[[]],
   exports:[['wav,ring,song'],['video,mp4']],
   singers:[['pc','ava1,ava2,ava3,cole,max1,max2'],['pc','ruby1,ruby2,ruby3,zane1,zane3,zoe1']],
   devices:[['iphone,oldiphone,narrow'],['nothread,deadthread,nostore,noworklet']],
   timing:[[]] };
-const QUICK={ rules:[[]], songs:[[]], layout:[['clicks'],['buttons,phone']], hum:[['B,F']], vocals:[['pc','basics,files']], devices:[['oldiphone']] };
+const QUICK={ rules:[[]], songs:[[]], layout:[['clicks'],['buttons,phone']], hum:[['B,F']], voice:[[]], vocals:[['pc','basics,files']], devices:[['oldiphone']] };
 const ask=process.argv.slice(2), what=!ask.length?QUICK:ask[0]==='all'?ALL:Object.fromEntries(ask.map(n=>{ if(!ALL[n]){ console.log('no test called '+n+'. There are: '+Object.keys(ALL).join(', ')); process.exit(1); } return [n,ALL[n]]; }));
 const busy=os.loadavg()[0]/os.cpus().length, JOBS=+process.env.JOBS||(busy>4?2:3), t0=Date.now(), secs=t=>Math.round((Date.now()-t)/1000)+' s'; fs.mkdirSync(OUT,{recursive:true}); clips(); const web=await serve();
 if(busy>2) console.log('this computer is busy with other things ('+busy.toFixed(0)+' times its size), so this takes longer than usual');

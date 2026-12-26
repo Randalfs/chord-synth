@@ -23,7 +23,7 @@ node tests/run.mjs hum        # one area in full
 node tests/live.mjs           # after going live: is the site this version, does it work?
 ```
 
-Areas: `rules` `songs` `layout` `hum` `vocals` `exports` `singers` `devices` `timing`. Each runs in its own hidden Chrome with a pretend microphone, on its own port, so two sessions can test at the same time. Needs Node 22 and Google Chrome. Pictures and full reports land in `tests/out/`; look at the pictures.
+Areas: `rules` `songs` `layout` `hum` `vocals` `voice` (how clean a voice sounds) `exports` `singers` `devices` `timing`. Each runs in its own hidden Chrome with a pretend microphone, on its own port, so two sessions can test at the same time. Needs Node 22 and Google Chrome. Pictures and full reports land in `tests/out/`; look at the pictures.
 
 The quick run takes 2 to 6 minutes and the full one 10 to 20, depending on how busy the computer is, so run them in the background. A part that fails is tried once more on its own. If it says "on the second try", read the first report before you blame the busy computer.
 
@@ -69,7 +69,7 @@ About 3,300 lines, many of them very long. Search for the names below; don't pri
 | The 3D synth | `const HW=`, `HWG` (where each control sits on the picture) |
 | Hum | `HUM-ENGINE-START` (recording in, notes out), `_hum` (its window) |
 | Microphone | `MIC-START`, shared by Hum and Vocals |
-| Vocals | `VOX-ENGINE-START` (tuning and sounds), `VOICES` (its window and playback) |
+| Vocals | `VOX-ENGINE-START` (`tidy` cleans a recording, `SOUNDS` and `RIG` are the sounds, `make` puts it all together), `VOICES` (its window and playback) |
 
 ### Easy to get wrong
 

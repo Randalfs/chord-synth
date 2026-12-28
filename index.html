@@ -468,6 +468,8 @@
   #humOpts { display:flex; flex-wrap:wrap; align-items:center; gap:10px 16px; margin-top:16px; } .humO { display:inline-flex; align-items:center; gap:8px; color:var(--mute); font:500 13px var(--font); } .humO select { max-width:180px; min-height:38px; } .humLink { margin-left:auto; border:0; background:none; padding:8px 0; color:var(--mute); font:500 13px var(--font); text-decoration:underline; text-underline-offset:3px; cursor:pointer; } .humLink:hover { color:var(--ink); }
   @media (max-width:560px) { #humDlg { padding:20px 16px; } .humMeter { height:170px; } #humOpts { gap:10px; } .humLink { margin-left:0; } }
   #humDlg .seg button{white-space:nowrap;min-height:40px} #humEdit .btn{min-height:40px} #humSave{min-height:40px}
+  #humBand { display:none; flex-wrap:wrap; align-items:center; justify-content:center; gap:8px; margin:0 0 12px; } #humBand .chip { min-height:40px; } #humBand .chip::before { content:""; display:inline-block; width:8px; height:8px; margin-right:8px; border-radius:50%; background:currentColor; opacity:.25; } #humBand .chip.on::before { opacity:1; } #humAdd { min-height:40px; justify-content:center; } #humAdd:disabled { opacity:.4; pointer-events:none; } #humBand:not(.in) .chip { display:none; } #humBand:not(.in) #humAdd { flex:1 1 100%; min-height:48px; }
+  @media (max-width:560px) { #humBand .chip { flex:1 1 0; padding-left:6px; padding-right:6px; text-align:center; } #humAdd { flex:1 1 100%; min-height:46px; } #humDlg.fin #humSub { display:none; } #humDlg.fin .humMeter { margin-top:10px; } } @media (max-width:374px) { #humBtns .btn { padding-left:14px; padding-right:14px; } #humBtns .btn.big { flex:1 1 120px; } }
   /* HUM-CSS-END */
   /* VOX-CSS-START */
   #voxDlg { width:min(640px,94vw); max-height:94vh; overflow:auto; }
@@ -547,6 +549,7 @@
       <div class="humMeter"><canvas id="humCv" aria-label="What I hear: your voice as dots, then your notes"></canvas><div id="humNote"></div></div>
       <div id="humEdit"><button class="btn" id="humUp">▲ Higher</button><button class="btn" id="humDn">▼ Lower</button><button class="btn" id="humSplit">Split</button><button class="btn" id="humJoin">Join next</button><button class="btn" id="humDel">Delete</button></div>
       <div id="humStat" class="rtsub" role="status"></div>
+      <div id="humBand" role="group" aria-label="What goes with your tune"><button class="chip" data-p="chords">Chords</button><button class="chip" data-p="bass">Bass</button><button class="chip" data-p="drums">Drums</button><button class="btn" id="humAdd">Add chords, bass and drums</button></div>
       <div class="rtbig" id="humBtns"></div>
       <div id="humOpts"><label class="humO">Plays on <select id="humTrk"></select></label><label class="humO" id="humMicO">Mic <select id="humMic"></select></label><div class="seg" id="humTime"><button data-v="grid">On the beat</button><button data-v="raw">My timing</button></div><button class="humLink" id="humSave" title="One file with your voice and what I heard, for fixing the tool against your real voice">Save this take</button></div>
     </dialog>
@@ -980,8 +983,9 @@ function voice(t, midi, dur, o){   // engines: va (analog), super (detuned stack
   g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(pk,now+atk);
   if(sus<1) g.gain.setTargetAtTime(pk*sus+1e-4,now+atk,dk/3);
   oscs.forEach(x=>x.start(now));
-  if(o){ const end=Math.max(now+atk,now+dur);
-    g.gain.cancelScheduledValues(end); g.gain.setTargetAtTime(0,end,t.release/4);
+  if(o){ const end=now+dur;
+    if(dur<=atk+.001){ g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(0,now); g.gain.linearRampToValueAtTime(pk*Math.min(1,dur/atk),end); }   // shorter than its own swell: same as live, not silent
+    else g.gain.cancelScheduledValues(end); g.gain.setTargetAtTime(0,end,t.release/4);
     oscs.forEach(x=>x.stop(end+t.release*1.5+.05)); return null; }
   let done=false;
   const v={ stop(){ if(done) return; done=true; const x=c.currentTime, r=t.release;
@@ -2859,7 +2863,7 @@ const MIC=(()=>{
 (()=>{
   const dlg=$('humDlg'); if(!dlg) return;
   const cv=$('humCv'), cx=cv.getContext('2d'), DMIN=-7, DMAX=13.5, IOS=MIC.IOS, SILENT=MIC.SILENT, sleep=MIC.sleep;
-  let phase='off', rec=null, take=null, prev=null, base=null, target=3, withLoop=true, sel=-1, raf=0, live=[], shown=null, saves=0, openT=0;
+  let phase='off', rec=null, take=null, prev=null, base=null, target=3, withLoop=true, sel=-1, raf=0, live=[], shown=null, saves=0, openT=0, want=null;
   const say=(m,html)=>{ const e=$('humStat'); if(html) e.innerHTML=m; else e.textContent=m; };
   const med=a=>{ const s=a.slice().sort((x,y)=>x-y); return s[s.length>>1]; };
   const nameOf=i=>i===3&&/^Track \d$/.test(TRACKS[3].name)?'Melody':TRACKS[i].name;
@@ -2890,9 +2894,9 @@ const MIC=(()=>{
   function btns(list){ const b=$('humBtns'); b.innerHTML=''; list.forEach(([id,label,cls,fn])=>{ const x=document.createElement('button'); x.className='btn '+(cls||''); x.id=id; x.textContent=label; x.onclick=fn; b.appendChild(x); }); const m=b.querySelector('.big'); if(m) try{ m.focus({preventScroll:true}); }catch(_){} }
   const mark=(id,v)=>{ $(id).querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); };
   function opts(){ const s=$('humTrk'), lp=audible().length>0; s.innerHTML=''; TRACKS.forEach((t,i)=>{ if(t.kind!=='drums') s.add(new Option(nameOf(i)+((base?base.tr[i].events.length:t.events.length)&&i!==target?' (replaces it)':''),i)); }); s.value=target;
-    const idle=phase==='ready'||phase==='done'; $('humOpts').style.visibility=idle?'':'hidden'; $('humMode').style.display=phase==='ready'&&lp?'':'none'; mark('humMode',withLoop?'loop':'free'); $('humTime').style.display=phase==='done'?'':'none'; if(take) mark('humTime',take.raw?'raw':'grid'); $('humSave').style.display=take&&phase==='done'||take&&take.fail?'':'none'; editBar(); }
+    const idle=phase==='ready'||phase==='done'; $('humOpts').style.visibility=idle?'':'hidden'; $('humMode').style.display=phase==='ready'&&lp?'':'none'; mark('humMode',withLoop?'loop':'free'); $('humTime').style.display=phase==='done'?'':'none'; if(take) mark('humTime',take.raw?'raw':'grid'); $('humSave').style.display=take&&phase==='done'||take&&take.fail?'':'none'; editBar(); bandBar(); }
   const useLoop=()=>withLoop&&audible().length>0;
-  async function open(){ TRACKS.forEach(endRec); releaseAllLive(); const t=T(); target=t.kind!=='drums'&&t.ctype==='root'?SEL:3; base=take=prev=null; sel=-1; withLoop=true; live=[]; $('humMicO').style.display='none'; if(!dlg.open) dlg.showModal(); cancelAnimationFrame(raf); draw(); await ready(); }
+  async function open(){ TRACKS.forEach(endRec); releaseAllLive(); const t=T(); target=t.kind!=='drums'&&t.ctype==='root'?SEL:3; base=take=prev=want=null; sel=-1; withLoop=true; live=[]; $('humMicO').style.display='none'; if(!dlg.open) dlg.showModal(); cancelAnimationFrame(raf); draw(); await ready(); }
   async function ready(){ phase='ready'; openT=performance.now(); intro(); opts(); btns([['humGo','● Start','big',start]]); say(MIC.m?hint():'Asking for your mic…'); if(await openMic()&&phase==='ready'){ intro(); say(hint()); } }
   const intro=()=>{ $('humSub').textContent=useLoop()?'Your loop plays and you hum along. Join in whenever you like: it goes round until you press Done.':'Hum, whistle or sing any tune, in any key, at your own speed. It comes back as notes you can play.'; };
   const hint=()=>MIC.blue()?'You’re on a Bluetooth mic, which makes music sound muffled. Your computer’s own mic works better: pick it below.':useLoop()?'Headphones help, but aren’t needed.':'Try it: hum a note and you’ll see it move on the screen.';
@@ -2933,7 +2937,7 @@ const MIC=(()=>{
   function use(){   // put this take into the song and play it
     if(!base) base=grab(); if(clock.state!=='idle') stopAll(); put(base); const k=take, S=k.song; if(S.own){ songProg=songSpec=null; G.tempo=S.tempo; G.bars=S.bars; } else grow(S.bars); G.root=S.root; G.scale=S.scale; const t=seat();
     { const st=k.keep.map(x=>x.st-7*t.oct), m=med(k.keep.map(x=>x.s)), want=t.oct<0?43:66; let best=1e9; for(let o=-4;o<=4;o++){ const bad=st.filter(d=>d+7*o<DMIN||d+7*o>DMAX).length, c=bad*100+Math.abs(m+12*o-want); if(c<best){ best=c; k.oct=o; } } }   // whole octaves only, so the tune keeps its shape
-    phase='done'; sel=-1; applyGlobal(); syncSong(); write(); syncControls(); markGenre(); opts(); ensure(); startClock();
+    phase='done'; sel=-1; applyGlobal(); syncSong(); write(); k.bare={prog:songProg,spec:songSpec,tr:TRACKS.map(copy)}; want={...wanted(),...want}; if(S.own&&k.keep.length){ songProg=k.bare.prog={chords:fitChords(tuneNotes(),songOf()).q,bars:G.bars,scale:G.scale}; } if(k.band){ if(k.band.for===target) lay(); else compose(); } syncControls(); markGenre(); opts(); ensure(); startClock();
     btns([['humRe','↺ Try again','',start],...(prev?[['humPrev','◀ Previous take','',swap]]:[]),['humKeep','✓ Keep it','big',()=>keepIt()]]);
     const c=k.keep.length, up=((k.shift%12)+12)%12, how=up>6?12-up+' half steps down':up+' half steps up'; say((c===1?'Got 1 note':'Got '+c+' notes')+(S.own?' in '+NOTES[S.root]+' '+(S.scale==='major'?'major':'minor'):'')+'. Playing it now. '+(k.lost?'A loop holds 8 bars, so the last '+k.lost+' didn’t fit. ':'')+(up&&!k.loop?'I moved it '+how+' to match your song. ':'')+'A note’s wrong? Tap it to fix it.'); }
   const degOf=x=>{ let d=x.st-7*TRACKS[target].oct+7*(take.oct||0); while(d>DMAX) d-=7; while(d<DMIN) d+=7; return d; };
@@ -2941,8 +2945,49 @@ const MIC=(()=>{
     t.events=ev.sort((p,q)=>p.beat-q.beat||(p.type==='up'?-1:1)); releaseLoops(t); renderLanes(); updateUI(); }
   function swap(){ const k=take; if(!prev) return; take=prev; prev=k&&!k.fail?k:null; use(); say('That’s your '+(prev?'other':'previous')+' take. Keep it, or switch back.'); }
   function shut(){ phase='off'; rec=take=prev=base=null; sel=-1; cancelAnimationFrame(raf); MIC.close(); if(dlg.open) dlg.close(); }
-  function keepIt(m){ const t=TRACKS[target], c=take.keep.length; SEL=target; shut(); syncControls(); updateUI(); commit('hummed tune'); flash(m||(c===1?'Note':'Tune')+' saved on '+t.name); }
-  function close(){ if(phase==='done'&&take&&base){ keepIt('Tune kept on '+TRACKS[target].name+'. Press Undo if you don’t want it.'); return; } const run=base&&base.run; if(base){ put(base); if(!run&&clock.state!=='idle') stopAll(); } applyGlobal(); shut(); }
+  function keepIt(m){ const t=TRACKS[target], c=take.keep.length, on=added(), with_=on.length?', with '+words(on):''; SEL=target;
+    if(on.length){ const now=TRACKS.map(copy); TRACKS.forEach((q,i)=>{ if(i!==target) fill(q,take.bare.tr[i]); }); commit('hummed tune'); TRACKS.forEach((q,i)=>{ if(i!==target) fill(q,now[i]); }); }   // two steps, so Undo takes the chords off first and leaves the tune
+    shut(); syncControls(); updateUI(); markGenre(); commit(on.length?'chords for your tune':'hummed tune'); flash(m?m+(on.length?' Undo takes the '+words(on)+' off.':''):(c===1?'Note':'Tune')+' saved on '+t.name+with_); }
+  function close(){ if(phase==='done'&&take&&base){ keepIt('Tune kept on '+TRACKS[target].name+'.'+(added().length?'':' Press Undo if you don’t want it.')); return; } const run=base&&base.run; if(base){ put(base); if(!run&&clock.state!=='idle') stopAll(); } applyGlobal(); shut(); }
+
+  /* ---- chords, bass and drums that follow the tune. The tune itself is never touched ---- */
+  const PARTS=['chords','bass','drums'], ROLE={chords:0,bass:2,drums:4}, md=(a,n)=>((a%n)+n)%n, words=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l[l.length-1]:l[0]||'';
+  const copy=t=>{ const o={}; TRK_KEYS.forEach(k=>o[k]=t[k]); o.events=t.events.map(e=>({...e})); o.auto=t.auto; return o; }, fill=(t,o)=>{ TRK_KEYS.forEach(k=>{ t[k]=o[k]; }); t.events=o.events.map(e=>({...e})); t.auto=o.auto; };
+  const songOf=()=>({root:G.root,scale:G.scale,beats:lenBeats()}), tuneNotes=()=>take.keep.map(x=>({s:x.s,a:x.a,b:x.b}));
+  function place(tr){ const has=i=>tr[i].events.length>0, free=i=>i!==target, at={drums:4}; if(target!==2) at.bass=2;   // which track each part goes on
+    const l=[0,1,3].filter(free); at.chords=l.find(i=>has(i)&&tr[i].ctype!=='root'&&tr[i].style!=='arp')??l.find(i=>!has(i))??l[0]; return at; }
+  const wanted=()=>{ const at=place(take.bare.tr), w={}; Object.keys(at).forEach(p=>{ w[p]=!take.bare.tr[at[p]].events.length; }); return w; };   // all on, except what the song already has: that stays until you say so
+  const added=()=>take&&take.band?PARTS.filter(p=>want[p]&&p in take.band.at):[];
+  // how well each of the 7 chords of the key sits under the notes of each stretch of the song
+  const LIKE={major:[0,.4,.75,.12,.1,.22,2.4],minor:[0,2.4,.3,.18,.35,.12,.2]}, STEP=[.3,.02,.15,-.12,.02,.05,.1];
+  function under(N,o,n){ const S=SCALES[o.scale], w=o.beats/n, E=[]; for(let k=0;k<n;k++){ const r=new Array(7).fill(0); let tot=0; N.forEach(x=>{ const d=Math.min(x.b,(k+1)*w)-Math.max(x.a,k*w); if(d<=.04) return; const p=x.a-k*w, on=p<-.01?.8:p<.1?1.35:Math.abs(p-2)<.1?1.1:Math.abs(p-Math.round(p))<.1?.8:.5, v=Math.min(2,d)*on*(x.w||1), pc=md(x.s-o.root,12); tot+=v;   // long notes and notes on the beat count most
+        for(let c=0;c<7;c++){ const t=[0,2,4].map(j=>S[(c+j)%7]), i=t.indexOf(pc); r[c]+=v*(i===2?.88:i>=0?1:pc===S[(c+6)%7]?.05:d>=.9&&t.some(q=>md(pc-q,12)===1)?-.9:-.35); } }); E.push(r.map(v=>tot?v/Math.max(1,tot)*Math.min(1.6,.6+tot/w*.6):0)); } return E; }
+  function chain(E,o,noise){ const n=E.length, em=(k,c)=>E[k][c]*1.6-LIKE[o.scale][c]*.5+(k===0&&c===0?.45:0)+(k===n-1?(c===0?(o.home?.5:0):c===4||c===3?.2:0):0)+(noise?noise*(Math.random()*2-1):0);   // the best walk from chord to chord
+    let p=[0,1,2,3,4,5,6].map(c=>({v:em(0,c),q:[c]})); for(let k=1;k<n;k++) p=p.map((_,c)=>{ const e=em(k,c); let b=null; p.forEach((x,a)=>{ const v=x.v+e-STEP[md(c-a,7)]-(a===c&&x.q[x.q.length-2]===c?.45:0); if(!b||v>b.v) b={v,x}; }); return {v:b.v,q:[...b.x.q,c]}; }); return p.reduce((a,b)=>b.v>a.v?b:a).q; }
+  function share(N,o,q){ const S=SCALES[o.scale], w=o.beats/q.length; let g=0, t=0; N.forEach(x=>q.forEach((c,k)=>{ const d=(Math.min(x.b,(k+1)*w)-Math.max(x.a,k*w))*(x.w||1); if(d<=.04) return; t+=d; if([0,2,4].some(j=>S[(c+j)%7]===md(x.s-o.root,12))) g+=d; })); return g/(t||1); }   // how much of the tune sits on a note of its chord
+  function fitChords(N,o,used,n){ const last=N.reduce((a,b)=>b.a>a.a?b:a,N[0]); o={...o,home:!!last&&md(last.s-o.root,12)===0}; const one=m=>{ const E=under(N,o,m), q=chain(E,o,0); return {E,q,f:share(N,o,q)}; };
+    const bars=o.beats/4; let r=one(n||(bars<=2?bars*2:bars)); if(!n&&bars===4){ const h=one(8); if(h.f>r.f+.15) r=h; }   // one chord a bar, or two when the tune moves faster than that
+    if(!used||!used.length) return r; const seen=new Map(); for(let i=0;i<90;i++){ const q=chain(r.E,o,i<45?.4:.75), k=q.join(); if(k!==r.q.join()&&!used.includes(k)&&!seen.has(k)) seen.set(k,{E:r.E,q,f:share(N,o,q)}); }
+    const l=[...seen.values()].filter(x=>x.f>=r.f-.13).sort((a,b)=>b.f-a.f); return l.length?rnd(l.slice(0,6)):r; }   // another version: as different as the tune allows, never one that fights it
+  function styleFor(not){ const own=take.bare.spec; if(own&&own.pad&&own.drums) return own; const near=k=>{ const s=specOf(k), d=Math.min(...s.tempos.map(t=>Math.abs(Math.log2(t/G.tempo)))); return s.moods.includes(G.scale)&&d<.2; }, l=Object.keys(GENRES).filter(k=>k!=='lullaby'&&near(k)), m=l.filter(k=>k!==not); return m.length||l.length?specOf(rnd(m.length?m:l)):specOf('surprise'); }
+  function compose(){ const k=take, o=songOf(), n=o.beats, bare=k.bare.tr, at=place(bare), own=k.song.own, old=k.band&&k.band.for===target?k.band:null, N=tuneNotes(); if(!N.length) return;
+    const goes=i=>PARTS.some(p=>want[p]&&at[p]===i), others=bare.map((t,i)=>i).filter(i=>i!==target&&i!==4&&bare[i].events.length&&!goes(i)), follow=want.chords?others.filter(i=>bare[i].auto):[];   // parts the app wrote follow the new chords; parts you played are listened to
+    others.filter(i=>!follow.includes(i)).forEach(i=>{ const t=bare[i], w=want.chords?1:3; blocksOf(t).forEach(([d,a,b])=>chordNotes(t,d).forEach(s=>N.push({s,a,b,w}))); });
+    const used=old?old.used:[], r=fitChords(N,o,used,others.length&&k.bare.prog&&k.bare.prog.bars===G.bars?k.bare.prog.chords.length:0), spec=styleFor(old&&old.spec.key), P={chords:r.q,bars:G.bars,scale:G.scale}, set={}, was=songEnergy;
+    songEnergy=1; Object.keys(at).forEach(p=>{ const i=ROLE[p], R=ROLES[i], t={...bare[at[p]],mute:false,name:R.name,auto:true,events:[]}; Object.assign(t,R.pick(spec[R.key])); if(p==='chords'){ varySound(t,'pad'); Object.assign(t,{style:'pad',oct:0,vol:Math.min(t.vol,.6)});   // the tune stays in front
+        const w=n/r.q.length, rubs=c=>r.q.reduce((z,d,j)=>{ const pcs=chordNotes({ctype:c,oct:0},d).map(v=>md(v,12)); return z+tuneNotes().filter(x=>Math.min(x.b,(j+1)*w)-Math.max(x.a,j*w)>=.5&&!pcs.includes(md(x.s,12))&&pcs.some(q=>md(x.s-q,12)===1||md(q-x.s,12)===1)).length; },0); if(t.ctype==='root'||rubs(t.ctype)>rubs('triad')) t.ctype='triad'; }
+      else if(p==='bass') t.vol=Math.min(t.vol,.9); else t.vol=Math.min(t.vol,.72); R.gen(t,P,n,spec[R.key]); t.events.sort((a,b)=>a.beat-b.beat); if(p==='chords') t.attack=Math.min(t.attack,Math.min(...blocksOf(t).map(x=>x[2]-x[1]))*60/G.tempo*.35); set[p]=copy(t); });
+    const fol={}; follow.forEach(i=>{ const t={...bare[i],events:[]}, rk=roleOf({...t,kind:TRACKS[i].kind}); GEN[rk](t,P,n,spec[rk]); t.events.sort((a,b)=>a.beat-b.beat); fol[i]=copy(t); }); songEnergy=was;
+    k.band={for:target,at,set,fol,prog:P,spec,own,fit:r.f,used:[...used,r.q.join()],n:(old?old.n:0)+1}; lay(); level(k,k.band); }
+  async function level(k,b){   // the tune stays in front: some sounds are three times louder than others, so listen first, then set the volume of the chords
+    const loud=async i=>{ const f=await renderMix(1,i), x=f.getChannelData(0), y=f.getChannelData(1), r=f.sampleRate, a1=Math.exp(-2*Math.PI*4000/r), a2=Math.exp(-2*Math.PI*300/r); let l=0, h=0, e=0; for(let j=0;j<x.length;j++){ l=(1-a1)*(x[j]+y[j])+a1*l; h=(1-a2)*l+a2*h; e+=(l-h)**2; } return 10*Math.log10(e/x.length+1e-12); }, still=()=>take===k&&k.band===b&&phase==='done'&&want.chords;
+    try{ await sleep(60); if(!still()) return; const c=await loud(b.at.chords); if(!still()) return; const m=await loud(target); if(!still()||c<-90||m<-90) return; const v=Math.max(.07,Math.min(.9,b.set.chords.vol*Math.pow(10,(m-5-c)/20))); b.set.chords.vol=v; const t=TRACKS[b.at.chords]; t.vol=v; applyTrack(t); b.lv=true; }catch(e){ console.error(e); } }
+  function lay(){ const b=take.band, B=take.bare, on=added(); TRACKS.forEach((t,i)=>{ if(i===target) return; const p=on.find(q=>b.at[q]===i); fill(t,p?b.set[p]:b&&want.chords&&b.fol[i]||B.tr[i]); releaseLoops(t); applyTrack(t); }); const mine=b&&on.length&&(b.own||want.chords); songProg=mine?b.prog:B.prog; songSpec=mine?b.spec:B.spec; syncControls(); renderLanes(); updateUI(); bandBar(); }
+  function bandBar(){ const e=$('humBand'), on=phase==='done'&&!!take&&!!want&&!!take.bare&&take.keep.length>0, b=$('humAdd'); dlg.classList.toggle('fin',phase==='done'); e.style.display=on?'flex':'none'; if(!on) return; const at=place(take.bare.tr), l=PARTS.filter(p=>want[p]&&p in at); e.classList.toggle('in',!!take.band);
+    e.querySelectorAll('.chip').forEach(c=>{ const p=c.dataset.p, has=p in at&&take.bare.tr[at[p]].events.length>0; c.style.display=p in at?'':'none'; c.classList.toggle('on',!!want[p]); c.setAttribute('aria-pressed',!!want[p]); c.title=has?'Your song already has this. Turn it on to swap it for one that follows your tune':'Turn it on or off'; });
+    b.disabled=!!take.band&&!l.length; b.textContent=take.band?'Another version':l.length?'✦ Add '+words(l):'✦ Swap the chords to fit your tune'; }
+  $('humAdd').onclick=()=>{ if(phase!=='done'||!take||!want) return; if(!take.band&&!PARTS.some(p=>want[p])) want.chords=true; compose(); if(clock.state!=='run') startClock(); say((take.band.n>1?'Another version. ':'Added '+words(added())+'. ')+'Your tune stays as it was.'); };
+  $('humBand').onclick=e=>{ const c=e.target.closest('.chip'); if(!c||phase!=='done'||!take||!want) return; const p=c.dataset.p; want[p]=!want[p]; if(take.band){ if(p==='chords'&&take.bare.tr.some((t,i)=>i!==target&&i!==4&&t.events.length)) compose(); else { lay(); if(want.chords&&!take.band.lv) level(take,take.band); } say(want[p]?c.textContent+' on.':c.textContent+' off.'); } else bandBar(); };
 
   /* ---- fix the notes by hand: tap one, then move, split, join or delete it. Drag works too ---- */
   let drag=null;
@@ -2964,7 +3009,7 @@ const MIC=(()=>{
   function draw(){ raf=requestAnimationFrame(draw); const d=Math.min(2,window.devicePixelRatio||1), w=cv.clientWidth, h=cv.clientHeight; if(!w) return; if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){ cv.width=Math.round(w*d); cv.height=Math.round(h*d); } cx.setTransform(d,0,0,d,0,0); cx.clearRect(0,0,w,h); const col=TRACKS[target].color||'#a78bfa';
     if(phase==='done'&&take&&take.keep){ const n=lenBeats(), [lo,hi]=view(), X=b=>b/n*w, Y=m=>h*(1-(m-lo)/(hi-lo)), bh=Math.max(7,Math.min(15,h/(hi-lo)*.9)); for(let b=0;b<=n;b++){ cx.fillStyle=b%4?'#ffffff0d':'#ffffff26'; cx.fillRect(X(b)-.5,0,1,h); }
       const now=clock.state==='run'?(nowBeats()%n):-1; take.keep.forEach((x,i)=>{ const a=X(take.raw?x.ra:x.a), b=X(take.raw?x.rb:x.b), y=Y(x.s), on=now>=(take.raw?x.ra:x.a)&&now<(take.raw?x.rb:x.b); cx.globalAlpha=on||i===sel?1:.72; cx.fillStyle=on?'#fff':col; cx.beginPath(); cx.roundRect(a+1,y-bh/2,Math.max(5,b-a-2),bh,Math.min(5,bh/2)); cx.fill(); if(i===sel){ cx.strokeStyle='#fff'; cx.lineWidth=2; cx.stroke(); } if(b-a>24){ cx.globalAlpha=.9; cx.fillStyle='#cfcfca'; cx.font='600 10.5px system-ui,sans-serif'; cx.fillText(label(x),a+3,y-bh/2-4); } });
-      cx.globalAlpha=.55; cx.fillStyle='#fff'; take.dots.forEach(([u,x,o])=>{ const a=take.raw?x.ra:x.a, b=take.raw?x.rb:x.b; cx.fillRect(X(a+(b-a)*u)-.75,Y(x.s+Math.max(-1.6,Math.min(1.6,o)))-.75,1.5,1.5); }); cx.globalAlpha=1; if(now>=0){ cx.fillStyle='#fff'; cx.fillRect(X(now)-1,0,2,h); } return; }
+      cx.globalAlpha=.55; cx.fillStyle='#fff'; take.dots.forEach(([u,x,o])=>{ const a=take.raw?x.ra:x.a, b=take.raw?x.rb:x.b; cx.fillRect(X(a+(b-a)*u)-.75,Y(x.s+Math.max(-1.6,Math.min(1.6,o)))-.75,1.5,1.5); }); cx.globalAlpha=1; if(added().includes('chords')){ const q=take.band.prog.chords, z=n/q.length; cx.font='700 12px system-ui,sans-serif'; q.forEach((d,i)=>{ const on=now>=i*z&&now<(i+1)*z; cx.fillStyle=TRACKS[take.band.at.chords].color; cx.globalAlpha=on?.95:.28; cx.fillRect(X(i*z)+1,h-20,X((i+1)*z)-X(i*z)-2,20); cx.globalAlpha=1; cx.fillStyle=on?'#0b0c0e':'#f1f1ee'; if(i===0||q[i-1]!==d||w/q.length>60) cx.fillText(chordName({ctype:'triad',oct:0},d),X(i*z)+6,h-6,X(z)-9); }); } if(now>=0){ cx.fillStyle='#fff'; cx.fillRect(X(now)-1,0,2,h); } return; }
     const L=live, SP=6, end=L.length?L[L.length-1].t:0, V=L.filter(q=>q.m&&q.t>end-SP).map(q=>q.m).sort((a,b)=>a-b), mid=V.length?V[V.length>>1]:60, c=draw.c=draw.c==null||!V.length?mid:draw.c+(mid-draw.c)*.06, lo=c-10, hi=c+10; for(let k=Math.ceil(lo);k<=hi;k++){ const y=h*(1-(k-lo)/(hi-lo)); cx.fillStyle=k%12===0?'#ffffff24':'#ffffff0c'; cx.fillRect(0,y,w,1); }
     let pk=2e-4; for(let i=Math.max(0,L.length-600);i<L.length;i++) pk=Math.max(pk,L[i].lv); const x0=t=>w*.92-(end-t)/SP*w; for(let i=L.length-1;i>=0;i--){ const q=L[i], x=x0(q.t); if(x<-4) break; const v=Math.sqrt(q.lv/pk)*h*.17; cx.fillStyle='#ffffff1c'; cx.fillRect(x-2,h-v,3,v); if(q.m){ cx.fillStyle=col; cx.beginPath(); cx.arc(x,h*(1-(Math.max(lo,Math.min(hi,q.m))-lo)/(hi-lo)),3,0,7); cx.fill(); } }
     if(phase==='rec'){ cx.fillStyle='#f0381f'; cx.globalAlpha=.55+.45*Math.sin(performance.now()/220); cx.beginPath(); cx.arc(w-18,18,6,0,7); cx.fill(); cx.globalAlpha=1; if(rec){ cx.fillStyle='#cfcfca'; cx.font='600 12px system-ui,sans-serif'; cx.textAlign='right'; cx.fillText(Math.floor(rec.n/(MIC.m?MIC.m.sr:48000))+' s',w-32,22); cx.textAlign='start'; } } }
@@ -2981,7 +3026,7 @@ const MIC=(()=>{
   addEventListener('keydown',e=>{ if(!dlg.open) return; e.stopImmediatePropagation(); if(e.metaKey||e.ctrlKey||e.altKey) return; const k=e.key, f=e.target&&e.target.closest?e.target.closest('button,select,input'):null;   // the piano keys rest while this window is open
     if(k===' '&&!f){ e.preventDefault(); if(e.repeat) return; if(phase==='done'){ if(clock.state==='run') stopAll(); else startClock(); } else { const b=$('humBtns').querySelector('.big'); if(b) b.click(); } }
     else if(phase==='done'&&sel>=0&&!(f&&f.tagName==='SELECT')){ if(k==='ArrowUp'){ e.preventDefault(); move(1); } else if(k==='ArrowDown'){ e.preventDefault(); move(-1); } else if(k==='ArrowLeft'){ e.preventDefault(); slide(-1); } else if(k==='ArrowRight'){ e.preventDefault(); slide(1); } else if(k==='Delete'||k==='Backspace'){ e.preventDefault(); del(); } } },true);
-  window._hum={HUM,get take(){ return take; },get phase(){ return phase; },get mic(){ return MIC.m; },get rec(){ return rec; }};
+  window._hum={HUM,get take(){ return take; },get phase(){ return phase; },get mic(){ return MIC.m; },get rec(){ return rec; },get want(){ return want; },fitChords,share,get target(){ return target; }};
 })();
 /* VOX-ENGINE-START  your voice in, a tuned and dressed-up vocal out. No page access in here: it runs on its own thread, and can be tested on its own. */
 const VOX_F=HUM=>{

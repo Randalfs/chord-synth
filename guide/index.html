@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Your first song in 3 minutes · Chord Synth</title>
+<meta name="description" content="Never made music? Five steps, no notes to learn: pick a style, change what you don't like, hum a tune, sing over it and download your song.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#d6d8d9" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b0c0e" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" sizes="32x32" href="../icons/favicon-32.png"><link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>
+  :root { --bg:#d6d8d9; --ink:#111214; --mute:#45494d; --line:#11121426; --sheet:#e6e8e8; --rec:#d8341a; color-scheme:light;
+          --font:"Instrument Sans","Helvetica Neue",Helvetica,Arial,system-ui,sans-serif; --display:"Bricolage Grotesque","Instrument Sans","Helvetica Neue",Arial,sans-serif; }
+  @media (prefers-color-scheme:dark){ :root { --bg:#0b0c0e; --ink:#f1f1ee; --mute:#aeb2b6; --line:#ffffff24; --sheet:#17191c; --rec:#ff5a3d; color-scheme:dark; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:400 18px/1.55 var(--font); -webkit-font-smoothing:antialiased; }
+  main { width:min(1120px,100%); margin:0 auto; padding:clamp(28px,6vw,72px) max(20px,env(safe-area-inset-right)) 72px max(20px,env(safe-area-inset-left)); }
+  h1 { margin:0; max-width:12em; font:800 clamp(44px,8.4vw,92px)/.94 var(--display); font-stretch:78%; letter-spacing:-.03em; text-wrap:balance; }
+  .lead { max-width:33em; margin:20px 0 28px; font-size:clamp(18px,2vw,21px); color:var(--mute); text-wrap:pretty; }
+  .go { display:inline-flex; align-items:center; min-height:52px; padding:0 26px; border-radius:999px; background:var(--ink); color:var(--bg); font-weight:600; text-decoration:none; }
+  a:focus-visible { outline:3px solid var(--rec); outline-offset:4px; border-radius:999px; }
+  ol { list-style:none; margin:clamp(40px,6vw,72px) 0 0; padding:0; counter-reset:s; }
+  li { counter-increment:s; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:16px clamp(28px,5vw,64px); align-items:center; padding:clamp(32px,4.5vw,56px) 0; border-top:1px solid var(--line); }
+  h2 { margin:0 0 12px; font:800 clamp(32px,4.2vw,48px)/1 var(--display); font-stretch:78%; letter-spacing:-.02em; } h2::before { content:counter(s) " "; color:var(--rec); }
+  li p { margin:0 0 12px; max-width:31em; text-wrap:pretty; } li p:last-child { margin:0; } .tip { color:var(--mute); font-size:16px; }
+  b { display:inline-block; padding:1px 10px; border-radius:999px; background:var(--sheet); box-shadow:inset 0 0 0 1.5px var(--line); font-weight:600; font-size:.92em; line-height:1.5; white-space:nowrap; }
+  picture { display:block; } img { display:block; width:100%; height:auto; border-radius:18px; box-shadow:0 0 0 1px var(--line); }
+  .help { border-top:1px solid var(--line); padding-top:clamp(32px,4.5vw,56px); } .help h2::before { content:none; }
+  dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:22px clamp(28px,5vw,64px); margin:22px 0 40px; } dt { font-weight:600; } dd { margin:4px 0 0; color:var(--mute); font-size:17px; text-wrap:pretty; }
+  @media (max-width:760px) { li { grid-template-columns:minmax(0,1fr); } dl { grid-template-columns:minmax(0,1fr); } picture { max-width:420px; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Your first song in 3 minutes</h1>
+  <p class="lead">You don’t need to know anything about music. Open Chord Synth next to this page and do these five things. You can’t break anything: every step can be undone.</p>
+  <a class="go" href="../" target="_blank" rel="noopener">Open Chord Synth</a>
+
+  <ol>
+    <li><div><h2>Pick a style</h2>
+      <p>Tap <b data-in="#genres">Happy pop</b>, or any other. A whole song starts playing right away.</p>
+      <p>Tap it again for a different one. Keep going until you like what you hear.</p></div>
+      <picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="1-phone-dark.webp" width="780" height="1080"><source media="(max-width:760px)" srcset="1-phone-light.webp" width="780" height="1080"><source media="(prefers-color-scheme:dark)" srcset="1-dark.webp" width="1280" height="800"><img src="1-light.webp" width="1280" height="800" alt="The styles at the top of the page, with Happy pop picked and the song playing"></picture></li>
+
+    <li><div><h2>Change what you don’t like</h2>
+      <p>A song has five tracks, and each one has its own buttons. Press <b data-in="#trk">Fill</b> and only that track gets something new. It always fits the rest.</p>
+      <p><b data-in="#trk">Mute</b> silences a track and <b data-in="#trk">Clear</b> empties it. Regret it? Press <b data-in=".top">Undo</b> at the top.</p></div>
+      <picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="2-phone-dark.webp" width="780" height="620"><source media="(max-width:760px)" srcset="2-phone-light.webp" width="780" height="620"><source media="(prefers-color-scheme:dark)" srcset="2-dark.webp" width="1280" height="800"><img src="2-light.webp" width="1280" height="800" alt="The five tracks, each with its own Rec, Fill, Mute and Clear"></picture></li>
+
+    <li><div><h2>Hum a tune</h2>
+      <p>Press <b data-in=".top">Hum</b>, then <b data-in="#humBtns">Start</b>. Your song plays and you hum along. Any tune, any way you like. Press <b data-in="#humBtns">Done</b> and it turns into notes, on the Melody track.</p>
+      <p>Happy? <b data-in="#humBtns">Keep it</b>. If not, <b data-in="#humBtns">Try again</b>.</p>
+      <p class="tip">You can also start here, with an empty song. Hum something, press <b data-in="#humBand">Add chords, bass and drums</b>, and the song is built around your tune.</p></div>
+      <picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="3-phone-dark.webp" width="740" height="1188"><source media="(max-width:760px)" srcset="3-phone-light.webp" width="740" height="1188"><source media="(prefers-color-scheme:dark)" srcset="3-dark.webp" width="1120" height="1021"><img src="3-light.webp" width="1120" height="1021" alt="A hummed tune turned into notes, with chords underneath"></picture></li>
+
+    <li><div><h2>Sing over it</h2>
+      <p>Press <b data-in=".top">Vocals</b>, then <b data-in="#voxBtns">Record</b>. Sing, hum, rap or just talk, and press <b data-in="#voxBtns">Done</b>. Your voice gets tuned to the song.</p>
+      <p>Now choose how you want to sound. Tap a few and listen, then <b data-in="#voxBtns">Keep it</b>.</p>
+      <p class="tip">Headphones make it sound cleaner, but you don’t need them. Not in the mood to sing? Skip this one.</p></div>
+      <picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="4-phone-dark.webp" width="740" height="1506"><source media="(max-width:760px)" srcset="4-phone-light.webp" width="740" height="1506"><source media="(prefers-color-scheme:dark)" srcset="4-dark.webp" width="1152" height="1421"><img src="4-light.webp" width="1152" height="1421" alt="A recorded voice over the song, with a choice of sounds"></picture></li>
+
+    <li><div><h2>Take it with you</h2>
+      <p>Press <b data-in=".top">Download</b> and your song is saved as a sound file, voice and all.</p>
+      <p>Want more? <b data-in=".top">Full song</b> turns it into a real track with a beginning and an end. <b data-in=".top">Video</b> makes one you can post.</p></div>
+      <picture><source media="(max-width:760px) and (prefers-color-scheme:dark)" srcset="5-phone-dark.webp" width="780" height="620"><source media="(max-width:760px)" srcset="5-phone-light.webp" width="780" height="620"><source media="(prefers-color-scheme:dark)" srcset="5-dark.webp" width="1280" height="480"><img src="5-light.webp" width="1280" height="480" alt="The Download button at the top of the page"></picture></li>
+  </ol>
+
+  <section class="help"><h2>Stuck?</h2>
+    <dl>
+      <div><dt>I can’t hear anything</dt><dd>Turn the volume up, then press Stop and Play on the synth.</dd></div>
+      <div><dt>It doesn’t hear me</dt><dd>Your browser asks if it may use the microphone. Say yes. If you said no, press <b data-in="#humBtns">Turn on the mic</b>.</dd></div>
+      <div><dt>I made a mess</dt><dd>Press <b data-in=".top">Undo</b> as many times as you need.</dd></div>
+      <div><dt>Where does my voice go?</dt><dd>Nowhere. It stays in your browser, on your phone or computer.</dd></div>
+    </dl>
+    <a class="go" href="../" target="_blank" rel="noopener">Open Chord Synth</a></section>
+</main>
+</body>
+</html>

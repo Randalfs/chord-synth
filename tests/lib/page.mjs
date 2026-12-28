@@ -15,7 +15,7 @@ export async function openPage(url,{w=1440,h=900,mobile=false,scale=1,pre='',ua=
   const ev=async e=>{ const r=await call('Runtime.evaluate',{expression:e,awaitPromise:true,returnByValue:true,userGesture:true}); if(!r.result) throw new Error('the page is gone: '+JSON.stringify(r.error)); if(r.result.exceptionDetails) throw new Error(r.result.exceptionDetails.exception?.description||'eval'); return r.result.result.value; };
   const until=async(e,ms=30000)=>{ const t=Date.now(); while(Date.now()-t<ms){ if(await ev(e)) return true; await sleep(100); } return false; };
   const shot=async f=>{ const r=await call('Page.captureScreenshot',{format:'png'}); fs.writeFileSync(f,Buffer.from(r.result.data,'base64')); };
-  for(let i=0;i<80;i++){ try{ if(await ev(`document.readyState==='complete'&&typeof stopAll==='function'&&typeof HUM==='object'||location.hostname!=='127.0.0.1'`)) break; }catch(e){} await sleep(250); }
+  for(let i=0;i<80;i++){ try{ if(await ev(`document.readyState==='complete'&&(typeof stopAll==='function'&&typeof HUM==='object'||!document.getElementById('bAuto'))||location.hostname!=='127.0.0.1'`)) break; }catch(e){} await sleep(250); }
   return {ws,ev,until,shot,call,errs,P,close:async()=>{ ch.kill('SIGKILL'); await sleep(700); try{ fs.rmSync(dir,{recursive:true,force:true}); }catch(e){} }}; }
 const MIC=`
 window.__mic={deny:false,silent:false,leak:0,delay:.12,label:'Test mic'};

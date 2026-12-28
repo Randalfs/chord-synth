@@ -23,7 +23,7 @@ node tests/run.mjs hum        # one area in full
 node tests/live.mjs           # after going live: is the site this version, does it work?
 ```
 
-Areas: `rules` `songs` `layout` `hum` `vocals` `voice` (how clean a voice sounds) `exports` `singers` `devices` `timing`. Each runs in its own hidden Chrome with a pretend microphone, on its own port, so two sessions can test at the same time. Needs Node 22 and Google Chrome. Pictures and full reports land in `tests/out/`; look at the pictures.
+Areas: `rules` `songs` `layout` `hum` `guide` `vocals` `voice` (how clean a voice sounds) `exports` `singers` `devices` `timing`. Each runs in its own hidden Chrome with a pretend microphone, on its own port, so two sessions can test at the same time. Needs Node 22 and Google Chrome. Pictures and full reports land in `tests/out/`; look at the pictures.
 
 The quick run takes 2 to 6 minutes and the full one 10 to 20, depending on how busy the computer is, so run them in the background. A part that fails is tried once more on its own. If it says "on the second try", read the first report before you blame the busy computer.
 
@@ -47,6 +47,8 @@ The test voices are made on this computer the first time (`tests/clips/`). The s
 | `vendor/lame.min.js` | Makes MP3 files. Not ours, don't edit |
 | `icons/`, `manifest.webmanifest` | For adding the app to a phone's home screen |
 | `docs/screenshot.png` | The picture in the README |
+| `guide/` | "Your first song in 3 minutes", the page for beginners. Every button it names is checked by `tests/guide.mjs`. When the app looks different: `node tests/pictures.mjs` takes all its pictures again, and the README one |
+| `promo/` | Makes the upright film: `node promo/film.mjs` (needs ffmpeg). The film itself lands in `promo/out/`, outside Git |
 | `tests/` | The tests; shared helpers in `tests/lib/` |
 | `film2/`, `humlab/`, `drafts/`, loose films | Only on the owner's computer, ignored by Git. Old workshop files: never build the app from them, `index.html` is the only truth |
 
@@ -67,7 +69,7 @@ About 3,300 lines, many of them very long. Search for the names below; don't pri
 | Saving | `snapshot`, `sanitize`, `loadSong`, `libRead`, `encodeSong` (share links) |
 | Undo | `commit`, `restoreDoc` |
 | The 3D synth | `const HW=`, `HWG` (where each control sits on the picture) |
-| Hum | `HUM-ENGINE-START` (recording in, notes out), `_hum` (its window) |
+| Hum | `HUM-ENGINE-START` (recording in, notes out), `_hum` (its window), `fitChords` and `compose` (chords, bass and drums that follow the tune) |
 | Microphone | `MIC-START`, shared by Hum and Vocals |
 | Vocals | `VOX-ENGINE-START` (`tidy` cleans a recording, `SOUNDS` and `RIG` are the sounds, `make` puts it all together), `VOICES` (its window and playback) |
 

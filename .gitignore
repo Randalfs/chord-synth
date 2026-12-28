@@ -52,3 +52,6 @@ CLAUDE.local.md
 node_modules/
 .DS_Store
 *.log
+
+# the film itself is made by promo/film.mjs and stays out of Git
+/promo/out/

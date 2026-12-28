@@ -450,6 +450,7 @@
   #voxTray { padding-top:22px; } .stage { display:grid; grid-template:"dev" auto "und" auto "trk" auto / minmax(0,1fr); margin-bottom:30px; } .stage .device { grid-area:dev; } .stage .under { grid-area:und; margin:0 4px 10px; } .stage .trk { grid-area:trk; } .device:not(.hwon) .lb { display:none; } .stage .device.hwon { width:min(100%,max(640px,104vh)); }
   .trk { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; } .tk { display:flex; align-items:center; gap:8px; padding:9px 6px 9px 12px; border-radius:14px; border:0; } .tk.sel { background:color-mix(in srgb,var(--tc) 15%,transparent); } .tk .tn { all:unset; flex:1; min-width:0; display:flex; align-items:center; gap:10px; cursor:pointer; font:600 15.5px/1.2 var(--font); color:var(--ink); } .tk .tn:focus-visible { outline:2px solid var(--ink); outline-offset:4px; border-radius:6px; } .tk .tn i { flex:none; width:13px; height:13px; border-radius:4px; background:var(--tc); } .tk small { color:var(--mute); font:500 12.5px/1 var(--font); }
   .tk .tb { display:flex; gap:5px; } .tk .btn, .tk .btn:hover, .tk .btn:active { min-height:36px; padding:6px 11px; font-size:13px; } .tk .tn span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .tk .btn.on, .tk .btn.on:hover { background:var(--ink); color:var(--bg); box-shadow:none; } .tk .rec::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--rec); } .tk .btn.rec { gap:6px; } .tk .btn.rec.on, .tk .btn.rec.on:hover { background:var(--rec); color:#fff; } .tk .btn.rec.on::before { background:#fff; border-radius:2px; } .tk.muted .tn { opacity:.5; }
+  .topbtns.lead { gap:8px; flex-wrap:nowrap; min-width:0; } #bStarter { min-width:0; gap:9px; } #bStarter i { flex:none; width:12px; height:12px; border-radius:4px; background:var(--tc); } #bStarter span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:170px; } #bStarter.on, #bStarter.on:hover { background:var(--ink); color:var(--bg); } .topbtns.lead .big { flex:none; } .topbtns.lead #bStarter, body.phone .topbtns.lead #bStarter { flex:0 1 auto; } @media (max-width:719px) { .top .lead, body.phone .top .lead { max-width:calc(100vw - 28px); } } @media (max-width:374px) { .topbtns.lead { gap:6px; } .topbtns.lead .btn, .topbtns.lead .btn:hover, .topbtns.lead .btn:active { padding-left:12px; padding-right:12px; font-size:14px; } .topbtns.lead .big .ic { display:none; } #bStarter { gap:7px; } }
   @media (min-width:1120px) { body:not(.phone) .stage { grid-template:"dev trk" auto "und und" auto / minmax(0,1fr) 276px; gap:0 16px; align-items:center; } body:not(.phone) .trk { gap:6px; } body:not(.phone) .tk { flex-wrap:wrap; padding:11px 10px 11px 13px; gap:9px; } body:not(.phone) .tk .btn { padding:6px 10px; } body:not(.phone) .tk .tn { flex:1 1 100%; } body:not(.phone) .tk small { margin-left:auto; } }
   @media (max-width:719px) { .steps { display:none; } .styleRow { display:block; margin-top:12px; } .styleRow .t { display:none; } .styleRow .chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0 -14px; padding:2px 14px; } .styleRow .chip { flex:none; } .tk { padding:6px 6px 6px 10px; } .tk small { display:none; } .tk .btn, .tk .btn:hover, .tk .btn:active { min-height:40px; padding:6px 9px; } }
   body.phone .steps, body.phone .styleRow .t { display:none; } body.phone .styleRow { display:block; margin-top:12px; } body.phone .styleRow .chips { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; margin:0 -14px; padding:2px 14px; } body.phone .styleRow .chip { flex:none; } body.phone .tk { padding:6px 6px 6px 10px; } body.phone .tk small { display:none; } body.phone .tk .btn, body.phone .tk .btn:hover, body.phone .tk .btn:active { min-height:40px; padding:6px 9px; }
@@ -497,7 +498,7 @@
 <body>
 <main>
   <div class="top">
-    <div class="topbtns lead"><button class="btn big" id="bAuto" title="Builds a whole new song on all 5 tracks. Press again for a different one!"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l1.9 5.1L17 9l-5.1 1.9L10 16l-1.9-5.1L3 9l5.1-1.9z"/></svg>Make me a song</button></div>
+    <div class="topbtns lead"><button class="btn big" id="bAuto" title="Builds a whole new song on all 5 tracks. Press again for a different one!"><svg class="ic" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2l1.9 5.1L17 9l-5.1 1.9L10 16l-1.9-5.1L3 9l5.1-1.9z"/></svg>Make me a song</button><button class="btn" id="bStarter" title="Writes a part for the picked track that fits the song. Press again for a new one"><i></i><span>Fill this track</span></button></div>
     <div class="topbtns">
       <button class="btn dis" id="bUndo" title="Undo your last change (Ctrl or Cmd + Z)">Undo</button>
       <button class="btn dis" id="bRedo" title="Redo (Ctrl or Cmd + Shift + Z)">Redo</button>
@@ -682,7 +683,7 @@
     <p class="hint" id="drumHint" hidden>This is the drum track: every key is a different drum.</p>
     <div class="row" id="presetRow" style="margin-bottom:6px">
       <div><label class="lbl">Start from a preset</label><select id="preset"></select></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bStarter" title="Fills the selected track with a new loop every time you press it">Fill this track</button><button class="btn" id="bSurprise" title="Random sound and chord style for this track">Surprise me</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="bSurprise" title="Random sound and chord style for this track">Surprise me</button></div>
     </div>
 
     <div id="chordCtl">
@@ -1218,6 +1219,7 @@ const tkEls=[], tname=t=>/^Track \d$/.test(t.name)?['Pads','Arpeggio','Bass','Me
 function trackRow(){   // each track's own buttons, next to the synth
   TRACKS.forEach((t,i)=>{ let k=tkEls[i]; if(!k){ const el=document.createElement('div'); el.className='tk'; el.style.setProperty('--tc',t.color); el.innerHTML='<button class="tn" title="Pick this track"><i></i><span></span><small></small></button><div class="tb"><button class="btn rec" title="Record into this track">Rec</button><button class="btn fil" title="Writes a part for this track that fits the song. Press again for a new one">Fill</button><button class="btn mut" title="Silence this track">Mute</button><button class="btn clr" title="Erase this track\'s loop">Clear</button></div>'; $('trk').appendChild(el); const q=c=>el.querySelector(c); k=tkEls[i]={el,n:q('.tn span'),s:q('small'),r:q('.rec'),f:q('.fil'),m:q('.mut'),c:q('.clr')}; q('.tn').onclick=()=>selectTrack(t.id); k.r.onclick=()=>laneEls[i].rec.click(); k.f.onclick=()=>{ selectTrack(t.id); fillTrack(t); clearTimeout(tkT); tkAsk=replaceArmed===t.id?t.id:-1; if(tkAsk>=0) tkT=setTimeout(()=>{ tkAsk=-1; trackRow(); },3000); trackRow(); }; k.m.onclick=()=>laneEls[i].mute.click(); k.c.onclick=()=>clearTrack(t); }
     k.el.classList.toggle('sel',t.id===SEL); k.el.classList.toggle('muted',!!t.mute); k.n.textContent=tname(t); k.s.textContent=t.mute?'Muted':t.events.length||t.rec?statusText(t).replace(/^[^A-Za-z]+/,''):'Empty'; k.r.classList.toggle('on',!!t.rec); k.r.textContent=t.rec?'Stop':'Rec'; k.f.classList.toggle('on',tkAsk===t.id); k.f.textContent=tkAsk===t.id?'Sure?':'Fill'; k.m.classList.toggle('on',!!t.mute); k.m.textContent=t.mute?'Unmute':'Mute'; k.c.classList.toggle('dis',!t.events.length); });
+  $('bStarter').lastChild.textContent=tkAsk===SEL?'Sure?':'Fill '+tname(T()); $('bStarter').classList.toggle('on',tkAsk===SEL);
 }
 function updateUI(){
   const running=clock.state!=='idle', can=hasEvents()||running;
@@ -1579,7 +1581,7 @@ function fillTrack(t){
   commit('fill track');
 }
 $('bAuto').onclick=()=>makeSong('surprise');
-$('bStarter').onclick=()=>fillTrack(T());
+$('bStarter').onclick=()=>tkEls[T().id].f.click();
 
 
 /* ================= keyboard ================= */

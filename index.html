@@ -423,7 +423,7 @@
 
   /* settings: two columns of plain controls */
   .trays { display:grid; grid-template-columns:1fr 1fr; gap:0 72px; align-items:start; } .panel, .panel.edit { background:none; border:0; border-radius:0; box-shadow:none; padding:26px 0 44px; border-top:2px solid var(--ink); overflow:visible; min-width:0; }
-  .panel h2, details.fold.panel > summary { font:800 38px/1 var(--display); font-stretch:78%; letter-spacing:-.022em; margin:0 0 28px; } .panel h2 { display:flex; align-items:center; gap:12px; } .panel h2 .dot { width:16px; height:16px; border-radius:50%; border:0; background:var(--tc); box-shadow:none; } .panel h2 #ename2 { margin-right:-4px; } .panel h2 .mini { margin-left:auto; display:flex; gap:6px; }
+  .panel h2, details.fold.panel > summary { font:800 38px/1 var(--display); font-stretch:78%; letter-spacing:-.022em; margin:0 0 28px; } .panel h2 { display:flex; flex-wrap:wrap; align-items:center; gap:12px; } .panel h2 .dot { width:16px; height:16px; border-radius:50%; border:0; background:var(--tc); box-shadow:none; } .panel h2 #ename2 { margin-right:-4px; } .panel h2 .mini { margin-left:auto; display:flex; gap:6px; }
   label.lbl, .tweak .t { font:500 13.5px/1 var(--font); letter-spacing:0; text-transform:none; color:var(--mute); margin-bottom:11px; } .val { font:500 13px/1 var(--mono); }
   .panel > .chips, .panel > .seedrow, .panel > .tweak, .panel > .row, .panel > #chordCtl, .panel > #presetRow { margin:0 0 30px !important; } .panel > .row.end { margin:22px 0 0 !important; gap:8px; } #chordCtl .row { gap:26px 28px; }
   .chips { gap:7px; } .chip, .chip:hover { border:0; border-radius:999px; padding:9px 15px; font:500 14px/1.2 var(--font); background:transparent; box-shadow:inset 0 0 0 1.5px var(--line2); } .chip:hover { box-shadow:inset 0 0 0 1.5px var(--ink); background:transparent; } .chip.on, .songChips .chip.on { background:var(--ink); color:var(--bg); box-shadow:none; }
@@ -492,7 +492,7 @@
     .voxPane { min-height:250px; } #voxBtns .btn.big { flex-basis:96px; }
     .voxRow { grid-template-columns:1fr auto; gap:8px 12px; } .voxRow .vw { grid-column:1/-1; grid-row:2; } .voxRow .vb .btn { padding:8px 12px; } .voxHead .btn.big { flex:1 1 100%; justify-content:center; min-height:48px; } #voxTray.has .voxHead p { display:none; } #voxTray.has .voxHead .btn { flex:0 0 auto; margin-left:auto; } }
   @media (max-height:700px) { #voxDlg:has(#voxMix:not([style*=none])) #voxMeter { height:92px; margin-top:6px; } #voxDlg .voxSeg, #voxDlg #voxStat { margin-bottom:8px; } .voxKnobs { row-gap:4px; margin-bottom:8px; } .voxPane { min-height:0; } #voxDlg #voxBtns { position:sticky; bottom:-26px; z-index:2; margin:0 -8px -26px; padding:10px 8px 22px; background:var(--sheet,var(--card)); } }   /* short screens: the main button stays in reach */
-  @media (max-width:374px) { body.phone #phoneBar { gap:0; padding-left:4px; padding-right:4px; } #phoneBar button { min-width:0; font-size:9.5px; letter-spacing:0; white-space:nowrap; } body.phone .panel h2 { flex-wrap:wrap; } }   /* the smallest phones */
+  @media (max-width:374px) { body.phone #phoneBar { gap:0; padding-left:4px; padding-right:4px; } #phoneBar button { min-width:0; font-size:9.5px; letter-spacing:0; white-space:nowrap; } }   /* the smallest phones */
   #presetName { min-width:0; flex:1 1 110px; } #presetName + .btn { white-space:nowrap; }
   /* VOX-CSS-END */
 </style>

@@ -4,7 +4,7 @@
 //   node tests/run.mjs hum layout    only these, in full
 // full reports and pictures land in tests/out
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import {spawn} from 'node:child_process'; import {serve,OUT} from './lib/server.mjs'; import {clips} from './lib/clips.mjs';
-const ALL={ rules:[[]], songs:[[]],
+const ALL={ rules:[[]], songs:[[]], bands:[['sounds'],['songs'],['keep']],
   layout:[['clicks'],['buttons,phone,empty'],['widths,light,plain']],
   hum:[['A,B,C,D'],['E,F,G,H'],['I,J,K,L'],['M,N'],['O,P,Q']],
   guide:[['words,look'],['steps'],['offline']],
@@ -14,7 +14,7 @@ const ALL={ rules:[[]], songs:[[]],
   singers:[['pc','ava1,ava2,ava3,cole,max1,max2'],['pc','ruby1,ruby2,ruby3,zane1,zane3,zoe1']],
   devices:[['iphone,oldiphone,narrow'],['nothread,deadthread,nostore,noworklet']],
   timing:[[]] };
-const QUICK={ rules:[[]], songs:[[]], layout:[['clicks'],['buttons,phone']], hum:[['B,F'],['M,P']], guide:[['words']], voice:[[]], vocals:[['pc','basics,files']], devices:[['oldiphone']] };
+const QUICK={ rules:[[]], songs:[[]], bands:[['songs'],['keep']], layout:[['clicks'],['buttons,phone']], hum:[['B,F'],['M,P']], guide:[['words']], voice:[[]], vocals:[['pc','basics,files']], devices:[['oldiphone']] };
 const ask=process.argv.slice(2), what=!ask.length?QUICK:ask[0]==='all'?ALL:Object.fromEntries(ask.map(n=>{ if(!ALL[n]){ console.log('no test called '+n+'. There are: '+Object.keys(ALL).join(', ')); process.exit(1); } return [n,ALL[n]]; }));
 const busy=os.loadavg()[0]/os.cpus().length, JOBS=+process.env.JOBS||(busy>4?2:3), t0=Date.now(), secs=t=>Math.round((Date.now()-t)/1000)+' s'; fs.mkdirSync(OUT,{recursive:true}); clips(); const web=await serve();
 if(busy>2) console.log('this computer is busy with other things ('+busy.toFixed(0)+' times its size), so this takes longer than usual');

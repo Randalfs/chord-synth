@@ -23,7 +23,7 @@ node tests/run.mjs hum        # one area in full
 node tests/live.mjs           # after going live: is the site this version, does it work?
 ```
 
-Areas: `rules` `songs` `layout` `hum` `guide` `vocals` `voice` (how clean a voice sounds) `exports` `singers` `devices` `timing`. Each runs in its own hidden Chrome with a pretend microphone, on its own port, so two sessions can test at the same time. Needs Node 22 and Google Chrome. Pictures and full reports land in `tests/out/`; look at the pictures.
+Areas: `rules` `songs` `bands` (recorded instruments, and 100 songs in a row) `layout` `hum` `guide` `vocals` `voice` (how clean a voice sounds) `exports` `singers` `devices` `timing`. Each runs in its own hidden Chrome with a pretend microphone, on its own port, so two sessions can test at the same time. Needs Node 22 and Google Chrome. Pictures and full reports land in `tests/out/`; look at the pictures.
 
 The quick run takes 2 to 6 minutes and the full one 10 to 20, depending on how busy the computer is, so run them in the background. A part that fails is tried once more on its own. If it says "on the second try", read the first report before you blame the busy computer.
 
@@ -42,7 +42,7 @@ The test voices are made on this computer the first time (`tests/clips/`). The s
 | --- | --- |
 | `index.html` | The whole app: styles, page and script |
 | `hw/*.webp` | Pictures of the 3D synth: wide (computer) and tall (phone), light and dark |
-| `samples/*.mp3` | The real choir sounds |
+| `samples/*.mp3` | Real sounds: the choir (`aah`, `ooh`), the instruments (`r_NAME`, all notes in one file) and the drum kits (`r_kit_NAME`). `samples/README.md` says where they come from |
 | `sw.js` | Makes the app work offline. `CACHE` goes up by one at every release |
 | `vendor/lame.min.js` | Makes MP3 files. Not ours, don't edit |
 | `icons/`, `manifest.webmanifest` | For adding the app to a phone's home screen |
@@ -63,6 +63,8 @@ About 3,300 lines, many of them very long. Search for the names below; don't pri
 | Sound | `buildGraph` (same path for speakers and downloads), `ensure`, `voice`, `drumHit` |
 | Playing and loops | `press`, `release`, `toggleRec`, `loopTick` |
 | The page | `renderLanes`, `trackRow` (Rec, Fill, Mute, Clear per track), `updateUI`, `flash` |
+| Real instruments | `const REAL=` (`T` where each note sits in its file, `K` the drum kits, `hit` how hard a note is played), `real(` in `PRESET_LIST` |
+| Bands | `BANDS` (who plays together), `STYLE_BANDS`, `GROOVES` (rhythms), `banded`, `feel` (swing), `judgeSong` (checks a song before it is heard) |
 | Song writing | `GENRES`, `DRUM_RECIPES`, `ROLES`, `GEN`, `makeSong`, `fillTrack`, `makeSeedSong` (a song from a name) |
 | Full song, MP3, cover | `FULL_GENRES`, `const GS=`, `_song` |
 | Downloads, video, ringtone | `renderMix`, `_vid`, `ringtone:` |

@@ -1812,8 +1812,8 @@ function judgeSong(g){
   let rub=0; for(let x=0;x<N.length;x++) for(let y=x+1;y<N.length;y++){ const p=N[x], q=N[y]; if(p.i===q.i) continue; const d=Math.min(p.b,q.b)-Math.max(p.a,q.a), iv=Math.abs(p.m-q.m); if(d>.4&&(iv===1||iv===13||iv===6&&p.i===2)) rub+=d; }
   let low=0; for(let b=.1;b<n;b+=.5) if(N.filter(q=>q.i!==2&&q.m<50&&q.a<=b&&q.b>b).length>3) low++;
   if(off) bad.push('off the beat'); if(rub/n>.12) bad.push('rubs'); if(low/(n*2)>.25) bad.push('muddy'); if(TRACKS.some(t=>t.events.length<2)) bad.push('empty part');
-  const me=[g.band,g.pad.p.join(),g.mel.p.join(),g.drums.gv||g.key,TRACKS[4].inst,songProg.chords.join()], same=RECENT.map(r=>r.filter((v,k)=>v===me[k]).length); if(g.band!=='synth'&&(same.slice(-6).some(k=>k>=4)||same.length&&same[same.length-1]>=3)) bad.push('too similar');
-  return {ok:!bad.length,bad,me,rub:rub/n,off,hits,low:low/(n*2)};
+  const me=[g.band,g.pad.p.join(),g.mel.p.join(),g.drums.gv||g.key,TRACKS[4].inst,songProg.chords.join()], same=RECENT.map(r=>r.filter((v,k)=>v===me[k]).length); if(g.band!=='synth'&&(same.includes(me.length)||same.slice(-6).some(k=>k>=4)||same.length&&same[same.length-1]>=3)) bad.push('too similar');
+  return {ok:!bad.length,bad,copy:same.includes(me.length),me,rub:rub/n,off,hits,low:low/(n*2)};
 }
 const SEED_GENRES=['chill','epic','dreamy','pop','dark','dance','ballad','sunrise'];   // frozen: name songs must never change
 function specOf(key){
@@ -1855,7 +1855,7 @@ function makeSong(key){
     Object.assign(t,R.pick(g[R.key]),{name:R.name,mute:false,events:[],auto:true}); if(!seeding&&!BANDS[g.band]) varySound(t,R.key); if(BANDS[g.band]&&t.engine==='real'&&R.key==='mel') fitOct(t); R.gen(t,songProg,n,g[R.key]);
     t.events.sort((a,b)=>a.beat-b.beat); applyTrack(t);
   });
-  if(seeding) break; const J=judgeSong(g); if(J.ok||go===13||go>5&&raving()&&J.bad.every(b=>b==='too similar')){ RECENT.push(J.me); RECENT=RECENT.slice(-8); lastBand=g.band; break; } }
+  if(seeding) break; const J=judgeSong(g); if(J.ok||go===13||go>5&&raving()&&!J.copy&&J.bad.every(b=>b==='too similar')){ RECENT.push(J.me); RECENT=RECENT.slice(-60); lastBand=g.band; break; } }
   SEL=0; applyGlobal(); syncSong(); syncControls(); markGenre(); startReady();
   flash(sung?(g.label||'New')+' beat under your vocals, in '+KEY_NAMES[G.root]+' '+(G.scale==='major'?'happy':'sad')+' at '+G.tempo+' bpm.':(g.label||'New')+' song in '+KEY_NAMES[G.root]+' '+(G.scale==='major'?'happy':'sad')+' at '+G.tempo+' bpm. Press again for another one!');
   if(BANDS[g.band]) flash(flashMsg.replace(/ Press again for another one!$/,'')+' With '+[...new Set([g.pad.p[0],g.arp.p[0],g.bass.p?g.bass.p[0]:'bass',g.mel.p[0]].map(WHO))].join(', ')+'.');

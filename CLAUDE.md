@@ -23,7 +23,7 @@ node tests/run.mjs hum        # one area in full
 node tests/live.mjs           # after going live: is the site this version, does it work?
 ```
 
-Areas: `rules` `songs` `bands` (recorded instruments, and 100 songs in a row) `layout` `hum` `guide` `vocals` `voice` (how clean a voice sounds) `exports` `singers` `devices` `timing`. Each runs in its own hidden Chrome with a pretend microphone, on its own port, so two sessions can test at the same time. Needs Node 22 and Google Chrome. Pictures and full reports land in `tests/out/`; look at the pictures.
+Areas: `rules` `songs` `bands` (recorded instruments, and 100 songs in a row) `layout` `hum` `guide` `vocals` `singfirst` (a voice with no beat gets three songs) `voice` (how clean a voice sounds) `exports` `singers` `devices` `timing`. Each runs in its own hidden Chrome with a pretend microphone, on its own port, so two sessions can test at the same time. Needs Node 22 and Google Chrome. Pictures and full reports land in `tests/out/`; look at the pictures.
 
 The quick run takes 2 to 6 minutes and the full one 10 to 20, depending on how busy the computer is, so run them in the background. A part that fails is tried once more on its own. If it says "on the second try", read the first report before you blame the busy computer.
 
@@ -74,6 +74,7 @@ About 3,300 lines, many of them very long. Search for the names below; don't pri
 | Hum | `HUM-ENGINE-START` (recording in, notes out), `_hum` (its window), `fitChords` and `compose` (chords, bass and drums that follow the tune) |
 | Microphone | `MIC-START`, shared by Hum and Vocals |
 | Vocals | `VOX-ENGINE-START` (`tidy` cleans a recording, `SOUNDS` and `RIG` are the sounds, `make` puts it all together), `VOICES` (its window and playback) |
+| Sing first | `sing first:` in `VOICES`: `around` (recording in), `onto` (finds the beat), `compose` and `answer` (the three songs); `pulse` and `tight` in the vocals engine find the speed and put the voice on the beat |
 
 ### Easy to get wrong
 

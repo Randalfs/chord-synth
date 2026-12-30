@@ -23,7 +23,7 @@ node tests/run.mjs hum        # one area in full
 node tests/live.mjs           # after going live: is the site this version, does it work?
 ```
 
-Areas: `rules` `songs` `bands` (recorded instruments, and 100 songs in a row) `layout` `hum` `guide` `vocals` `singfirst` (a voice with no beat gets three songs) `voice` (how clean a voice sounds) `exports` `singers` `devices` `timing`. Each runs in its own hidden Chrome with a pretend microphone, on its own port, so two sessions can test at the same time. Needs Node 22 and Google Chrome. Pictures and full reports land in `tests/out/`; look at the pictures.
+Areas: `rules` `songs` `bands` (recorded instruments, and 100 songs in a row) `layout` `hum` `guide` `vocals` `singfirst` (a voice with no beat gets three songs) `switches` (the buttons that change the music while it plays, and the locks) `voice` (how clean a voice sounds) `exports` `singers` `devices` `timing`. Each runs in its own hidden Chrome with a pretend microphone, on its own port, so two sessions can test at the same time. Needs Node 22 and Google Chrome. Pictures and full reports land in `tests/out/`; look at the pictures.
 
 The quick run takes 2 to 6 minutes and the full one 10 to 20, depending on how busy the computer is, so run them in the background. A part that fails is tried once more on its own. If it says "on the second try", read the first report before you blame the busy computer.
 
@@ -59,12 +59,13 @@ About 3,300 lines, many of them very long. Search for the names below; don't pri
 | Area | Search for |
 | --- | --- |
 | Styles | `SKIN:`, `PAGE:`, `MIX-CSS-START`, `HUM-CSS-START`, `VOX-CSS-START`; phone view is `body.phone` |
-| Song state | `const G =` (key, mood, speed, volume, length), `TRACKS` (five; number 4 is the drums), `SEL` (picked track), `clock` |
+| Song state | `const G =` (key, mood, speed, volume, length), `TRACKS` (five; number 4 is the drums; `auto` = the app wrote it, `lock` = it may not change), `SEL` (picked track), `clock` |
 | Sound | `buildGraph` (same path for speakers and downloads), `ensure`, `voice`, `drumHit` |
 | Playing and loops | `press`, `release`, `toggleRec`, `loopTick` |
 | The page | `renderLanes`, `trackRow` (Rec, Fill, Mute, Clear per track), `updateUI`, `flash` |
 | Real instruments | `const REAL=` (`T` where each note sits in its file, `K` the drum kits, `hit` how hard a note is played), `real(` in `PRESET_LIST` |
 | Bands | `BANDS` (who plays together), `STYLE_BANDS`, `GROOVES` (rhythms), `banded`, `feel` (swing), `judgeSong` (checks a song before it is heard) |
+| Switches and locks | `const SW=`, `SWITCH` (the six buttons), `swSend` and `swLand` (a change waits for the bar), `swChords` and `swFeel` (which chords and swing are really playing), `swDrop`, `swLock`, `swAround` (a new song around locked parts) |
 | Song writing | `GENRES`, `DRUM_RECIPES`, `ROLES`, `GEN`, `makeSong`, `fillTrack`, `makeSeedSong` (a song from a name) |
 | Full song, MP3, cover | `FULL_GENRES`, `const GS=`, `_song` |
 | Downloads, video, ringtone | `renderMix`, `_vid`, `ringtone:` |

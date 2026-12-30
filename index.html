@@ -1955,7 +1955,7 @@ function swTick(){ if(clock.state!=='run') return; const tb=nowBeats(), d=SW.dro
   if(d){ if(d.tempo!==G.tempo){ swCancel(); return; } if(tb>=d.L-.03&&!d.hit){ d.hit=true; swBack(false); } if(tb>=d.L+3){ swEnd(); return; } const c=Math.ceil(d.L-tb); if(c!==d.c){ d.c=c; swShow(); } } }
 
 /* ---- the switches themselves ---- */
-const swBands=()=>{ const own=(STYLE_BANDS[songSpec&&songSpec.key]||[]).filter(b=>BANDS[b]), all=raving()?[...own,...Object.keys(BANDS).filter(b=>BANDS[b].rave&&BANDS[b].g.some(k=>G.tempo>=GROOVES[k].t[0]&&G.tempo<=GROOVES[k].t[1]))]:TAME(), L=chance(.6)&&own.length?own:all, M=L.filter(b=>b!==SW.last.band); return M.length?M:all; };
+const swBands=()=>{ const own=(STYLE_BANDS[songSpec&&songSpec.key]||[]).filter(b=>BANDS[b]), all=raving()?[...own,...Object.keys(BANDS).filter(b=>BANDS[b].rave&&BANDS[b].g.some(k=>G.tempo>=GROOVES[k].t[0]&&G.tempo<=GROOVES[k].t[1]))]:TAME(), L=chance(raving()?.35:.6)&&own.length?own:all, M=L.filter(b=>b!==SW.last.band); return M.length?M:all; };
 const SWITCH={
   drums(){ const ids=swFree([4],'drums'); if(!ids) return; const P=swChords(), F=swFeel(), old=swSee(4); let g;
     const set=swTry(go=>{ for(let k=0;k<40;k++){ g=swSpec(rnd(swBands()),F); if(g.drums.gv===SW.last.gv) continue; const t=swPart(4,g,P); if(t.inst!==old.inst||k>30) return {4:t}; } return {4:swPart(4,g,P)}; },P); if(!set) return; SW.last.gv=g.drums.gv;

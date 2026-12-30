@@ -937,26 +937,42 @@ function buildGraph(c){   // same signal chain for live playback and offline exp
 /* iPhone sound unlock: play through the silent switch, and wake audio on the first tap */
 try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
 { const C=window.CanvasRenderingContext2D&&CanvasRenderingContext2D.prototype; if(C&&!C.roundRect) C.roundRect=function(x,y,w,h,r){ r=Math.max(0,Math.min(+r||0,w/2,h/2)); this.moveTo(x+r,y); this.arcTo(x+w,y,x+w,y+h,r); this.arcTo(x+w,y+h,x,y+h,r); this.arcTo(x,y+h,x,y,r); this.arcTo(x,y,x+w,y,r); this.closePath(); }; }   // older iPhones
-let _unlocked=false;
+const HANDY=/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1), away=()=>HANDY&&document.hidden;   // a phone or tablet, and is the app closed or behind another one?
+let _unlocked=false, _hush=null;
 function unlockAudio(){
   try{ const hd=document.querySelector('#humDlg[open],#voxDlg[open]'); if(navigator.audioSession&&!hd) navigator.audioSession.type='playback'; }catch(e){}
   if(ctx&&ctx.state!=='running') ctx.resume().catch(()=>{});
-  if(_unlocked) return; _unlocked=true;
+  if(_unlocked||away()) return; _unlocked=true;
   try{ // a silent <audio> clip moves iOS into "media playback", which ignores the ring/silent switch
     if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)){   // only there: an empty looping clip locks up Chrome 160, so this one is half a second of real silence
-      const a=new Audio('data:audio/wav;base64,'+btoa('RIFF\xc4\x0f\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\xa0\x0f\0\0'+'\x80'.repeat(4000))); a.setAttribute('playsinline',''); a.loop=true; a.volume=0.01; a.play().catch(()=>{ _unlocked=false; }); }
+      const a=_hush=_hush||new Audio('data:audio/wav;base64,'+btoa('RIFF\xc4\x0f\0\0WAVEfmt \x10\0\0\0\x01\0\x01\0\x40\x1f\0\0\x40\x1f\0\0\x01\0\x08\0data\xa0\x0f\0\0'+'\x80'.repeat(4000))); a.setAttribute('playsinline',''); a.loop=true; a.volume=0.01; a.play().catch(()=>{ _unlocked=false; }); }
   }catch(e){ _unlocked=false; }
   if(ctx){ try{ const b=ctx.createBuffer(1,1,22050), s=ctx.createBufferSource(); s.buffer=b; s.connect(ctx.destination); s.start(0); }catch(e){} }
 }
-['touchend','pointerup','click','keydown'].forEach(ev=>addEventListener(ev,()=>{ if(!ctx){ try{ ensure(); }catch(e){} } unlockAudio(); },{capture:true,passive:true}));
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden&&ctx&&ctx.state!=='running') ctx.resume().catch(()=>{}); });
+['touchend','pointerup','click','keydown'].forEach(ev=>addEventListener(ev,()=>{ if(!ctx||ctx.state==='closed'){ try{ ensure(); }catch(e){} } unlockAudio(); wakeUp(); },{capture:true,passive:true}));
+document.addEventListener('visibilitychange',()=>{ if(away()) leave(); else if(!document.hidden&&ctx&&ctx.state!=='running'&&ctx.state!=='closed') ctx.resume().catch(()=>{}); });
+addEventListener('pagehide',()=>leave());
+/* leaving the app: everything goes quiet and the mic goes off. On a phone the silent clip above would keep the music going behind other apps.
+   The sound is closed for good and the next tap makes a new one, because iPhones often can't wake up one that has been asleep */
+function leave(){
+  const was=clock.state==='run', go=f=>{ try{ f(); }catch(e){} };
+  go(()=>MIC.leave()); go(releaseAllLive); go(stopAll); go(()=>['rtPlay','songPrev'].forEach(i=>{ if($(i).textContent.includes('Stop')) $(i).click(); }));
+  if(_hush) go(()=>_hush.pause()); _unlocked=false; if(ctx&&ctx.state!=='closed') go(()=>ctx.close().catch(()=>{}));
+  if(was) go(()=>flash('The music stopped when you left. Press Play to go on.'));
+}
+let _wake=0;
+function wakeUp(){   // after a tap the sound has to run. If it hangs (a phone call can do that), start a new one
+  if(!HANDY||_wake||!ctx) return; const c=ctx, t=c.currentTime;
+  _wake=setTimeout(()=>{ _wake=0; if(c!==ctx||document.hidden||c.state==='closed'||c.currentTime>t) return; try{ if(MIC.m) return; }catch(e){}
+    releaseLoops(); releaseAllLive(); c.close().catch(()=>{}); try{ ensure(); }catch(e){} },900);
+}
 function ensure(){
   const fh=$('firstHint'); if(fh) fh.style.display='none';
-  if(!ctx){
+  if(!ctx||ctx.state==='closed'){
     ctx = new (window.AudioContext||window.webkitAudioContext)();
     const g=buildGraph(ctx); master=g.m; delayNode=g.dn; verb=g.vb; window._outNode=g.comp;
     TRACKS.forEach((t,i)=>{ t.n=g.nodes[i]; });
-    applyGlobal(); TRACKS.forEach(applyTrack);
+    applyGlobal(); TRACKS.forEach(applyTrack); swHp=swDk=null; if(window.VOICES&&VOICES.anew) VOICES.anew();
   }
   if(ctx.state!=='running') ctx.resume().catch(()=>{});
   SMP.need();
@@ -1154,6 +1170,7 @@ function stopArp(t){ clearTimeout(t.arp.timer); t.arp.timer=null; }
 
 /* ================= loop engine ================= */
 function startClock(){
+  if(away()) return;
   TRACKS.forEach(t=>t.events.forEach(e=>e.cycle=-1));
   clock.state='run'; clock.t0=performance.now(); clock.lastPos=-1e-4; clock.lastBeat=-1; clock.lastTb=null;
   TRACKS.forEach(t=>{ if(t.rec&&t.recEndTb==null) t.recEndTb=lenBeats(); });
@@ -2540,7 +2557,7 @@ hist=[{json:docKey(),label:'start'}]; hi=0; histReady=true; histUI();
     const done=new Promise(res=>r.onstop=res);
     r.start(250); const a0=ctx.currentTime+.05; src.start(a0);
     status('Recording in real time (this browser can’t render faster). Keep this tab in front.');
-    await new Promise(res=>{ const tick=()=>{ const T=ctx.currentTime-a0; if(cancel||T>=TL.total){ res(); return; } drawAt(pg,W,H,TL,Math.max(0,T),{progress:true}); requestAnimationFrame(tick); }; tick(); });
+    await new Promise(res=>{ const tick=()=>{ const T=ctx.currentTime-a0; if(src.context.state==='closed') cancel=true; if(cancel||T>=TL.total){ res(); return; } drawAt(pg,W,H,TL,Math.max(0,T),{progress:true}); requestAnimationFrame(tick); }; tick(); });
     try{ src.stop(); }catch(_){} r.stop(); await done; ms.getTracks().forEach(t=>t.stop());
     if(cancel) return null; const type=(r.mimeType||mime||'video/webm').split(';')[0]; return new Blob(chunks,{type});
   }
@@ -3169,7 +3186,8 @@ const MIC=(()=>{
     return 'The mic didn’t start. Press the button below to try again.'; }
   const SILENT=/Mac/.test(navigator.platform||'')&&!IOS?'The mic is on but sends pure silence. On a Mac, open System Settings, Privacy & Security, Microphone, and switch on your browser.':'The mic is on but sends pure silence. Check that it isn’t muted, or pick another one below.';
   const lag=()=>(ctx.baseLatency||0)+(ctx.outputLatency||0)+.02, blue=()=>/airpod|bluetooth|hands-?free|headset/i.test(m?m.label:'')&&!IOS;
-  return {IOS,SILENT,open,close,list,pick,why,lag,blue,sleep,get m(){ return m; }};
+  const leave=()=>{ if(m&&U) U.lost(); close(); };   // the app was closed: what you sang so far is kept, and the mic goes off
+  return {IOS,SILENT,open,close,leave,list,pick,why,lag,blue,sleep,get m(){ return m; }};
 })();
 /* MIC-END */
 /* ================= hum a tune: record first, work it out after. No countdown, no key to hit, no speed to keep ================= */
@@ -3835,7 +3853,7 @@ window.VOICES=(()=>{
   setInterval(()=>{ if(!rows.size) return; const run=clock.state==='run', n=lenBeats(), b=run?nowBeats():0; rows.forEach((r,id)=>{ const l=list.find(x=>x.id===id), ph=r.el.querySelector(".vph"); if(!l) return; ph.style.display=run?'block':'none'; if(run) ph.style.left=Math.min(100,mod(b,span(l.len,n))/l.len*100)+'%'; }); },40);
   addEventListener('resize',()=>{ clearTimeout(draw.t); draw.t=setTimeout(draw,150); });
   onChange=()=>{}; $('voxLead').onclick=()=>open(null,{first:true}); $('voxAdd').onclick=()=>open(null); if($('bVox')) $('bVox').onclick=()=>open(null); if($('pbVox')) $('pbVox').onclick=()=>open(null);
-  return {any,save,set,clean,clear,scale,suit,best,reps,into,track,plan,cooked,ready:cook,lanes,blocks,pack,unpack,open,render,draw,relevel,fitLevel,span,songNow,brain,SND,LOUD,get list(){ return list; },get phase(){ return phase; },get cur(){ return cur; },get settled(){ const s=songNow(); return list.every(l=>{ const q=players.get(l.id); return l.lost||!!(q&&q.now&&q.now.sig===sigOf(l,s)); }); },get rec(){ return rec; },get songs(){ return F; },get lat(){ return lastLat; },takes,players,made,DB};
+  return {any,save,set,anew(){ players.clear(); bus=null; on=false; },clean,clear,scale,suit,best,reps,into,track,plan,cooked,ready:cook,lanes,blocks,pack,unpack,open,render,draw,relevel,fitLevel,span,songNow,brain,SND,LOUD,get list(){ return list; },get phase(){ return phase; },get cur(){ return cur; },get settled(){ const s=songNow(); return list.every(l=>{ const q=players.get(l.id); return l.lost||!!(q&&q.now&&q.now.sig===sigOf(l,s)); }); },get rec(){ return rec; },get songs(){ return F; },get lat(){ return lastLat; },takes,players,made,DB};
 })();
 /* the song that was open last time was loaded before the vocals existed: put its voices back */
 (()=>{ try{ if(voxEarly.length) VOICES.set(voxEarly); }catch(e){ console.error(e); } VOICES.draw(); updateUI(); hist=[{json:docKey(),label:'start'}]; hi=0; histUI(); })();

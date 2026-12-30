@@ -12,7 +12,7 @@ Never made music? [Your first song in 3 minutes](https://randalfs.github.io/chor
 
 - **Play chords with one key.** Seven pads (or the `A S D F G H J` keys) play chords that always sound good together in the key you pick.
 - **Layer loops.** Record on up to five tracks at once: pads, arpeggio, bass, melody and drums. Each track remembers its own sound and loop, and you can keep editing while everything plays. Every track has its own Rec, Fill, Mute and Clear next to the synth; Fill writes a part that fits the song.
-- **Make a song for you.** One button builds a full song. Pick one of 16 styles (Lo-fi chill, Deep house, Dubby hip-hop, Synthwave, Piano ballad and more) or let it surprise you, then make it busier, calmer, brighter or softer.
+- **Make a song for you.** One button builds a full song. Pick one of 23 styles (Lo-fi chill, Deep house, Dubby hip-hop, Synthwave, Piano ballad and more, plus a whole row of techno: acid, house techno, hardcore, breakcore, drum & bass) or let it surprise you, then make it busier, calmer, brighter or softer.
 - **Real instruments.** Piano, guitars, basses, strings, brass, sax, flute, harp, marimba and more, plus seven recorded drum kits, next to the synths. Each new song gets its own band and its own rhythm.
 - **Add your voice.** Press Vocals and sing, hum or rap over your loops. It gets tuned to the song's key, then you pick a sound: clean, deep, radio, auto-tune, choir, dreamy, robot or chopped. It plays with the loop and comes along in every download, the full song and the video.
 - **Hum a tune.** Hum, sing or whistle a melody and it becomes notes on a track, fitted to your song. Start from the tune alone and one button adds chords, bass and drums that follow it.

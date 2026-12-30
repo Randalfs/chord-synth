@@ -16,9 +16,10 @@ const ALL={ rules:[[]], songs:[[]], bands:[['sounds'],['songs'],['keep']],
   singers:[['pc','ava1,ava2,ava3,cole,max1,max2'],['pc','ruby1,ruby2,ruby3,zane1,zane3,zoe1']],
   devices:[['iphone,oldiphone,narrow'],['nothread,deadthread,nostore,noworklet']],
   leave:[['iphone'],['android,pc']],
+  indie:[['songs,full'],['sing','pc'],['sing','390,320']],
   techno:[['songs,sounds'],['switches,full,clear'],['sing']],
   timing:[[]] };
-const QUICK={ rules:[[]], songs:[[]], bands:[['songs'],['keep']], layout:[['clicks'],['buttons,phone']], hum:[['B,F'],['M,P']], guide:[['words']], voice:[[]], switches:[['pc','flow'],['pc','lock,long']], singfirst:[['pc','flow,keepit']], vocals:[['pc','basics,files']], devices:[['oldiphone']], leave:[['iphone']], techno:[['songs,clear']] };
+const QUICK={ rules:[[]], songs:[[]], bands:[['songs'],['keep']], layout:[['clicks'],['buttons,phone']], hum:[['B,F'],['M,P']], guide:[['words']], voice:[[]], switches:[['pc','flow'],['pc','lock,long']], singfirst:[['pc','flow,keepit']], vocals:[['pc','basics,files']], devices:[['oldiphone']], leave:[['iphone']], techno:[['songs,clear']], indie:[['songs'],['sing','390']] };
 const ask=process.argv.slice(2), what=!ask.length?QUICK:ask[0]==='all'?ALL:Object.fromEntries(ask.map(n=>{ if(!ALL[n]){ console.log('no test called '+n+'. There are: '+Object.keys(ALL).join(', ')); process.exit(1); } return [n,ALL[n]]; }));
 const busy=os.loadavg()[0]/os.cpus().length, JOBS=+process.env.JOBS||(busy>4?2:3), t0=Date.now(), secs=t=>Math.round((Date.now()-t)/1000)+' s'; fs.mkdirSync(OUT,{recursive:true}); clips(); const web=await serve();
 if(busy>2) console.log('this computer is busy with other things ('+busy.toFixed(0)+' times its size), so this takes longer than usual');

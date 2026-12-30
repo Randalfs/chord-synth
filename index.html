@@ -501,8 +501,8 @@
   #voxThree { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; } .voxSong { min-width:0; min-height:88px; padding:12px; border:0; border-radius:14px; background:none; box-shadow:inset 0 0 0 1.5px var(--line2); color:var(--ink); text-align:left; cursor:pointer; display:flex; flex-direction:column; gap:5px; } .voxSong b { font:600 16px/1.2 var(--font); } .voxSong span { font:400 13px/1.35 var(--font); color:var(--mute); text-wrap:pretty; } .voxSong[aria-pressed=true] { background:var(--ink); color:var(--bg); box-shadow:none; } .voxSong[aria-pressed=true] span { color:inherit; opacity:.8; } #voxSpeed { display:block; margin:6px auto 12px; min-height:40px; }
   @media (max-width:560px) { #voxThree { grid-template-columns:1fr; gap:6px; } .voxSong { min-height:56px; padding:9px 14px; } #voxAgain, #voxMore { flex:1 1 40%; } #voxTake { order:-1; flex-basis:100% !important; } } #voxTray.has #voxLead { display:none; } #voxFirst { white-space:nowrap; } @media (max-width:719px) { .voxHead #voxLead { flex:1 1 100%; justify-content:center; min-height:48px; } } @media (max-width:340px) { #voxFirst, #voxPick { flex:1 1 100% !important; } } @media (max-height:700px) { #voxDlg:has(#voxPicks:not([style*=none])) #voxMeter { height:84px; margin-top:6px; } #voxSpeed { margin:0 auto 4px; } #voxDlg:has(#voxPicks:not([style*=none])) .voxSong { min-height:48px; padding:6px 14px; gap:2px; } }
   .styleRow .t { min-width:70px; } .styleRow.tekRow, body.phone .styleRow.tekRow { margin-top:8px; }
-  .topbtns:not(.lead) #bClearAll { color:var(--ink); white-space:nowrap; box-shadow:inset 0 0 0 1.5px var(--line2); margin:0 6px; } #voxTek { margin-top:10px; } #voxTek .t { display:block; color:var(--mute); font:500 13px/1.3 var(--font); margin:0 0 6px; } #voxTek .chips { margin:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; } #voxTek .chip, #voxTek .chip:hover { flex:none; padding:8px 14px; } #voxTek .chips { padding:2px; margin:0 0 10px; }
-  @media (max-height:640px) { #voxThree { grid-template-columns:repeat(3,minmax(0,1fr)) !important; } #voxThree .voxSong { min-height:44px !important; align-items:center; justify-content:center; padding:8px; } #voxThree .voxSong span { display:none; } #voxDlg:has(#voxPicks:not([style*=none])) #voxMeter { height:70px; } #voxTek { margin-top:0; } #voxTek .chips { margin-bottom:4px; } #voxSpeed { margin-bottom:0 !important; } } @media (max-height:640px) and (max-width:400px) { dialog#voxDlg #voxBtns { bottom:-18px; margin-bottom:-18px; padding-bottom:16px; } }
+  .topbtns:not(.lead) #bClearAll { color:var(--ink); white-space:nowrap; box-shadow:inset 0 0 0 1.5px var(--line2); margin:0 6px; } #voxDlg .voxMoreSt { margin-top:10px; } #voxDlg .voxMoreSt .t { display:block; color:var(--mute); font:500 13px/1.3 var(--font); margin:0 0 6px; } #voxDlg .voxMoreSt .chips { margin:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; } #voxDlg .voxMoreSt .chip, #voxDlg .voxMoreSt .chip:hover { flex:none; padding:8px 14px; } #voxDlg .voxMoreSt .chips { padding:2px; margin:0 0 10px; }
+  @media (max-width:480px), (max-height:640px) { #voxThree { grid-template-columns:repeat(3,minmax(0,1fr)) !important; } #voxThree .voxSong { min-height:44px !important; align-items:center; justify-content:center; padding:8px; } #voxThree .voxSong span { display:none; } #voxDlg:has(#voxPicks:not([style*=none])) #voxMeter { height:62px; } #voxDlg .voxMoreSt { margin-top:0; } #voxDlg .voxMoreSt .chips { margin-bottom:4px; } #voxSpeed { margin-bottom:0 !important; } } @media (max-height:640px) and (max-width:400px) { dialog#voxDlg #voxBtns { bottom:-18px; margin-bottom:-18px; padding-bottom:16px; } }
   /* VOX-CSS-END */
 </style>
 </head>
@@ -525,7 +525,7 @@
     </div>
     <dialog id="songDlg">
       <h3>Make it a full song</h3>
-      <p class="rtsub">Your loops become a real track: intro, build-up, drop, breakdown, a second drop and an outro.</p>
+      <p class="rtsub" id="songHow">Your loops become a real track: intro, build-up, drop, breakdown, a second drop and an outro.</p>
       <label class="lbl">Style</label>
       <div class="chips songChips" id="songGenre"></div>
       <div class="songRow">
@@ -570,7 +570,7 @@
       <div class="chips" id="voxBeat" style="display:none"></div>
       <div class="humMeter" id="voxMeter"><canvas id="voxCv" aria-label="Your loop, with your voice on it"></canvas><div id="voxNote"></div></div>
       <div id="voxStat" class="rtsub" role="status"></div>
-      <div id="voxPicks" style="display:none"><div id="voxThree" role="group" aria-label="Your songs"></div><button class="humLink" id="voxSpeed" title="Puts the beat somewhere else under your voice">Beat feels wrong? Try another</button><div id="voxTek"><span class="t">Or put techno under your voice</span><div class="chips" role="group" aria-label="Techno styles"></div></div></div>
+      <div id="voxPicks" style="display:none"><div id="voxThree" role="group" aria-label="Your songs"></div><button class="humLink" id="voxSpeed" title="Puts the beat somewhere else under your voice">Beat feels wrong? Try another</button><div class="voxMoreSt" id="voxSty"><span class="t">Or pick a style</span><div class="chips" role="group" aria-label="Styles"></div></div><div class="voxMoreSt" id="voxTek"><span class="t">Or techno, at its own speed</span><div class="chips" role="group" aria-label="Techno styles"></div></div></div>
       <div id="voxMix" style="display:none">
         <div class="voxSeg" role="tablist" aria-label="What to change"><button role="tab" id="voxT_sound" aria-selected="true">Sound</button><button role="tab" id="voxT_clean">Clean up</button><button role="tab" id="voxT_more">More voices</button><button role="tab" id="voxT_cut">Cut</button></div>
         <div class="voxPane"><div id="voxP_sound">
@@ -914,7 +914,7 @@ const SOUND_KEYS = ['engine','wave','cutoff','res','attack','release','reverb','
 const TRK_KEYS = ['name','mute','ctype','style','pattern','oct',...SOUND_KEYS];
 
 /* ================= state ================= */
-const G = { root:0, scale:'major', tempo:110, vol:.7, bars:2, metro:false };
+const G = { root:0, scale:'major', tempo:110, vol:.7, bars:2, metro:false, form:'' };
 function mkTrack(i){
   const d = DEFAULTS[i];
   const t = Object.assign({ id:i, name:'Track '+(i+1), color:COLORS[i], kind:'synth', mute:false, lock:false, events:[],
@@ -1424,7 +1424,7 @@ twoClick('bClearAll','Clear all',()=>{ stopAll(); songProg=null; songSpec=null; 
 twoClick('bNew','New song',()=>{ stashCurrent(); stopAll(); resetSong(); renderSongs(); $('songName').value=''; });
 function resetSong(){ voxTo([]);
   songProg=null; songSpec=null; songEnergy=1;
-  Object.assign(G,{root:0,scale:'major',tempo:110,vol:.7,bars:2,metro:false});
+  Object.assign(G,{root:0,scale:'major',tempo:110,vol:.7,bars:2,metro:false,form:''});
   TRACKS.forEach((t,i)=>{ const f=mkTrack(i); Object.keys(f).forEach(k=>{ if(k!=='n'&&k!=='arp') t[k]=f[k]; }); applyTrack(t); });
   SEL=0; applyGlobal(); syncSong(); syncControls(); updateUI(); markGenre(); commit('new song'); try{ localStorage.removeItem('chordsynth.v2'); }catch(e){}
 }
@@ -1692,8 +1692,19 @@ const GENRES={
   melodictechno:{ label:'Melodic techno', desc:'Emotional, wide and always building', moods:['minor'], tempos:[120,123,126], bars:[4], progs:{minor:[[0,5,2,6],[0,5,3,4],[5,6,0,0],[0,2,5,6]]} },
   hardcore:{ label:'Hardcore', desc:'Very fast, with huge rough kicks', moods:['minor'], tempos:[160,168,176], bars:[4], progs:{minor:[[0,0,5,6],[0,6,5,6],[0,0,3,4],[0,5,6,0]]} },
   breakcore:{ label:'Breakcore', desc:'Frantic chopped drums under pretty chords', moods:['minor','major'], tempos:[170,176,184], bars:[4], progs:{minor:[[0,5,2,6],[3,6,2,5],[5,4,0,0]],major:[[3,4,2,5],[0,2,3,4],[3,2,1,0]]} },
-  dnb:{ label:'Drum & bass', desc:'Fast rolling drums and a deep growling bass', moods:['minor'], tempos:[170,174,176], bars:[4], progs:{minor:[[0,0,5,5],[0,5,3,4],[0,2,5,6],[3,3,0,0]]} }
+  dnb:{ label:'Drum & bass', desc:'Fast rolling drums and a deep growling bass', moods:['minor'], tempos:[170,174,176], bars:[4], progs:{minor:[[0,0,5,5],[0,5,3,4],[0,2,5,6],[3,3,0,0]]} },
+  lazydub:{ label:'Lazy dub', desc:'Slow, bouncy bass and a lonely harmonica', moods:['minor'], tempos:[80,86,92], bars:[4], progs:{minor:[[0,0,3,3],[0,6,0,6],[0,0,5,4],[0,3,0,6]]} },
+  gloompop:{ label:'Gloomy pop', desc:'Sad strings over a head-nodding beat', moods:['minor'], tempos:[86,92,98], bars:[4], progs:{minor:[[0,5,3,4],[0,3,5,4],[0,6,5,6],[0,2,5,3]]} },
+  indiedisco:{ label:'Indie disco', desc:'Cool, shiny and made for dancing with your eyes closed', moods:['minor','major'], tempos:[112,118,124], bars:[4], progs:{minor:[[0,5,3,6],[3,4,0,0],[0,3,6,2]],major:[[0,5,1,4],[3,4,2,5],[0,3,5,4]]} },
+  dreampop:{ label:'Dream pop', desc:'Blurry guitars and a voice in the clouds', moods:['minor','major'], tempos:[88,96,104], bars:[4], progs:{minor:[[0,5,2,6],[5,6,0,2]],major:[[0,2,3,3],[0,3,5,4],[3,0,4,5]]} },
+  bedroompop:{ label:'Bedroom pop', desc:'Soft, close and a little shy', moods:['minor','major'], tempos:[82,90,98], bars:[4], progs:{minor:[[0,3,6,2],[5,3,0,6]],major:[[3,2,1,4],[0,2,5,3],[1,4,0,5]]} },
+  indierock:{ label:'Indie rock', desc:'Jangly guitars that run downhill', moods:['minor','major'], tempos:[118,126,134], bars:[4], progs:{minor:[[0,5,2,6],[0,6,5,5]],major:[[0,4,5,3],[0,3,0,4],[5,3,0,4]]} },
+  beachpop:{ label:'Beach pop', desc:'Sunny guitars, wind and salt', moods:['major'], tempos:[112,120,128], bars:[4], progs:{major:[[0,5,3,4],[0,3,4,3],[0,2,3,4]]} },
+  indiefolk:{ label:'Indie folk', desc:'Strummed, warm and easy to sing along to', moods:['minor','major'], tempos:[92,100,108], bars:[4], progs:{minor:[[0,5,2,6],[0,2,6,3]],major:[[0,4,5,3],[0,3,5,4],[3,0,4,0]]} },
+  synthpop:{ label:'Synth pop', desc:'Bright machines with a big heart', moods:['minor','major'], tempos:[106,112,118], bars:[4], progs:{minor:[[0,5,2,6],[5,6,0,0],[0,2,5,6]],major:[[0,4,1,3],[3,4,5,2],[0,5,3,4]]} },
+  trippysoul:{ label:'Trippy soul', desc:'Wobbly organs, flutes and loose drums', moods:['minor'], tempos:[86,94,102], bars:[4], progs:{minor:[[0,3,0,6],[0,3,5,4],[0,6,3,3],[0,2,3,5]]} }
 };
+const INDIE=['lazydub','gloompop','indiedisco','dreampop','bedroompop','indierock','beachpop','indiefolk','synthpop','trippysoul'];   // offered once you have sung something
 const TECHNO=['techno','acid','housetechno','melodictechno','hardcore','breakcore','dnb'];
 /* ---- rhythms: 16 steps a bar, one line per drum (0 kick, 1 snare, 2 hat, 3 open hat, 4 clap, 5 tom, 6 rim). t: speeds it suits, s8 and s16: how much it swings ---- */
 const BACK='....x.......x...', FOUR='x...x...x...x...', EI='x.x.x.x.x.x.x.x.', SIX='xxxxxxxxxxxxxxxx', OFF='..x...x...x...x.';
@@ -1756,10 +1767,30 @@ Object.assign(BANDS,{
   chopshop:{rave:1,pad:['Night Pad','Faraway Piano','Cellos','Rave Stab'],c:['triad'],m:['hold','two'],arp:['Music Box','Real Harp','Metal Blips','Techno Pluck'],bass:['Growl Bass'],bb:['long','three','sync'],mel:['Real Vibraphone','Violins','Acid Squelch','Hoover Rave'],kit:['chop','live'],g:['chop','chop','amen'],tn:['few','some']},
   jungle:{rave:1,pad:['Night Pad','Faraway Piano','Electric Piano'],c:['triad','triad','7th'],m:['hold','two','push'],arp:['Techno Pluck','Real Vibraphone','Metal Blips'],bass:['Growl Bass','Rumble Bass'],bb:['long','three','sync'],mel:['Late Night Sax','Soft Lead','Real Flute'],kit:['live','chop','boxb'],g:['step','amen'],tn:['few','some']},
 });
+Object.assign(BANDS,{
+  riot:{pad:['Dark Stab','Rave Stab'],c:['triad'],m:['off','charl','late'],arp:['Metal Blips','Techno Pluck'],bass:['Acid Bass','Hard Bass'],bb:['off','rumble'],mel:['Warning Siren','Hoover Rave'],kit:['hard','tek'],g:['hard','tek'],tn:['some','few'],rave:1},
+  glitch:{pad:['Faraway Piano','Cellos','Night Pad'],c:['triad'],m:['two','hold'],arp:['Music Box','Plucked Violins','Techno Pluck'],bass:['Growl Bass','Round Bass'],bb:['long','sync'],mel:['Choir','Real Flute','Soft Lead'],kit:['chop'],g:['amen','chop'],tn:['some','few'],rave:1},
+  liquid:{pad:['Real Piano','Night Pad','Electric Piano'],c:['triad'],m:['hold','push'],arp:['Real Harp','Muted Guitar','Techno Pluck'],bass:['Growl Bass','Rumble Bass'],bb:['long','three'],mel:['Saxophone','Choir','Violins'],kit:['live','boxb'],g:['step','amen'],tn:['some','few'],rave:1},
+  cellar:{pad:['Organ','Rave Stab','Electric Piano'],c:['triad'],m:['off','push'],arp:['Real Vibraphone','Metal Blips','Techno Pluck'],bass:['Round Bass'],bb:['jump','sync','off'],mel:['Saxophone','Warning Siren','Choir'],kit:['boxa','tek'],g:['jack','tek2'],tn:['some','few'],rave:1},
+});
+// the indie ones: small bands with a tune you can whistle
+Object.assign(BANDS,{
+  dubshack:{pad:['Organ','Electric Guitar','Dusty Piano'],c:['triad'],m:['off','late'],arp:['Echo Guitar','Muted Guitar','Kalimba'],bass:['Finger Bass'],bb:['three','sync','long'],mel:['Harmonica','Muted Trumpet','Trombone'],kit:['dusty','live'],g:['boombap','reggae','lazy','broken','halftime'],tn:['some','few']},
+  gloom:{pad:['Cellos','Electric Piano','Faraway Piano'],c:['triad'],m:['hold','two'],arp:['Real Vibraphone','Echo Guitar','Plucked Violins'],bass:['Finger Bass','Double Bass'],bb:['push','long'],mel:['Harmonica','Clarinet','Violins'],kit:['dusty','boxb','live'],g:['boombap','broken','soul','rock','halftime'],tn:['some','few']},
+  mirror:{pad:['String Machine','Electric Guitar','Electric Piano'],c:['triad','7th'],m:['off','push'],arp:['Muted Guitar','Synth Pluck'],bass:['Finger Bass','Picked Bass'],bb:['jump','sync'],mel:['Violins','Soft Lead','Choir','Trumpet'],kit:['live','boxa'],g:['disco','four','funk','drive','soul'],tn:['some','few']},
+  haze:{pad:['String Machine','Echo Guitar','Night Pad'],c:['triad'],m:['hold','two'],arp:['Echo Guitar','Real Harp','Electric Guitar'],bass:['Picked Bass','Finger Bass'],bb:['pulse','long'],mel:['Choir','Violins','Soft Lead','Real Flute'],kit:['live','boxa'],g:['rock','soft','big','halftime','drive'],tn:['some','few'],room:.25},
+  bedroom:{pad:['Wurly','Electric Piano','Nylon Guitar'],c:['7th','triad'],m:['push','hold','charl'],arp:['Electric Guitar','Muted Guitar','Real Vibraphone'],bass:['Finger Bass'],bb:['push','sync'],mel:['Real Flute','Soft Lead','Electric Guitar','Muted Trumpet'],kit:['boxb','dusty','boxa'],g:['boombap','soul','rock','four','lazy','halftime'],tn:['some','few']},
+  garage:{pad:['Electric Guitar','Organ'],c:['triad'],m:['four','strum'],arp:['Echo Guitar','Muted Guitar'],bass:['Picked Bass'],bb:['pulse','push'],mel:['Electric Guitar','Trumpet','Violins'],kit:['live'],g:['rock','drive','disco','halftime','soul'],tn:['some','few']},
+  boardwalk:{pad:['Echo Guitar','Ukulele','Organ'],c:['triad'],m:['strum2','off'],arp:['Muted Guitar','Echo Guitar','Steel Drum'],bass:['Picked Bass','Finger Bass'],bb:['push','fifth'],mel:['Electric Guitar','Harmonica','Real Flute'],kit:['live'],g:['drive','rock','train','folk'],tn:['some','few']},
+  porch:{pad:['Nylon Guitar','Ukulele','Accordion'],c:['triad'],m:['strum','strum2'],arp:['Plucked Violins','Real Harp','Nylon Guitar'],bass:['Double Bass','Finger Bass'],bb:['fifth','push'],mel:['Violins','Trumpet','Harmonica','Clarinet'],kit:['hands','live'],g:['folk','train','soft','rock'],tn:['some','few']},
+  neon:{pad:['Super Pad','String Machine','Electric Piano'],c:['triad'],m:['push','hold'],arp:['Synth Pluck','Muted Guitar','Real Marimba'],bass:['Picked Bass','Finger Bass'],bb:['pulse','jump','off'],mel:['Soft Lead','Saxophone','Choir'],kit:['boxa','boxb'],g:['four','rock','disco','broken','halftime','soul'],tn:['some','few']},
+  kaleido:{pad:['Organ','Wurly','Electric Guitar'],c:['triad','7th'],m:['two','hold','push'],arp:['Real Harp','Echo Guitar','Real Vibraphone'],bass:['Finger Bass','Picked Bass'],bb:['three','sync'],mel:['Real Flute','Clarinet','Trumpet'],kit:['live','dusty'],g:['broken','funk','soul','rock','drive'],tn:['some','few']},
+});
 const TAME=()=>Object.keys(BANDS).filter(b=>!BANDS[b].rave), raving=()=>!!songSpec&&TECHNO.includes(songSpec.key);
 // which bands fit a style. 'synth' is the style as it always was
 const STYLE_BANDS={ chill:['dusty','cafe','dusty','campfire','synth'], epic:['cinema','strings','rock','cinema','synth'], dreamy:['strings','toybox','machine','cinema','synth'], pop:['campfire','soul','island','club','rock','synth'], dark:['machine','cinema','desert','dusty','synth'], dance:['club','machine','club','synth'], deephouse:['club','machine','synth'], dubpop:['dusty','soul','island','synth'], ballad:['cafe','strings','campfire','cinema','dusty'], sunrise:['campfire','strings','rock','island','synth'], neosoul:['soul','dusty','cafe','synth'], synthwave:['synth','machine','synth','rock'], arcade:['synth'], lullaby:['toybox','toybox','strings','synth'], tropical:['island','island','campfire','synth'], gospel:['soul','cafe','soul','synth'],
-  techno:['warehouse','warehouse','acidlab'], acid:['acidlab'], housetechno:['loft'], melodictechno:['aurora'], hardcore:['mosh'], breakcore:['chopshop'], dnb:['jungle'] };
+  techno:['warehouse','warehouse','acidlab'], acid:['acidlab','warehouse'], housetechno:['loft','cellar'], melodictechno:['aurora','loft'], hardcore:['mosh','riot'], breakcore:['chopshop','glitch'], dnb:['jungle','liquid'],
+  lazydub:['dubshack','gloom'], gloompop:['gloom','kaleido'], indiedisco:['mirror','neon'], dreampop:['haze','gloom'], bedroompop:['bedroom','mirror'], indierock:['garage','haze'], beachpop:['boardwalk','garage'], indiefolk:['porch','boardwalk'], synthpop:['neon','haze'], trippysoul:['kaleido','dubshack'] };
 const STYLE_GROOVES={ dance:['four','disco','tribal'], deephouse:['four','tribal'], epic:['big','halftime','rock'], ballad:['soft','folk','jazz','big','lazy'], lullaby:['soft'], dreamy:['soft','slowtrap','big'] };
 let RECENT=[], lastBand='';
 function fitOct(t){ const Z=REAL.T[REAL.of(t)][2], lo=Z[0][0], hi=REAL.HIGH[REAL.of(t)]||Z[Z.length-1][0], mid=Math.max(lo+7,Math.min(hi-7,Math.min(74,(lo+hi)/2+3))); let b=0, q=1e9; for(const o of [-1,0,1]){ const d=Math.abs(48+G.root+o*12+9-mid); if(d<q){ q=d; b=o; } } t.oct=b; }
@@ -1769,7 +1800,7 @@ function banded(g,o={}){   // puts a band behind a style. straight: no swing, fo
   const F={s8:o.straight?0:q.s8||0,s16:o.straight?0:q.s16||0,loose:B.rave?.004:B.kit[0].startsWith('box')?.006:.022}, x=B.room?{reverb:Math.min(.7,.25+B.room)}:{}, lead=rnd(B.mel), chords=rnd(B.pad.filter(p=>p!==lead)), arps=B.arp.filter(p=>p!==chords&&p!==lead), arp=rnd(arps.length?arps:B.arp), bars=G.bars, half=Array.from({length:Math.floor(bars/2)},(_,i)=>i);
   const slow=G.tempo<100, pk=PICKS.filter(p=>p!==SIX||slow||B.rave), rest=chance(.4)&&bars>=2?half:null, strum=/Guitar|Ukulele|Harp/.test(chords)&&!/Muted/.test(chords);
   g.pad={...g.pad,p:[chords],c:strum&&B.c.includes('triad')?['triad']:B.c,bm:B.m,s:strum?'strum':'pad',v:/Cellos|Violins|Horn|Accordion/.test(chords)?.46:strum?.5:.54,x,feel:F}; g.arp={...g.arp,p:[arp],pk,v:.52,o:[0],x,feel:F,rest};
-  const bs=rnd(B.bass); g.bass={...g.bass,p:bs?[bs]:null,bb:B.bb,v:bs?.95:.85,x:null,feel:F}; g.mel={...g.mel,p:[lead],tn:B.tn,v:PRESET_CAT[lead]==='Real instruments'?.95:.62,x,feel:F}; g.drums={...g.drums,gv,kit:kits,v:B.rave?.95:.86,r:B.rave?.05:B.room?.22:.1,feel:F}; if(B.rave) g.pad.v=Math.min(g.pad.v,.46);
+  const bs=rnd(B.bass); g.bass={...g.bass,p:bs?[bs]:null,bb:B.bb,v:bs?.95:.85,x:null,feel:F}; g.mel={...g.mel,p:[lead],tn:B.tn,v:PRESET_CAT[lead]==='Real instruments'?.95:.62,x,feel:F}; g.drums={...g.drums,gv,kit:kits,v:B.rave?.95:.86,r:B.rave?.05:B.room?.22:.1,feel:F}; if(B.rave) g.pad.v=Math.min(g.pad.v,.46); if(g.key==='acid') Object.assign(g.bass,{p:['Acid Bass'],bb:['acid']});
   return g;
 }
 const WHO=n=>n.replace(/^(Real|Dusty|Faraway|Echo|Late Night) /,'').toLowerCase();
@@ -1800,7 +1831,7 @@ const ROLES=[
 ];
 const KEY_NAMES=NOTES;
 const genresEl=$('genres'), technoEl=$('techno');
-Object.keys(GENRES).forEach(k=>{
+Object.keys(GENRES).filter(k=>!INDIE.includes(k)).forEach(k=>{
   const b=document.createElement('button'); b.className='chip'; b.textContent=GENRES[k].label; b.title=GENRES[k].desc; b.dataset.k=k;
   b.onclick=()=>makeSong(k); (TECHNO.includes(k)?technoEl:genresEl).appendChild(b);
 });
@@ -1815,7 +1846,7 @@ function makeSong(key){
   seedName=null; ensure(); stashCurrent(); stopAll(); songEnergy=1; const sung=!seeding&&window.VOICES&&VOICES.any(), was={...G}; if(!sung) voxTo([]);
   let g; for(let go=0;go<(seeding?1:14);go++){   // writes a song and checks it; one that doesn't pass is never heard
   g=specOf(key); songSpec=g;
-  G.scale=rnd(g.moods); G.root=Math.floor(Math.random()*12); G.tempo=rnd(g.tempos); G.bars=rnd(g.bars);
+  G.scale=rnd(g.moods); G.root=Math.floor(Math.random()*12); G.tempo=rnd(g.tempos); G.bars=rnd(g.bars); G.form=INDIE.includes(key)?'verse':'';
   if(sung) VOICES.suit(g,was);
   if(!seeding) banded(g,{straight:sung});
   songProg=sung?VOICES.best(()=>newProgression(g.progs)):newProgression(g.progs); const n=lenBeats();
@@ -2116,7 +2147,7 @@ function sanitize(s){   // never trust saved data or files: rebuild a clean snap
   if(!s||typeof s!=='object'||!Array.isArray(s.tracks)) return null;
   const g=s.G&&typeof s.G==='object'?s.G:{};
   const G2={ root:Math.round(clampN(g.root,[0,11],0)), scale:['major','minor'].includes(g.scale)?g.scale:'major',
-    tempo:Math.round(clampN(g.tempo,[50,200],110)), vol:clampN(g.vol,[0,1],.7), bars:[1,2,4,8].includes(g.bars)?g.bars:2, metro:g.metro===true };
+    tempo:Math.round(clampN(g.tempo,[50,200],110)), vol:clampN(g.vol,[0,1],.7), bars:[1,2,4,8].includes(g.bars)?g.bars:2, metro:g.metro===true, form:g.form==='verse'?'verse':'' };
   const n=G2.bars*4;
   const tracks=TRACKS.map((_,i)=>{
     const o=s.tracks[i]&&typeof s.tracks[i]==='object'?s.tracks[i]:{}, d=mkTrack(i), t={};
@@ -2735,7 +2766,7 @@ const GS = (()=>{
     // your tune keeps its real speed: play it half-time or double-time when the genre's tempo is far from yours, and pick the genre tempo closest to it
     if(keep){ let best=1e9; [1,2,.5].forEach(x=>{ if(ess.L*x>32||ess.L*x<4) return; const want=ess.tempo*x, tp=Math.max(tmin,Math.min(tmax,want)), cost=Math.abs(Math.log(tp/want))+(x===1?0:.1); if(cost<best){ best=cost; f=x; tempo=Math.round(tp); } }); }
     const Le=ess.L*f, NB=keep&&Le>16?8:4, n=NB*4, S=R.sounds||{};
-    G.scale=keep?ess.scale:mood; G.root=keep?ess.root:Math.floor(Math.random()*12); G.tempo=tempo; G.bars=NB; VOICES.scale(f/(prev&&prev.f||1));
+    G.form=''; G.scale=keep?ess.scale:mood; G.root=keep?ess.root:Math.floor(Math.random()*12); G.tempo=tempo; G.bars=NB; VOICES.scale(f/(prev&&prev.f||1));
     const tile=(arr,fn)=>{ const out=[]; for(let k=0;k*Le<n;k++) arr.forEach(x=>{ const y=fn(x,k*Le); if(y) out.push(y); }); return out; };
     const ch=ess.ch&&ess.ch.length?tile(ess.ch,([b,d],o)=>b*f+o<n?[b*f+o,d]:null):Array.from({length:NB},(_,b)=>[b*4,rprog[b%4]]), mel=ess.mel?tile(ess.mel,([d,a,e],o)=>a*f+o<n?[d,a*f+o,Math.min(n,e*f+o)]:null):null, U=ess.snd||{}, chAt=x=>{ let d=ch[0][1]; ch.forEach(([b,dg])=>{ if(b<=x+.01) d=dg; }); return d; };
     const held=(t,a,e)=>{ const cuts=[a,...ch.map(c=>c[0]).filter(b=>b>a+.05&&b<e-.05),e]; for(let i=0;i<cuts.length-1;i++) note(t,chAt(cuts[i]),cuts[i],cuts[i+1],n); };   // a held chord follows every change underneath it
@@ -2822,17 +2853,18 @@ const GS = (()=>{
   const st=m=>{ $('songStat').textContent=m; };
   // levels per section for [Pads, Arpeggio, Bass, Melody, Drums]
   const PLAN=[['Intro',[1,0,0,0,0]],['Build',[1,1,1,0,.6]],['Drop',[1,1,1,1,1]],['Drop',[1,1,1,1,1]],['Break',[1,0,0,1,0]],['Build',[1,1,1,0,1]],['Drop',[1,1,1,1,1]],['Outro',[1,0,1,0,.5]]];
+  const VERSE=[['Intro',[.8,1,0,0,0]],['Verse',[.6,.45,.9,0,.62]],['Chorus',[1,1,1,1,1]],['Verse 2',[.65,.7,.95,.3,.72]],['Chorus',[1,1,1,1,1]],['Bridge',[1,.4,0,.8,0]],['Last chorus',[1,1,1,1,1]],['Outro',[1,.8,.5,0,0]]], plan=()=>G.form==='verse'?VERSE:PLAN;
   const songKey=()=>JSON.stringify([secs,G,VOICES.save(),TRACKS.map(t=>[t.events,t.mute,t.vol,t.wave,t.engine,t.cutoff,t.ctype,t.style,t.oct])]);
   async function render(){   // render each track's loop once, then lay the copies out section by section
-    const n=lenBeats(), bs=60/G.tempo, loopS=n*bs, sr=44100, L=Math.round(loopS*sr);
+    const PLAN=plan(), n=lenBeats(), bs=60/G.tempo, loopS=n*bs, sr=44100, L=Math.round(loopS*sr);
     const loops=Math.max(8,Math.round(secs/loopS)), secOf=k=>Math.min(7,Math.floor(k*8/loops)), len=loops*L+Math.round(3*sr), lead=VOICES.plan(PLAN.map((p,i)=>[p[0],Array.from({length:loops},(_,k)=>k).filter(k=>secOf(k)===i).length]));
     const out=[new Float32Array(len),new Float32Array(len)];
     for(let i=0;i<TRACKS.length;i++){ const t=TRACKS[i]; if(!t.events.length||t.mute) continue;
       st('Arranging your song… '+(i+1)+'/5'); const stem=await renderMix(1,i);
       const ch=[stem.getChannelData(0),stem.getChannelData(stem.numberOfChannels>1?1:0)], sl=stem.length;
       for(let k=0;k<loops;k++){ const sec=secOf(k), lv=PLAN[sec][1][Math.min(i,4)]; if(!lv) continue;
-        const prev=k>0?PLAN[secOf(k-1)][1][Math.min(i,4)]:0, o=k*L, fadeIn=prev?0:Math.round(.02*sr), duck=i===3&&lead[k]?.5:1;
-        for(let c=0;c<2;c++){ const s0=ch[c], d=out[c]; for(let j=0;j<sl&&o+j<len;j++){ const g=(j<fadeIn?lv*j/fadeIn:lv)*duck; d[o+j]+=s0[j]*g; } } }
+        const prev=k>0?PLAN[secOf(k-1)][1][Math.min(i,4)]:0, o=k*L, fadeIn=prev?0:Math.round(.02*sr), duck=i===3&&lead[k]?.5:1, cut=PLAN===VERSE&&(i===4||i===2)&&k+1<loops&&secOf(k+1)!==sec&&/chorus/i.test(PLAN[secOf(k+1)][0])?L-Math.round(bs*sr*.5):0;   // bass and drums hold their breath right before a chorus
+        for(let c=0;c<2;c++){ const s0=ch[c], d=out[c]; for(let j=0;j<sl&&o+j<len;j++){ const g=(j<fadeIn?lv*j/fadeIn:cut&&j>cut?lv*Math.max(0,1-(j-cut)/600):lv)*duck; d[o+j]+=s0[j]*g; } } }
       await new Promise(r=>setTimeout(r,0));
     }
     if(lead.some(Boolean)){ st('Adding your vocals…'); const v=await VOICES.track(lead,L/sr,sr,len); if(v) for(let c=0;c<2;c++){ const a=v.getChannelData(c), d=out[c]; for(let j=0;j<len&&j<a.length;j++) d[j]+=a[j]; } }
@@ -2917,6 +2949,7 @@ const GS = (()=>{
 
   /* ---- style chips ---- */
   function chips(){ const box=$('songGenre'); box.innerHTML=''; const add=(k,label)=>{ const b=document.createElement('button'); b.className='chip'+(genre===k?' on':''); b.textContent=label; b.onclick=()=>pick(k); box.appendChild(b); };
+    $('songHow').textContent='Your loops become a real track: '+(plan()===VERSE?'intro, verses, choruses, a quiet bridge and an outro.':'intro, build-up, drop, breakdown, a second drop and an outro.');
     add(null,'✓ Keep my loops'); const full=GS.list(); if(full.length) full.forEach(r=>add('f:'+r.key,r.label)); else Object.keys(GENRES).forEach(k=>add(k,GENRES[k].label)); }
   const gLabel=k=>!k?'':k.startsWith('f:')?((GS.list().find(r=>'f:'+r.key===k)||{}).label||''):(GENRES[k]||{}).label||'';
   function pick(k){ stopPrev(); genre=k; if(k){ if(k.startsWith('f:')) GS.build(GS.list().find(r=>'f:'+r.key===k)); else makeSong(k); stopAll(); flash('Your song, now as '+gLabel(k)+'. “Keep my loops” brings yours back.'); } else if(GS.restore()) stopAll(); chips(); blob=null; drawCover(); st(k?gLabel(k)+' · '+NOTES[G.root]+' '+G.scale+' · '+G.tempo+' bpm · press ▶ Preview':''); }
@@ -3861,7 +3894,7 @@ window.VOICES=(()=>{
     Object.assign(f,{k,l,bpm,key,bars,n,N,moved:mv,V:[],i:0}); f.G={...G,root:key.root,scale:key.scale,tempo:bpm,bars}; await write(); }
   function compose(kind,f){   // one song: a band, chords that carry the tune, and a melody that only speaks when you don't
     const ours=Object.keys(kind.bands).filter(b=>!ONLY[b]||ONLY[b]===f.key.scale), quick=ours.filter(b=>BANDS[b].g.some(k=>{ const q=GROOVES[k]; return f.bpm>=q.t[0]&&f.bpm<=q.t[1]&&!(q.s8>.5); })), all=quick.length?quick:ours, left=all.filter(b=>!f.seen.includes(b)), band=rnd(left.length?left:all.filter(b=>b!==f.last?.[kind.k])), n=f.n, N=f.N, taken=f.V.flatMap(v=>v.who); let got=null;
-    for(let go=0;go<16;go++){ Object.assign(G,f.G); songEnergy=1; const g=specOf(kind.bands[band]); songSpec=g; banded(g,{straight:true,band}); const o={root:G.root,scale:G.scale,beats:n}, P=songProg=N.length?{chords:_hum.fitChords(N,o,f.used.length?f.used:null).q,bars:G.bars,scale:G.scale}:newProgression(g.progs), w=n/P.chords.length;
+    for(let go=0;go<16;go++){ Object.assign(G,f.G); songEnergy=1; const g=specOf(kind.bands[band]); songSpec=g; G.form=INDIE.includes(g.key)?'verse':''; banded(g,{straight:true,band}); const o={root:G.root,scale:G.scale,beats:n}, P=songProg=N.length?{chords:_hum.fitChords(N,o,f.used.length?f.used:null).q,bars:G.bars,scale:G.scale}:newProgression(g.progs), w=n/P.chords.length;
       TRACKS.forEach((t,i)=>{ const R=ROLES[i]; Object.assign(t,R.pick(g[R.key]),{name:R.name,mute:false,events:[],auto:true,lock:false}); if(i===3&&t.engine==='real') fitOct(t);
         if(i===0){ const rub=c=>P.chords.reduce((z,d,j)=>{ const pcs=chordNotes({ctype:c,oct:0},d).map(v=>mod(v,12)); return z+N.filter(x=>Math.min(x.b,(j+1)*w)-Math.max(x.a,j*w)>=.45&&!pcs.includes(mod(x.s,12))&&pcs.some(q=>[1,11].includes(mod(x.s-q,12)))).length; },0); if(rub(t.ctype)>rub('triad')) t.ctype='triad'; }
         if(i===3) answer(t,P,f,kind.mel,g[R.key]); else R.gen(t,P,n,g[R.key]); if(i===1) t.vol*=.8; t.events.sort((a,b)=>a.beat-b.beat); });
@@ -3882,11 +3915,17 @@ window.VOICES=(()=>{
     for(const v of f.V){ sit(v); await Promise.race([REAL.need(),sleep(4000)]); try{ v.lev=await beatLevel(); }catch(_){ v.lev=LOUD; } v.song=songNow(); if(!dlg.open||F!==f||phase!=='work') return; }
     f.i=0; wear(f.V[0]); sit(f.V[0]); const p=render(f.l,f.V[0].song).catch(()=>{}); await Promise.race([p,sleep(9000)]); if(!dlg.open||F!==f||phase!=='work') return; picks(); (async()=>{ for(const v of f.V.slice(1)){ if(F!==f) return; await render({...f.l,...dress(v)},v.song).catch(()=>{}); } })(); }
   const dress=v=>({sound:v.sound,space:SND[v.sound].space,tune:F&&F.talk?0:SND[v.sound].tune,lev:v.lev||LOUD}), wear=v=>Object.assign(F.l,dress(v));
+  const KEEN={lazydub:['radio','reply'],gloompop:['warm','echo'],indiedisco:['twice','reply'],dreampop:['airy','long'],bedroompop:['close','echo'],indierock:['clean','reply'],beachpop:['twice','echo'],indiefolk:['natural','echo'],synthpop:['clean','long'],trippysoul:['tape','reply']};
+  const kindOf=k=>{ const own=(STYLE_BANDS[k]||[]).filter(b=>BANDS[b]&&(!ONLY[b]||ONLY[b]===F.key.scale)), [sound,mel]=KEEN[k]||['clean','echo']; return {k,n:GENRES[k].label,bands:Object.fromEntries((own.length?own:['machine']).map(b=>[b,k])),sound,mel}; };
+  async function dressUp(k){   // one more song, in the style you tapped, next to the three. Tap it again for another version
+    const f=F; if(phase!=='pick'||!f) return; const was=seat(), used=f.used, U=f.sty=f.sty||{}; f.V.length=3; f.used=(U[k]||[]).slice(-2); compose(kindOf(k),f); U[k]=f.used; f.used=used; const v=f.V[3]; v.st=k; sit(was); f.i=-1; await choose(3); if(F!==f||f.V[3]!==v||f.i!==3) return; try{ v.lev=await beatLevel(); }catch(_){ return; } if(F===f&&f.i===3&&f.V[3]===v&&phase==='pick'){ wear(v); looked=0; tick(); } }
+  const lit=()=>[...$('voxSty').lastElementChild.children].forEach(b=>{ const on=!!F&&F.i===3&&F.V[3]&&F.V[3].st===b.dataset.k; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+  INDIE.concat(Object.keys(GENRES).filter(k=>!INDIE.includes(k)&&!TECHNO.includes(k))).forEach(k=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=GENRES[k].label; b.title=GENRES[k].desc; b.dataset.k=k; b.onclick=()=>dressUp(k); $('voxSty').lastElementChild.appendChild(b); });
   TECHNO.forEach(k=>{ const b=document.createElement('button'); b.className='chip'; b.textContent=GENRES[k].label; b.title=GENRES[k].desc; b.dataset.k=k; b.onclick=()=>{ if(phase!=='pick') return; taken(); makeSong(k); }; $('voxTek').lastElementChild.appendChild(b); });   // keeps your voice and swaps the whole band for a techno one
-  function picks(m){ const f=F; first=true; phase='pick'; cur=f.l; if(!list.includes(f.l)) list=[f.l]; MIC.close(); $('voxH').textContent='Your songs'; $('voxNote').textContent=''; show(); const b=$('voxThree'); b.innerHTML=''; f.V.forEach((v,i)=>{ const x=document.createElement('button'); x.className='voxSong'; x.setAttribute('aria-pressed',i===f.i); const h=document.createElement('b'), w=document.createElement('span'); h.textContent=v.name; w.textContent=[...new Set(v.who.map(WHO))].join(', '); x.append(h,w); x.onclick=()=>choose(i); b.appendChild(x); });
+  function picks(m){ const f=F; first=true; phase='pick'; cur=f.l; if(!list.includes(f.l)) list=[f.l]; MIC.close(); $('voxH').textContent='Your songs'; $('voxNote').textContent=''; show(); const b=$('voxThree'); b.innerHTML=''; lit(); f.V.slice(0,3).forEach((v,i)=>{ const x=document.createElement('button'); x.className='voxSong'; x.setAttribute('aria-pressed',i===f.i); const h=document.createElement('b'), w=document.createElement('span'); h.textContent=v.name; w.textContent=[...new Set(v.who.map(WHO))].join(', '); x.append(h,w); x.onclick=()=>choose(i); b.appendChild(x); });
     btns([['voxAgain','↺ Sing again','',()=>lead()],['voxMore','Three more','',()=>{ phase='work'; show(); btns([['voxWait','Writing three more…','big',()=>{}]]); say(''); if(clock.state!=='idle') stopAll(); setTimeout(write,30); }],['voxTake','✓ Keep this one','big',()=>taken()]]); if(clock.state!=='run') startClock(); looked=0; tick();
     say(m||'In '+NOTES[G.root]+' '+(G.scale==='major'?'major':'minor')+' at '+G.tempo+' bpm, taken from your singing. Tap another one to compare.'); }
-  async function choose(i){ const f=F, v=f.V[i]; if(!v||phase!=='pick') return; if(i===f.i){ if(clock.state==='run') stopAll(); else startClock(); return; } f.i=i; [...$('voxThree').children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i)); const run=clock.state==='run'; await Promise.race([Promise.all(v.tr.map((o,j)=>REAL.of({...TRACKS[j],...o})).filter(Boolean).map(x=>REAL.load(x))),sleep(1500)]); if(F!==f||f.i!==i||phase!=='pick') return; wear(v); sit(v); if(!run) startClock(); looked=0; tick(); say(v.name+': '+[...new Set(v.who.map(WHO))].join(', ')+'.'); }
+  async function choose(i){ const f=F, v=f.V[i]; if(!v||phase!=='pick') return; if(i===f.i){ if(clock.state==='run') stopAll(); else startClock(); return; } f.i=i; [...$('voxThree').children].forEach((x,j)=>x.setAttribute('aria-pressed',j===i)); lit(); const run=clock.state==='run'; await Promise.race([Promise.all(v.tr.map((o,j)=>REAL.of({...TRACKS[j],...o})).filter(Boolean).map(x=>REAL.load(x))),sleep(1500)]); if(F!==f||f.i!==i||phase!=='pick') return; wear(v); sit(v); if(!run) startClock(); looked=0; tick(); say(v.name+': '+[...new Set(v.who.map(WHO))].join(', ')+'.'); }
   $('voxSpeed').onclick=()=>{ const f=F; if(phase!=='pick'||!f) return; f.used=[]; onto((f.k+1)%TRY.length); };
   function taken(m){ const f=F, l=f.l; f.kept=true; delete l.tmp; list=clean([l]); const t=takes.get(l.take); if(t) keepTake(t).then(ok=>{ if(!ok) flash('Your browser won’t store recordings, so download your song before you close this page.'); }); loose(f); F=null; first=false; seedName=null; shut(); commit('song from your voice'); draw(); renderLanes(); updateUI(); songMsg(f.base.had?'Your previous song is in the list as “↩ Previous song”.':''); flash(m||'That’s your song. Press Edit under Vocals to change how your voice sounds.'); }
   function drop(){ const f=F; F=null; first=false; if(!f) return; loose(f); list=[]; stopAll(); restoreDoc(f.base.doc); songProg=f.base.prog; songSpec=f.base.spec; markGenre(); }   // closed before choosing: everything as it was

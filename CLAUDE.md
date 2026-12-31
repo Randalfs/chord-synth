@@ -23,7 +23,7 @@ node tests/run.mjs hum        # one area in full
 node tests/live.mjs           # after going live: is the site this version, does it work?
 ```
 
-Areas: `rules` `songs` `bands` (recorded instruments, and 100 songs in a row) `layout` `hum` `guide` `vocals` `singfirst` (a voice with no beat gets three songs) `switches` (the buttons that change the music while it plays, and the locks) `voice` (how clean a voice sounds) `exports` `singers` `devices` `indie` (the styles offered after singing, and songs with verses and choruses) `techno` (its styles, sounds and drums, techno after singing, Clear all) `leave` (closing the app: music and mic stop, and coming back works) `timing`. Each runs in its own hidden Chrome with a pretend microphone, on its own port, so two sessions can test at the same time. Needs Node 22 and Google Chrome. Pictures and full reports land in `tests/out/`; look at the pictures.
+Areas: `rules` `songs` `bands` (recorded instruments, and 140 songs in a row) `layout` `hum` `guide` `vocals` `singfirst` (a voice with no beat gets three songs) `switches` (the buttons that change the music while it plays, and the locks) `voice` (how clean a voice sounds) `exports` `singers` `devices` `indie` (the indie styles, and every style after singing) `arrange` (whole songs: the parts in every style and length, how loud they are, and where a sung line ends up) `techno` (techno and rave: styles, sounds and drums, techno after singing, Clear all) `leave` (closing the app: music and mic stop, and coming back works) `timing`. Each runs in its own hidden Chrome with a pretend microphone, on its own port, so two sessions can test at the same time. Needs Node 22 and Google Chrome. Pictures and full reports land in `tests/out/`; look at the pictures.
 
 The quick run takes 2 to 6 minutes and the full one 10 to 20, depending on how busy the computer is, so run them in the background. A part that fails is tried once more on its own. If it says "on the second try", read the first report before you blame the busy computer.
 
@@ -54,7 +54,7 @@ The test voices are made on this computer the first time (`tests/clips/`). The s
 
 ### Inside `index.html`
 
-About 3,300 lines, many of them very long. Search for the names below; don't print the whole file. Sections start with `/* ================= name =================`.
+About 4,700 lines, many of them very long. Search for the names below; don't print the whole file. Sections start with `/* ================= name =================`.
 
 | Area | Search for |
 | --- | --- |
@@ -65,12 +65,14 @@ About 3,300 lines, many of them very long. Search for the names below; don't pri
 | Playing and loops | `press`, `release`, `toggleRec`, `loopTick` |
 | The page | `renderLanes`, `trackRow` (Rec, Fill, Mute, Clear per track), `updateUI`, `flash` |
 | Real instruments | `const REAL=` (`T` where each note sits in its file, `K` the drum kits, `hit` how hard a note is played), `real(` in `PRESET_LIST` |
+| Styles | `STYLES-START` (80 styles: speed, chords, sounds, drum patterns, bass lines, riffs, tune rhythm, which parts the full song has, and how a voice sounds in it), `FAMS` (the eight kinds), `styleShelf` (the rows of style buttons, used in four places) |
 | Bands | `BANDS` (who plays together), `STYLE_BANDS`, `GROOVES` (rhythms), `banded`, `feel` (swing), `judgeSong` (checks a song before it is heard) |
-| Techno | `TECHNO` (its styles, with their own row), `rave:1` in `BANDS` (these bands only play techno), `MADE_KITS` (its drums, made in `drumHit`), the `acid`, `hoover` and `reese` sounds in `voice`, `voxTek` (techno after singing) |
-| Styles after singing | `INDIE` (ten styles that are only offered there), `KEEN` (which voice sound and tune go with each), `dressUp` (writes one more song in the style you tap), `G.form` ('verse' = the full song gets verses and choruses, `VERSE`) |
+| Techno | `TECHNO` (the techno and rave styles), `rave:1` in `BANDS` (these bands only play techno), `MADE_KITS` (its drums, made in `drumHit` and `bakedHit`), the `acid`, `hoover`, `reese`, `wall`, `donk`, `screech`, `boom` and `bell` sounds in `voice` |
+| Styles after singing | `dressUp` (writes one more song in the style you tap), `kindOf` (which voice sound and tune go with it), `atSpeed` (the speed of the style, without stretching the voice too far) |
 | Switches and locks | `const SW=`, `SWITCH` (the six buttons), `swSend` and `swLand` (a change waits for the bar), `swChords` and `swFeel` (which chords and swing are really playing), `swDrop`, `swLock`, `swAround` (a new song around locked parts) |
 | Song writing | `GENRES`, `DRUM_RECIPES`, `ROLES`, `GEN`, `makeSong`, `fillTrack`, `makeSeedSong` (a song from a name) |
-| Full song, MP3, cover | `FULL_GENRES`, `const GS=`, `_song` |
+| Full song, MP3, cover | `FORMS` (fits the parts of a style into the length you asked for), `const ARR=` (`plan` = the parts, `chords`, `part`, `drums`, `render` = the sound), `G.form` (which style's parts) and `G.shape` (another shape picked by hand), `fxRiser` and friends (sweeps, hits), `const GS=` (your song in another style), `_song` (its window) |
+| The voice in a full song | `const VOCALSONG=` (cuts a sung take into lines, finds the hook, decides where each line goes, finds chords that suit it), `whole` in `VOICES` (sings it: harmonies, echoes, chopped bits) |
 | Downloads, video, ringtone | `renderMix`, `_vid`, `ringtone:` |
 | Saving | `snapshot`, `sanitize`, `loadSong`, `libRead`, `encodeSong` (share links) |
 | Undo | `commit`, `restoreDoc` |
